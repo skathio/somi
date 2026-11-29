@@ -38,7 +38,7 @@
 # ## The hashira ref — the SAME ref as publish.yml and site.yml
 #
 # Every hashira ref in this repo tracks `@v3`, hashira's moving major tag:
-# the `uses:` below, site-check.yml's `pages-site.yml@v3`, publish.yml's
+# the `uses:` below, site-check.yml's `pages-build.yml@v3`, publish.yml's
 # `pages-site.yml@v3`, `npm-release@v3` and its `version` job's
 # self-checkout `ref: v3`, and site.yml's `pages-site.yml@v3`. New v3.x releases apply
 # with no PR here. Keep all of them on the same ref, and move them together

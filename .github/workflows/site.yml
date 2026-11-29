@@ -24,7 +24,7 @@
 #   - deploy : deploys into the `github-pages` Environment; a released run deploys only while its
 #              commit holds the highest vX.Y.Z tag.
 #
-# The same build runs on every pull request in site-check.yml's `site` job, with `deploy: false`, so what
+# The same build runs on every pull request in site-check.yml's `site` job, through pages-build, so what
 # reaches main has passed the page's tests (its content against the repo: every CHANGELOG release
 # on the roadmap, every command, hook and agent shown) and the docs build.
 #

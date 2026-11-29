@@ -1,7 +1,8 @@
 // What reaches Pages has passed the page's own tests and carries the kit its header loads: every pages-site build
-// runs `npm --prefix site test` as its test step (see pages-adopt-v34.test.mjs), and ci.yml and the release check
-// the artifact pages-site built, kit included, with check-dist's strict mode, where the kit files must exist like
-// any other asset. pages-site's own kit check reads relative references only, and the page's are absolute.
+// runs `npm --prefix site test` as its test step (see pages-adopt-v34.test.mjs), and the release checks the
+// artifact pages-site built, kit included, with check-dist's strict mode, where the kit files must exist like any
+// other asset. A pull request's pages-build checks the page's absolute /somi/_kit/ references itself (kit-refs
+// with --repo), so site-check.yml has no strict job of its own (see pages-adopt-v35.test.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -47,7 +48,7 @@ const needsOf = (body) => {
   return m ? m[1].replace(/[[\]]/g, '').split(',').map((s) => s.trim()).filter(Boolean) : [];
 };
 
-for (const [rel, build, check] of [['.github/workflows/site-check.yml', 'site', 'site-kit'], ['.github/workflows/publish.yml', 'site-build', 'site-kit']]) {
+for (const [rel, build, check] of [['.github/workflows/publish.yml', 'site-build', 'site-kit']]) {
   test(`${rel}'s ${check} job checks the artifact ${build} built, kit included, strictly`, () => {
     const body = job(rel, check);
     assert.ok(needsOf(body).includes(build), `${check} needs ${build}`);

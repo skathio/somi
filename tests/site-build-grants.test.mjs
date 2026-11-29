@@ -1,8 +1,9 @@
 // pages-site with `deploy: false` makes its caller grant pages: write and id-token: write for a deploy job that
 // never runs. pages: write stays on the jobs that call the Pages workflows, never on a job that runs steps, and
 // on pull requests so does id-token: write (the release's `publish` job holds its own, for npm). The pull
-// request build lives in site-check.yml, not ci.yml, so a read-only token (Dependabot, a fork) that stops it at
-// start cannot fail ci.yml's required `ci / passed`; site-check.yml says so where a maintainer will look.
+// request build calls pages-build, which needs contents: read only, so a read-only token (Dependabot, a fork)
+// starts it; it lives in site-check.yml, not ci.yml, so a call that still fails to start cannot fail ci.yml's
+// required `ci / passed`; site-check.yml says so where a maintainer will look.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,7 +13,7 @@ import { REPO } from './helpers.mjs';
 const read = (rel) => fs.readFileSync(path.join(REPO, rel), 'utf8');
 const CI = '.github/workflows/ci.yml';
 const CHECK = '.github/workflows/site-check.yml';
-const PAGES_CALL = /^ {4}uses:\s*(skathio\/hashira\/\.github\/workflows\/pages-site\.yml@v3|\.\/\.github\/workflows\/site\.yml)\b/m;
+const PAGES_CALL = /^ {4}uses:\s*(skathio\/hashira\/\.github\/workflows\/pages-(site|build)\.yml@v3|\.\/\.github\/workflows\/site\.yml)\b/m;
 const PAGES_WRITE = /^\s*pages:\s*write\b/m;
 const OIDC = /^\s*id-token:\s*write\b/m;
 
@@ -56,7 +57,7 @@ test('ci.yml calls no Pages workflow and grants neither pages: write nor id-toke
 
 test("site-check.yml's site job says what a Dependabot or fork pull request, whose token is read-only, gets", () => {
   const site = jobs(CHECK).find((j) => PAGES_CALL.test(j.body));
-  assert.ok(site, 'the pages-site job');
+  assert.ok(site, 'the Pages job');
   const said = `${site.comment}\n${site.body}`.split('\n').filter((l) => /^\s*#/.test(l)).join(' ').replace(/\s*#\s*/g, ' ');
   assert.match(said, /Dependabot/);
   assert.match(said, /fork/i);
