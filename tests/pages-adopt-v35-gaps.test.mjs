@@ -4,8 +4,8 @@
 //
 // What the adoption left as it was is pinned here too: the release still checks the uploaded tar with check-dist's
 // strict mode, the page is still served under the repository's own name (the one path hashira's kit check reads, so
-// a rename that the page's base does not follow would pass with a kit file missing), and the release build is still
-// kept one day, as docs/VERSIONING.md tells the maintainer who approves it.
+// a rename that the page's base does not follow would pass with a kit file missing), and the release build is kept
+// seven days (hashira's artifact_retention_days), as docs/VERSIONING.md tells the maintainer who approves it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -52,7 +52,15 @@ test("the page is served under the repository's own name, the path hashira's kit
   assert.equal(/^const BASE = '([^']*)';$/m.exec(read('site/scripts/check-dist.mjs'))?.[1], base, 'check-dist.mjs BASE');
 });
 
-test('the release build is kept one day, as docs/VERSIONING.md says, until the maintainer sets a longer one', () => {
-  assert.doesNotMatch(code('publish.yml') + code('site.yml'), /artifact_retention_days/);
-  assert.match(read('docs/VERSIONING.md').replace(/\s+/g, ' '), /The build is kept one day, so approve `publish` within a day/);
+test('the release build is kept seven days, as docs/VERSIONING.md says, so a late approval still deploys it', () => {
+  const build = /^  site-build:\n[\s\S]*?(?=^  \S)/m.exec(code('publish.yml'))?.[0] ?? '';
+  assert.match(build, /pages-site\.yml@v3/, 'site-build calls pages-site');
+  assert.match(build, /^\s+artifact_retention_days: 7$/m, 'site-build keeps its artifact 7 days');
+  assert.equal((code('publish.yml').match(/artifact_retention_days/g) ?? []).length, 1, 'set once, on site-build');
+  // `publish` downloads the npm tarball after the same approval, so it is kept as long.
+  const version = /^  version:\n[\s\S]*?(?=^  \S)/m.exec(code('publish.yml'))?.[0] ?? '';
+  assert.match(version, /name: npm-tarball\n(?:\s+.*\n)*?\s+retention-days: 7\n/, 'npm-tarball kept 7 days');
+  // The prebuilt deploy uploads nothing, so pages-site ignores the input there.
+  assert.doesNotMatch(code('site.yml'), /artifact_retention_days/);
+  assert.match(read('docs/VERSIONING.md').replace(/\s+/g, ' '), /The build is kept seven days, so approve `publish` within seven days/);
 });

@@ -40,10 +40,10 @@
 # to deploy the page with no npm release; this file only calls it. Order is
 # deliberate: the page and docs are built and checked once, before `publish`,
 # and `site` waits for `publish`, so a release's page never goes out ahead of
-# its package and what goes out is what was checked. pages-site keeps the
-# artifact one day: `publish` downloads it first, so a production approval
-# given later than that fails the release before anything reaches npm, and the
-# fix is a new release run. npm test in `version` also refuses a CHANGELOG release the roadmap
+# its package and what goes out is what was checked. site-build keeps the
+# artifact seven days (artifact_retention_days): `publish` downloads it first, so
+# a production approval given later than that fails the release before anything
+# reaches npm, and the fix is a new release run. npm test in `version` also refuses a CHANGELOG release the roadmap
 # does not cover, before anything is published.
 #
 # ## CI gating, post-6.2 — why there is no in-file `ci` job anymore, and why
@@ -274,7 +274,8 @@ jobs:
           name: npm-tarball
           path: ${{ runner.temp }}/somi-pack-output/*.tgz
           if-no-files-found: error
-          retention-days: 5
+          # As long as site-build's `site` artifact: `publish` needs both after its approval.
+          retention-days: 7
 
       - name: Assert stamp did not touch the checked-out working tree
         shell: bash
@@ -310,6 +311,8 @@ jobs:
       deploy: false
       # The artifact site.yml deploys with `prebuilt: true`: the two names must match.
       artifact_name: site
+      # Kept long enough for the production approval of `publish` to arrive; pages-site's default is one day.
+      artifact_retention_days: 7
       install_command: 'npm --prefix site ci --ignore-scripts'
       site_build_command: 'npm --prefix site run build'
       site_output: site/dist
@@ -360,7 +363,7 @@ jobs:
       contents: write        # `gh release create` tags the commit + creates the Release
       pull-requests: read    # --generate-notes reads merged-PR metadata (read-only)
     steps:
-      # pages-upload keeps the `site` artifact one day, and the `site` job deploys it after this
+      # site-build keeps the `site` artifact seven days, and the `site` job deploys it after this
       # one. Fetching it first, after the approval, fails a late-approved release before anything
       # reaches npm rather than after. Nothing here reads it; it lands outside the checkout.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
