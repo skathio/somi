@@ -51,7 +51,7 @@ then adds hashira's site kit in `dist/_kit/` and builds the docs from `../docs/`
   npm publish, and calls it after the publish to deploy that build.
 
 Only `main` can deploy (the `github-pages` Environment's branch policy). Pull requests run the
-same build in `site-check.yml`'s `site` job, through `pages-site.yml` with `deploy: false`: the page's build
+same build in `site-check.yml`'s `site` job, through hashira's build-only `pages-build.yml`: the page's build
 and tests, the kit and the docs, without deploying.
 
 ## Brand

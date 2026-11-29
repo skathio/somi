@@ -316,9 +316,9 @@ jobs:
       test_command: 'npm --prefix site test'
       coverage_path: site/coverage/lcov.info
 
-  # pages-site checks the kit references it can resolve, relative ones only; the page loads the kit
-  # by absolute /somi/_kit/ paths, so check-dist's strict mode checks the artifact the release will
-  # deploy, kit included.
+  # pages-site checks the page's kit references, absolute /somi/_kit/ ones included, in its build,
+  # before the upload. check-dist's strict mode checks the uploaded artifact itself, the tar the
+  # release will deploy, kit included, before anything is published.
   site-kit:
     name: site-kit
     needs: site-build

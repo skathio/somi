@@ -1,5 +1,5 @@
-// hashira v3.4.0's Pages flow, adopted: ci.yml and the release build the page and the docs through pages-site with
-// `deploy: false` instead of hand-built jobs, the release deploys that one prebuilt artifact, site.yml installs and
+// hashira v3.4.0's Pages flow, adopted: pull requests build the page and the docs through hashira's build-only
+// pages-build (v3.5.0) and the release through pages-site with `deploy: false`, instead of hand-built jobs; the release deploys that one prebuilt artifact, site.yml installs and
 // tests through pages-site's own inputs, the docs take the accent pair from pages.json, the landing's header gets
 // the scroll highlight back, and a visitor's theme stored under the old landing's key carries over to the kit's.
 import { test } from 'node:test';
@@ -17,6 +17,8 @@ const CHECK = '.github/workflows/site-check.yml';
 const PUBLISH = '.github/workflows/publish.yml';
 const SITE = '.github/workflows/site.yml';
 const PAGES_SITE = /^skathio\/hashira\/\.github\/workflows\/pages-site\.yml@v3$/;
+// hashira's build-only Pages workflow (v3.5.0), which pull requests build through.
+const PAGES_BUILD = /^skathio\/hashira\/\.github\/workflows\/pages-build\.yml@v3$/;
 // pages-site's own defaults for the inputs these tests read.
 const PAGES_DEFAULTS = { deploy: 'true', prebuilt: 'false', docs: 'true', released: 'false', artifact_name: 'github-pages' };
 
@@ -121,13 +123,12 @@ function assertNoHandBuild(rel) {
   }
 }
 
-test('pull requests build the page and the docs through pages-site with deploy: false in site-check.yml, not hand-built jobs', () => {
+test('pull requests build the page and the docs through pages-build in site-check.yml, not hand-built jobs', () => {
   assertNoHandBuild(CI);
   assertNoHandBuild(CHECK);
-  const calls = pagesCalls(CHECK);
-  assert.ok(calls.length >= 1, 'a site-check.yml job calls pages-site');
+  const calls = Object.entries(jobsOf(CHECK)).filter(([, b]) => PAGES_BUILD.test(usesOf(b) ?? '')).map(([job, b]) => ({ job, inputs: withOf(b) }));
+  assert.ok(calls.length >= 1, 'a site-check.yml job calls pages-build');
   for (const call of calls) {
-    assert.equal(input(call, 'deploy'), 'false', `site-check.yml ${call.job} never deploys`);
     assertBuildsThePage(call, `site-check.yml ${call.job}`);
     assertCoverage(call, `site-check.yml ${call.job}`);
   }

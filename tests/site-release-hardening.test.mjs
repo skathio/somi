@@ -1,7 +1,8 @@
 // Two failure paths of the page's build that only show up after merge. The release builds the `site` artifact
 // before production's approval and deploys it after `publish`, but pages-upload keeps that artifact one day: an
-// approval given later would publish to npm and then fail to deploy. And a Dependabot or fork pull request may be
-// refused at start by the pages-site call in site-check.yml; its header says why it is not in ci.yml and the way out.
+// approval given later would publish to npm and then fail to deploy. And a Dependabot or fork pull request, whose
+// token is read-only, must be able to start site-check.yml's build; its header says why it needs contents: read only
+// and why it is not in ci.yml.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -46,8 +47,9 @@ test("publish.yml: the publish job first fetches the `site` artifact, so an expi
   assert.ok(npm > 0, 'npm-release comes after the download');
 });
 
-test("site-check.yml says a refused start kept out of ci.yml spares `ci / passed`, and names hashira's 'Your own build' fallback", () => {
+test("site-check.yml says its build needs contents: read only and that keeping it out of ci.yml spares `ci / passed`", () => {
   const said = read('.github/workflows/site-check.yml').split('\n').filter((l) => /^\s*#/.test(l)).map((l) => l.replace(/^\s*#\s?/, '')).join(' ');
   assert.match(said, /`ci \/ passed`/);
-  assert.match(said, /Your own build/);
+  assert.match(said, /pages-build/);
+  assert.match(said, /`contents: read` only/);
 });
