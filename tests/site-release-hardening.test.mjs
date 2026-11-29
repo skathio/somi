@@ -1,5 +1,5 @@
 // Two failure paths of the page's build that only show up after merge. The release builds the `site` artifact
-// before production's approval and deploys it after `publish`, but pages-upload keeps that artifact one day: an
+// before production's approval and deploys it after `publish`, but site-build keeps that artifact seven days: an
 // approval given later would publish to npm and then fail to deploy. And a Dependabot or fork pull request, whose
 // token is read-only, must be able to start site-check.yml's build; its header says why it needs contents: read only
 // and why it is not in ci.yml.

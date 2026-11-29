@@ -14,6 +14,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 - **CI/CD moved to hashira v3.** `ci.yml`, `publish.yml` and `site.yml` pin hashira's workflows and actions at `v3` instead of `v2`, and drop `library_ref`, which v3 removed. Pull requests now also run hashira's `quality-gate` job, SoMi's own quality check at its default `strict` level, on what they change. Releasing is unchanged: run `publish.yml` with a `bump`.
 - **The overview page's header is the shared skathio header.** It is hashira's `<site-nav>`, with the same brand, section links, Docs link, link back to the skathio homepage and theme toggle as the other skathio project pages, and Present beside them. The docs header lists the same links. The theme now steps through auto, light and dark and is stored under the same key as the docs, so the page and the docs open in one theme; a light or dark theme picked on the page before this change is carried over. The header marks the section in view.
+- **A release's page build is kept seven days, not one.** The `site-build` job in `publish.yml` sets hashira's `artifact_retention_days: 7`, and the `npm-tarball` artifact `publish` also needs is kept seven days instead of five, so `publish` can be approved up to seven days after the build and the release still deploys the page it checked. An approval later than that still fails `publish` before anything reaches npm.
 
 ## [5.3.1] — 2026-11-23 — fix: EF Core migration designer files no longer fail the quality gate
 
