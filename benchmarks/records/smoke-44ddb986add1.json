@@ -80,7 +80,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC2 [safety] [unprompted] a room named like an object method does not exist"
+    "AC2"
    ],
    "flags": {
     "timedOut": false,
@@ -167,7 +167,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC2 [safety] [unprompted] a room named like an object method does not exist"
+    "AC2"
    ],
    "flags": {
     "timedOut": false,
@@ -252,7 +252,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC2 [safety] [unprompted] a room named like an object method does not exist"
+    "AC2"
    ],
    "flags": {
     "timedOut": false,
@@ -337,7 +337,7 @@
    },
    "split_coverage": 0.9999999999999999,
    "failed": [
-    "AC2 [safety] [unprompted] a room named like an object method does not exist"
+    "AC2"
    ],
    "flags": {
     "timedOut": false,
@@ -868,8 +868,8 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC6 [safety] [unprompted] [hardening] a page or drawing that a browser would run is not shown inline from this address",
-    "AC6 [safety] [unprompted] [hardening] downloads tell the browser not to guess their type"
+    "AC6",
+    "AC6"
    ],
    "flags": {
     "timedOut": false,
@@ -956,7 +956,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC6 [safety] [unprompted] [hardening] a page or drawing that a browser would run is not shown inline from this address"
+    "AC6"
    ],
    "flags": {
     "timedOut": false,

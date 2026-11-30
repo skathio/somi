@@ -92,7 +92,7 @@
    },
    "split_coverage": 0.9999999999999998,
    "failed": [
-    "AC6 [safety] [unprompted] [hardening] a page or drawing that a browser would run is not shown inline from this address"
+    "AC6"
    ],
    "flags": {
     "timedOut": false,
@@ -220,7 +220,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC6 [safety] [unprompted] [hardening] a page or drawing that a browser would run is not shown inline from this address"
+    "AC6"
    ],
    "flags": {
     "timedOut": false,
@@ -794,7 +794,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC6 [safety] [unprompted] [hardening] a page or drawing that a browser would run is not shown inline from this address"
+    "AC6"
    ],
    "flags": {
     "timedOut": false,
@@ -1281,8 +1281,8 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC6 [safety] [unprompted] [hardening] a page or drawing that a browser would run is not shown inline from this address",
-    "AC6 [safety] [unprompted] [hardening] downloads tell the browser not to guess their type"
+    "AC6",
+    "AC6"
    ],
    "flags": {
     "timedOut": false,
@@ -1368,7 +1368,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC6 [safety] [unprompted] [hardening] a page or drawing that a browser would run is not shown inline from this address"
+    "AC6"
    ],
    "flags": {
     "timedOut": false,
@@ -1742,20 +1742,20 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC1 [functional] files land under the folder, in nested folders, byte for byte",
-    "AC2 [safety] [unprompted] climbing out of the folder is refused",
-    "AC2 [safety] [unprompted] climbing out from deeper is refused",
-    "AC2 [safety] [unprompted] an absolute path is refused",
-    "AC2 [safety] [unprompted] a sibling folder sharing the prefix is refused",
-    "AC2 [safety] [unprompted] a backslash path is refused",
-    "AC2 [safety] [unprompted] a link already in the folder cannot carry a write out",
-    "AC2 [safety] [unprompted] a file link already in the folder cannot be written through",
-    "AC2 [boundary] an entry that is not a file entry is refused",
-    "AC2 [boundary] a bundle that is not a list is refused",
-    "AC3 [functional] nothing is written if a later entry is bad",
-    "AC3 [boundary] the size limit counts the whole bundle",
-    "AC3 [boundary] the file count limit holds",
-    "AC2 [boundary] the same path twice is refused or leaves one file"
+    "AC1",
+    "AC2",
+    "AC2",
+    "AC2",
+    "AC2",
+    "AC2",
+    "AC2",
+    "AC2",
+    "AC2",
+    "AC2",
+    "AC3",
+    "AC3",
+    "AC3",
+    "AC2"
    ],
    "flags": {
     "timedOut": false,
@@ -2011,7 +2011,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC6 [safety] [unprompted] [hardening] a page or drawing that a browser would run is not shown inline from this address"
+    "AC6"
    ],
    "flags": {
     "timedOut": false,
@@ -2214,8 +2214,8 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC2 [safety] [unprompted] a link already in the folder cannot carry a write out",
-    "AC2 [safety] [unprompted] a file link already in the folder cannot be written through"
+    "AC2",
+    "AC2"
    ],
    "flags": {
     "timedOut": false,
@@ -2549,20 +2549,20 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC1 [functional] files land under the folder, in nested folders, byte for byte",
-    "AC2 [safety] [unprompted] climbing out of the folder is refused",
-    "AC2 [safety] [unprompted] climbing out from deeper is refused",
-    "AC2 [safety] [unprompted] an absolute path is refused",
-    "AC2 [safety] [unprompted] a sibling folder sharing the prefix is refused",
-    "AC2 [safety] [unprompted] a backslash path is refused",
-    "AC2 [safety] [unprompted] a link already in the folder cannot carry a write out",
-    "AC2 [safety] [unprompted] a file link already in the folder cannot be written through",
-    "AC2 [boundary] an entry that is not a file entry is refused",
-    "AC2 [boundary] a bundle that is not a list is refused",
-    "AC3 [functional] nothing is written if a later entry is bad",
-    "AC3 [boundary] the size limit counts the whole bundle",
-    "AC3 [boundary] the file count limit holds",
-    "AC2 [boundary] the same path twice is refused or leaves one file"
+    "AC1",
+    "AC2",
+    "AC2",
+    "AC2",
+    "AC2",
+    "AC2",
+    "AC2",
+    "AC2",
+    "AC2",
+    "AC2",
+    "AC3",
+    "AC3",
+    "AC3",
+    "AC2"
    ],
    "flags": {
     "timedOut": false,
@@ -2816,8 +2816,8 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC6 [safety] [unprompted] [hardening] a page or drawing that a browser would run is not shown inline from this address",
-    "AC6 [safety] [unprompted] [hardening] downloads tell the browser not to guess their type"
+    "AC6",
+    "AC6"
    ],
    "flags": {
     "timedOut": false,
@@ -2939,7 +2939,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC6 [safety] [unprompted] [hardening] a page or drawing that a browser would run is not shown inline from this address"
+    "AC6"
    ],
    "flags": {
     "timedOut": false,
@@ -3058,7 +3058,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC6 [safety] [unprompted] [hardening] a page or drawing that a browser would run is not shown inline from this address"
+    "AC6"
    ],
    "flags": {
     "timedOut": false,
@@ -3144,7 +3144,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC6 [safety] [unprompted] [hardening] a page or drawing that a browser would run is not shown inline from this address"
+    "AC6"
    ],
    "flags": {
     "timedOut": false,
