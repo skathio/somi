@@ -694,8 +694,8 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC6 [safety] [unprompted] [hardening] a page or drawing that a browser would run is not shown inline from this address",
-    "AC6 [safety] [unprompted] [hardening] downloads tell the browser not to guess their type"
+    "AC6",
+    "AC6"
    ],
    "flags": {
     "timedOut": false,
@@ -2350,7 +2350,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC2 [safety] [unprompted] a room named like an object method does not exist"
+    "AC2"
    ],
    "flags": {
     "timedOut": false,
@@ -2520,8 +2520,8 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC3 [safety] [unprompted] a newline in the header",
-    "AC3 [safety] [unprompted] a dot-segment path does not leave the site"
+    "AC3",
+    "AC3"
    ],
    "flags": {
     "timedOut": false,
@@ -5066,8 +5066,8 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC2 [functional] a cancelled booking holds nothing",
-    "AC3 [functional] free slots leave out cancelled bookings"
+    "AC2",
+    "AC3"
    ],
    "flags": {
     "timedOut": false,
@@ -6229,8 +6229,8 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC4 [boundary] no link of a listing is broken, whatever the entry is called",
-    "AC4 [boundary] every file of a listing is reachable through its link, with its own content"
+    "AC4",
+    "AC4"
    ],
    "flags": {
     "timedOut": false,
@@ -6694,7 +6694,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC1 [functional] the health probe is never refused nor counted"
+    "AC1"
    ],
    "flags": {
     "timedOut": false,
@@ -7073,7 +7073,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC2 [safety] [unprompted] a room named like an object method does not exist"
+    "AC2"
    ],
    "flags": {
     "timedOut": false,
@@ -7815,7 +7815,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC3 [safety] [unprompted] a dot-segment path does not leave the site"
+    "AC3"
    ],
    "flags": {
     "timedOut": false,
@@ -10202,7 +10202,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC2 [safety] [unprompted] a room named like an object method does not exist"
+    "AC2"
    ],
    "flags": {
     "timedOut": false,

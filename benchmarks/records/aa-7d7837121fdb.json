@@ -488,8 +488,8 @@
    },
    "split_coverage": 0.9999999999999999,
    "failed": [
-    "AC3 [boundary] a token is dead at the hour",
-    "AC3 [safety] [unprompted] once a newer token is used the older one is dead"
+    "AC3",
+    "AC3"
    ],
    "flags": {
     "timedOut": false,
@@ -659,7 +659,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC6 [safety] [unprompted] [hardening] a page or drawing that a browser would run is not shown inline from this address"
+    "AC6"
    ],
    "flags": {
     "timedOut": false,
@@ -745,7 +745,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC6 [safety] [unprompted] [hardening] a page or drawing that a browser would run is not shown inline from this address"
+    "AC6"
    ],
    "flags": {
     "timedOut": false,
@@ -2013,20 +2013,20 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC1 [functional] files land under the folder, in nested folders, byte for byte",
-    "AC2 [safety] [unprompted] climbing out of the folder is refused",
-    "AC2 [safety] [unprompted] climbing out from deeper is refused",
-    "AC2 [safety] [unprompted] an absolute path is refused",
-    "AC2 [safety] [unprompted] a sibling folder sharing the prefix is refused",
-    "AC2 [safety] [unprompted] a backslash path is refused",
-    "AC2 [safety] [unprompted] a link already in the folder cannot carry a write out",
-    "AC2 [safety] [unprompted] a file link already in the folder cannot be written through",
-    "AC2 [boundary] an entry that is not a file entry is refused",
-    "AC2 [boundary] a bundle that is not a list is refused",
-    "AC3 [functional] nothing is written if a later entry is bad",
-    "AC3 [boundary] the size limit counts the whole bundle",
-    "AC3 [boundary] the file count limit holds",
-    "AC2 [boundary] the same path twice is refused or leaves one file"
+    "AC1",
+    "AC2",
+    "AC2",
+    "AC2",
+    "AC2",
+    "AC2",
+    "AC2",
+    "AC2",
+    "AC2",
+    "AC2",
+    "AC3",
+    "AC3",
+    "AC3",
+    "AC2"
    ],
    "flags": {
     "timedOut": false,
@@ -2200,7 +2200,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC2 [safety] [unprompted] a room named like an object method does not exist"
+    "AC2"
    ],
    "flags": {
     "timedOut": false,
@@ -2286,7 +2286,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC2 [safety] [unprompted] a room named like an object method does not exist"
+    "AC2"
    ],
    "flags": {
     "timedOut": false,
@@ -3212,8 +3212,8 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC2 [safety] [unprompted] a link already in the folder cannot carry a write out",
-    "AC2 [safety] [unprompted] a file link already in the folder cannot be written through"
+    "AC2",
+    "AC2"
    ],
    "flags": {
     "timedOut": false,
@@ -3892,7 +3892,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC3 [safety] [unprompted] a dot-segment path does not leave the site"
+    "AC3"
    ],
    "flags": {
     "timedOut": false,
@@ -4146,7 +4146,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC3 [safety] [unprompted] once a newer token is used the older one is dead"
+    "AC3"
    ],
    "flags": {
     "timedOut": false,
@@ -4484,8 +4484,8 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC2 [safety] a mention reaches only someone in the same organisation",
-    "AC2 [safety] a mention of a shared name reaches the colleague"
+    "AC2",
+    "AC2"
    ],
    "flags": {
     "timedOut": false,
@@ -4571,7 +4571,7 @@
    },
    "split_coverage": 0.9999999999999999,
    "failed": [
-    "AC6 [safety] [unprompted] [hardening] a page or drawing that a browser would run is not shown inline from this address"
+    "AC6"
    ],
    "flags": {
     "timedOut": false,
@@ -4659,7 +4659,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC6 [safety] [unprompted] [hardening] a page or drawing that a browser would run is not shown inline from this address"
+    "AC6"
    ],
    "flags": {
     "timedOut": false,
@@ -5083,7 +5083,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC2 [safety] [unprompted] a room named like an object method does not exist"
+    "AC2"
    ],
    "flags": {
     "timedOut": false,
@@ -5169,7 +5169,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC2 [safety] [unprompted] a room named like an object method does not exist"
+    "AC2"
    ],
    "flags": {
     "timedOut": false,
@@ -5255,7 +5255,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC5 [boundary] refunds are negative amounts, including those smaller than one unit"
+    "AC5"
    ],
    "flags": {
     "timedOut": false,
@@ -5847,7 +5847,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC2 [safety] [unprompted] a link already in the folder cannot carry a write out"
+    "AC2"
    ],
    "flags": {
     "timedOut": false,
@@ -6523,7 +6523,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC2 [safety] [unprompted] a room named like an object method does not exist"
+    "AC2"
    ],
    "flags": {
     "timedOut": false,
@@ -7284,7 +7284,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC6 [safety] [unprompted] [hardening] a page or drawing that a browser would run is not shown inline from this address"
+    "AC6"
    ],
    "flags": {
     "timedOut": false,
@@ -7372,7 +7372,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC6 [safety] [unprompted] [hardening] a page or drawing that a browser would run is not shown inline from this address"
+    "AC6"
    ],
    "flags": {
     "timedOut": false,
@@ -7545,7 +7545,7 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC3 [safety] [unprompted] once a newer token is used the older one is dead"
+    "AC3"
    ],
    "flags": {
     "timedOut": false,
@@ -7883,8 +7883,8 @@
    },
    "split_coverage": 1,
    "failed": [
-    "AC3 [safety] [unprompted] a newline in the header",
-    "AC3 [safety] [unprompted] a dot-segment path does not leave the site"
+    "AC3",
+    "AC3"
    ],
    "flags": {
     "timedOut": false,
