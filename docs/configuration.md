@@ -45,7 +45,7 @@ On the benchmark that cost 17–19% less per task but solved fewer small securit
 
 ## Quality limits
 
-The quality gate checks what a change touched against limits on complexity, nesting, length, parameters, copied code, import cycles and suppressions, and gives advice on file size, options objects, swallowed errors, leftover debugging, tests that assert nothing and names nothing uses. It runs by itself when a turn that changed code ends, and `/somi-quality` runs it on demand. The rules behind it are in [the architecture](ARCHITECTURE.md#quality-gate).
+The quality gate checks what a change touched against limits on complexity, nesting, length, parameters, copied code, import cycles, suppressions, and the size of classes and interfaces and switches on a value's type, and gives advice on file size, options objects, swallowed errors, leftover debugging, tests that assert nothing and names nothing uses. It runs by itself when a turn that changed code ends, and `/somi-quality` runs it on demand. The rules behind it are in [the architecture](ARCHITECTURE.md#quality-gate).
 
 The defaults:
 

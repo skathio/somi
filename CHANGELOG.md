@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ## [Unreleased]
 
+## [5.4.0] — 2026-12-01 — feat: design guardrails in the quality gate, and the user docs on their own site
+
+**Minor — additive.** Commands, agents, skills, hooks and the MCP tools are unchanged. The quality gate is stricter in one place: a change may not take a class over 20 methods or 400 lines of code, an interface over 15 members, or add a switch that tests a value's type in more than 2 branches. Code already over one of these limits only warns when a change makes it bigger. No migration action required.
+
 ### Added
 
 - **A docs site.** The user guides are published at https://skathio.github.io/somi/docs/: getting started, workflows, commands, configuration, the differences between hosts, shards, and sandbox and trust, next to the architecture, benchmark and migration pages. They are built from `docs/` as it is on GitHub by hashira's Pages flow: `site.yml` calls hashira's `pages-site.yml`, which builds the overview page, adds the docs under it on the same Pages site as `.github/pages.json` describes them, and deploys both with one approval. The overview page's header and the org homepage tile link them, and the README links each guide in place of its long sections. CI builds the page and the docs on every pull request through hashira's build-only `pages-build`, the same build with read-only grants, so Dependabot and fork pull requests run it too, and a release builds them once, before anything is published, and deploys that build after: a release whose page or docs do not build stops before anything is published.
