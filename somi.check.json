@@ -220,6 +220,12 @@
       "tests/quality.test.mjs",
       "tests/quality-rules.test.mjs"
     ],
+    "scripts/lib/quality/design.mjs": [
+      "tests/quality-design.test.mjs"
+    ],
+    "scripts/lib/quality/type-switch.mjs": [
+      "tests/quality-design.test.mjs"
+    ],
     "scripts/lib/quality/coupling.mjs": [
       "tests/quality-coupling.test.mjs"
     ],
