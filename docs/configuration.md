@@ -57,7 +57,7 @@ The defaults:
 
 A file may hold at most 100 in cognitive complexity, and one change may add at most 25 to a file in a commit or 100 in a pull request (`file.added_cognitive`). A copy is 100 tokens (`clones.tokens`), and a new suppression fails unless it states a reason (`suppressions.added` is 0).
 
-Four design guardrails hold the shape of product code in JavaScript, TypeScript and Python, under `design`: a class may have at most 20 methods (`class_methods`) and 400 lines of code (`class_lines`), an interface, object type or abstract class at most 15 members (`interface_members`), and a new switch or if/else-if chain may test a value's type in at most 2 branches (`type_tests`). Each fires on at most 5% of what it checks in the gate's calibration projects. A class or interface that was already over its limit only warns, and only when a change makes it bigger.
+Four design guardrails hold the shape of product code in JavaScript, TypeScript and Python, under `design`: a class may have at most 20 methods (`class_methods`) and 400 lines of code (`class_lines`), an interface, object type or abstract class at most 15 members (`interface_members`), and a switch or if/else-if chain may test a value's type in at most 2 branches (`type_tests`). Each fires on at most 5% of what it checks in the gate's calibration projects. A class, interface or switch that was already over its limit only warns, and only when a change makes it bigger.
 
 Set your own under `quality` in your global file:
 

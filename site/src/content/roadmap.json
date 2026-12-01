@@ -172,7 +172,7 @@
           "label": "5.4",
           "covers": ["5.4.0"],
           "title": "Design guardrails",
-          "body": "The quality gate holds the shape of classes and interfaces: at most 20 methods and 400 lines of code to a class, 15 members to an interface, and no new switch that tests a value's type in more than 2 branches. Each limit was calibrated on twelve well-kept projects to fire on at most 5% of what it checks, so it catches the outliers and leaves ordinary code alone. The user guides moved to their own docs site, built with hashira's Pages flow."
+          "body": "The quality gate holds the shape of classes and interfaces: at most 20 methods and 400 lines of code to a class, 15 members to an interface, and at most 2 branches to a switch that tests a value's type. Each limit was calibrated on twelve well-kept projects to fire on at most 5% of what it checks, so it catches the outliers and leaves ordinary code alone. The user guides moved to their own docs site, built with hashira's Pages flow."
         }
       ]
     }

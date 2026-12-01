@@ -117,7 +117,7 @@ async function scoreCode(ctx, { file, status, added, hunks, lines, tree, languag
   // Copies are looked for in product code. Copied setup between tests is mostly benign (Kapser and Godfrey), and it was most of the
   // false alarms on known-good projects.
   if (language === 'python') scorePython(ctx, { file, tree, added, test }); else scoreSlop(ctx, { file, tree, added, language, test });
-  scoreDesign(ctx, { file, tree, added, before: old.design, language, test });
+  scoreDesign(ctx, { file, tree, added, before: old.design, toOld: (line) => oldLine(hunks, line), language, test });
   const family = familyOf(language);
   if (family === 'js') ctx.coupling.touched.push(file);
   if (family === 'js' && !test) ctx.coupling.exports.push({ file, names: exportsAdded(tree, added) });

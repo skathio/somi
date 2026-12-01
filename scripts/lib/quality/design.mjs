@@ -8,8 +8,9 @@
 //   functions.
 // Class cohesion (47% of known-good classes), dependency direction (8.9% of modules) and flag arguments (41% of functions that take a
 // boolean) fired too often to fail a change and are not here. The rules hold product code in JavaScript, TypeScript and Python, the
-// languages they were calibrated on. A class or interface that was over its limit before the change, by name, is a warning when the
-// change makes it worse, as a function already over a limit is; a type switch is held only where the change wrote its first test.
+// languages they were calibrated on. A class, interface or type switch that was over its limit before the change is a warning when the
+// change makes it worse, as a function already over a limit is. Each is matched to its old version by where its first line was before
+// the change, or by a name that is real and unique on both sides.
 
 import { inAdded, overlaps, report } from './findings.mjs';
 import { nodeLines } from './metrics.mjs';
@@ -67,32 +68,48 @@ export function designOf(tree) {
 
 export const DESIGN_LANGUAGES = new Set(['javascript', 'typescript', 'tsx', 'python']);
 
-// One declaration the change touched, against its old version by name: over the limit fails, unless it was over already, which warns
-// when it grew and is left alone when it did not.
+const ANONYMOUS = /^<anonymous:/;
+// A declaration's old version: the one whose first line the change left where it was, traced through what the change inserted and
+// removed above it; or, when the change rewrote that line, the one of the same name, if the name is real and unique on both sides.
+function oldVersion(item, now, before, toOld) {
+  const line = toOld(item.start);
+  const placed = line === null ? undefined : before.find((o) => o.start === line);
+  if (placed || ANONYMOUS.test(item.name ?? '')) return placed;
+  const named = (list) => list.filter((x) => x.name === item.name);
+  return named(now).length === 1 && named(before).length === 1 ? named(before)[0] : undefined;
+}
+
+// One declaration the change touched, against its old version: over the limit fails, unless it was over already, which warns when it
+// grew and is left alone when it did not. A type switch has no name, so a new one is one whose first test the change wrote.
 function holdShape(ctx, { file, rule, item, key, limit, old }) {
   const value = item[key];
   if (value <= limit) return;
   const was = old?.[key];
-  const finding = { rule, file, line: item.start, name: item.name, value, limit, ...(was === undefined ? {} : { before: was }) };
+  const finding = { rule, file, line: item.start, ...(item.name ? { name: item.name } : {}), value, limit, ...(was === undefined ? {} : { before: was }) };
   if (was === undefined || was <= limit) report(ctx, finding);
   else if (value > was) ctx.warnings.push(finding);
 }
 
-/** The design guardrails on one product file the change touched. before is designOf the file's old version, or null for a new file. */
-export function scoreDesign(ctx, { file, tree, added, before = null, language, test = false }) {
+/**
+ * The design guardrails on one product file the change touched. before is designOf the file's old version, or null for a new file, and
+ * toOld maps a line of the new version to its line in the old one, or null for a line the change added.
+ */
+export function scoreDesign(ctx, { file, tree, added, before = null, toOld = (line) => line, language, test = false }) {
   if (test || !DESIGN_LANGUAGES.has(language)) return;
   const limits = ctx.limits.design;
   const now = designOf(tree);
-  const oldClass = new Map((before?.classes ?? []).map((c) => [c.name, c]));
-  const oldInterface = new Map((before?.interfaces ?? []).map((i) => [i.name, i]));
-  for (const c of now.classes.filter((x) => overlaps(added, x.start, x.end))) {
-    holdShape(ctx, { file, rule: 'class-methods', item: c, key: 'methods', limit: limits.class_methods, old: oldClass.get(c.name) });
-    holdShape(ctx, { file, rule: 'class-lines', item: c, key: 'lines', limit: limits.class_lines, old: oldClass.get(c.name) });
+  const was = { classes: before?.classes ?? [], interfaces: before?.interfaces ?? [], switches: before?.switches ?? [] };
+  const touched = (list) => list.filter((x) => overlaps(added, x.start, x.end));
+  for (const c of touched(now.classes)) {
+    const old = oldVersion(c, now.classes, was.classes, toOld);
+    holdShape(ctx, { file, rule: 'class-methods', item: c, key: 'methods', limit: limits.class_methods, old });
+    holdShape(ctx, { file, rule: 'class-lines', item: c, key: 'lines', limit: limits.class_lines, old });
   }
-  for (const i of now.interfaces.filter((x) => overlaps(added, x.start, x.end))) {
-    holdShape(ctx, { file, rule: 'interface-members', item: i, key: 'members', limit: limits.interface_members, old: oldInterface.get(i.name) });
+  for (const i of touched(now.interfaces)) {
+    holdShape(ctx, { file, rule: 'interface-members', item: i, key: 'members', limit: limits.interface_members, old: oldVersion(i, now.interfaces, was.interfaces, toOld) });
   }
-  for (const s of now.switches.filter((x) => inAdded(added, x.start) && x.branches > limits.type_tests)) {
-    report(ctx, { rule: 'type-switch', file, line: s.start, value: s.branches, limit: limits.type_tests });
+  for (const sw of touched(now.switches)) {
+    const old = inAdded(added, sw.start) ? undefined : was.switches.find((o) => o.start === toOld(sw.start));
+    holdShape(ctx, { file, rule: 'type-switch', item: sw, key: 'branches', limit: limits.type_tests, old });
   }
 }

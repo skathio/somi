@@ -21,10 +21,10 @@ async function facts(file, code) {
   try { return designOf(parsed.tree); } finally { parsed.tree.delete(); }
 }
 
-async function score(file, code, { added = EVERY_LINE, before = null, test: isTest = false, limits = LIMITS } = {}) {
+async function score(file, code, { added = EVERY_LINE, before = null, toOld, test: isTest = false, limits = LIMITS } = {}) {
   const parsed = await parseSource(file, code);
   const ctx = { mode: 'project', limits, violations: [], warnings: [] };
-  try { scoreDesign(ctx, { file, tree: parsed.tree, added, before, language: parsed.language, test: isTest }); } finally { parsed.tree.delete(); }
+  try { scoreDesign(ctx, { file, tree: parsed.tree, added, before, toOld, language: parsed.language, test: isTest }); } finally { parsed.tree.delete(); }
   const line = (f) => `${f.rule}:${f.value}${f.before === undefined ? '' : `<-${f.before}`}`;
   return { violations: ctx.violations.map(line), warnings: ctx.warnings.map(line) };
 }
@@ -90,9 +90,29 @@ test('a class or interface already over its limit warns only when it grew, and o
   assert.deepEqual((await score('src/a.js', jsClass(21, { name: 'Renamed' }), { before })).violations, ['class-methods:21'], 'a new name is a new class');
 });
 
+test('a type chain the change grew is held against its old length, not only one it started', async () => {
+  const shift = (line) => line;
+  const grown = { added: [[4, 6]], toOld: (line) => (line >= 4 && line <= 6 ? null : shift(line)) };
+  const was = (branches) => ({ classes: [], interfaces: [], switches: [{ start: 2, branches }] });
+  assert.deepEqual(await score('src/a.js', typeIfs(5), { ...grown, before: was(2) }), { violations: ['type-switch:5<-2'], warnings: [] }, 'grown past the limit');
+  assert.deepEqual(await score('src/a.js', typeIfs(5), { ...grown, before: was(3) }), { violations: [], warnings: ['type-switch:5<-3'] }, 'over already, and grown');
+});
+
+test('a class is matched to its old version by where it was, so lines added above it or a shared name do not make it new', async () => {
+  const anonymous = `import x from 'x';\n${jsClass(25).replace('export class C', 'export default class')}`;
+  const before = { classes: [{ name: '<anonymous:1>', start: 1, methods: 25, lines: 30 }], interfaces: [], switches: [] };
+  const below = { added: [[1, 1], [4, 4]], toOld: (line) => (line === 1 || line === 4 ? null : line - 1) };
+  assert.deepEqual(await score('src/a.js', anonymous, { ...below, before }), { violations: [], warnings: [] }, 'an over-limit anonymous class moved down a line');
+  const twice = `${jsClass(21, { name: 'C' })}${jsClass(2, { name: 'C' })}`;
+  const old = { classes: [{ name: 'C', start: 1, methods: 21, lines: 30 }, { name: 'C', start: 30, methods: 2, lines: 5 }], interfaces: [], switches: [] };
+  assert.deepEqual(await score('src/a.js', twice, { before: old }), { violations: [], warnings: [] }, 'each same-named class is compared with its own old self');
+  assert.deepEqual((await score('src/a.js', twice, { before: { ...old, classes: [old.classes[1]] }, toOld: () => null })).violations, ['class-methods:21'], 'a shared name is not enough to match');
+});
+
 test('only what the change touched is held, and test files and C# are not held at all', async () => {
   assert.deepEqual((await score('src/a.js', jsClass(21), { added: [[200, 210]] })).violations, [], 'a class the change did not touch');
-  assert.deepEqual((await score('src/a.js', typeIfs(3), { added: [[3, 3]] })).violations, [], 'a chain whose first test the change did not write');
+  const chain = { classes: [], interfaces: [], switches: [{ start: 2, branches: 3 }] };
+  assert.deepEqual(await score('src/a.js', typeIfs(3), { added: [[3, 3]], before: chain }), { violations: [], warnings: [] }, 'a chain over the limit that the change touched but did not grow');
   assert.deepEqual((await score('src/a.test.js', jsClass(21), { test: true })).violations, []);
   const cs = `class C {\n${Array.from({ length: 21 }, (_, i) => `  void M${i}() {}`).join('\n')}\n}\n`;
   assert.deepEqual((await score('src/C.cs', cs)).violations, [], 'not calibrated for C#');
@@ -133,4 +153,23 @@ test('the gate fails a change that adds a class over a design limit, and passes 
   const failed = await run();
   assert.equal(failed.ok, false);
   assert.deepEqual(failed.rules, ['class-methods:src/new.js']);
+});
+
+test('the gate warns, not fails, when a line above an over-limit anonymous class moves it down', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'somi-design-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: dir, encoding: 'utf8' });
+  const file = path.join(dir, 'src', 'big.js');
+  const body = jsClass(25).replace('export class C', 'export default class');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, body);
+  git('init', '-q');
+  git('add', '-A');
+  git('commit', '-qm', 'base');
+  fs.writeFileSync(file, `import x from 'x';\n${body.replace('  m1() { return 1; }\n', '  m1() { return 1; }\n  m25() { return x; }\n')}`);
+  const from = git('rev-parse', 'HEAD').trim();
+  const to = snapshotTree(dir);
+  const r = await qualityGate(dir, { from, to, limits: limitsFor('pr'), now: '2031-01-01T00:00:00Z', repoFiles: listFiles(dir, to) });
+  assert.deepEqual(r.violations.filter((v) => DESIGN_RULES.has(v.rule)), []);
+  assert.deepEqual(r.warnings.filter((w) => DESIGN_RULES.has(w.rule)).map((w) => `${w.rule}:${w.value}<-${w.before}`), ['class-methods:26<-25']);
 });
