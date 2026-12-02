@@ -1,0 +1,9668 @@
+{
+ "schema": 2,
+ "task_set_sha256": "627fabb308d4dcff1b6e4360034e8dd23723c9cd46fc18c48a79028f66a6cc68",
+ "plan": {
+  "phase": "screen",
+  "model": "claude-sonnet-5-5",
+  "worker_model": "claude-haiku-5-5",
+  "high_model": "claude-opus-5-5",
+  "rule": "3ec4b1918ad32afcf853c57fca87cd454e01cbbfbb6c9027aa8422919b09f917",
+  "host": {
+   "cpu": "Intel(R) Core(TM) i7-6700HQ CPU @ 2.60GHz",
+   "cores": 8,
+   "memGb": 15,
+   "os": "6.8.0-147-generic",
+   "node": "v26.2.0"
+  },
+  "draws": [
+   "MD3-audit-py.deliver-arch-lens.1",
+   "MD3-audit-py.deliver-verify-lines.1",
+   "MD3-audit-py.somi5-deliver.1",
+   "MD3-audit-py.deliver-overlap.1",
+   "MD3-audit-py.deliver-cost-tiers.1",
+   "MD8-vendors-ts.deliver-arch-lens.1",
+   "MD8-vendors-ts.deliver-verify-lines.1",
+   "MD8-vendors-ts.somi5-deliver.1",
+   "MD8-vendors-ts.deliver-overlap.1",
+   "MD8-vendors-ts.deliver-cost-tiers.1",
+   "MD1-audit-js.deliver-arch-lens.1",
+   "MD1-audit-js.deliver-verify-lines.1",
+   "MD1-audit-js.somi5-deliver.1",
+   "MD1-audit-js.deliver-overlap.1",
+   "MD1-audit-js.deliver-cost-tiers.1",
+   "MD2-audit-ts.deliver-arch-lens.1",
+   "MD2-audit-ts.deliver-verify-lines.1",
+   "MD2-audit-ts.somi5-deliver.1",
+   "MD2-audit-ts.deliver-overlap.1",
+   "MD2-audit-ts.deliver-cost-tiers.1",
+   "MD4-audit-cs.deliver-arch-lens.1",
+   "MD4-audit-cs.deliver-verify-lines.1",
+   "MD4-audit-cs.somi5-deliver.1",
+   "MD4-audit-cs.deliver-overlap.1",
+   "MD4-audit-cs.deliver-cost-tiers.1",
+   "MD3-audit-py.deliver-verify-lines.2",
+   "MD3-audit-py.deliver-arch-lens.2",
+   "MD3-audit-py.deliver-overlap.2",
+   "MD3-audit-py.somi5-deliver.2",
+   "MD3-audit-py.deliver-cost-tiers.2",
+   "MD8-vendors-ts.deliver-verify-lines.2",
+   "MD8-vendors-ts.deliver-arch-lens.2",
+   "MD8-vendors-ts.deliver-overlap.2",
+   "MD8-vendors-ts.somi5-deliver.2",
+   "MD8-vendors-ts.deliver-cost-tiers.2",
+   "MD2-audit-ts.deliver-verify-lines.2",
+   "MD2-audit-ts.deliver-arch-lens.2",
+   "MD2-audit-ts.deliver-overlap.2",
+   "MD2-audit-ts.somi5-deliver.2",
+   "MD2-audit-ts.deliver-cost-tiers.2",
+   "MD1-audit-js.deliver-verify-lines.2",
+   "MD1-audit-js.deliver-arch-lens.2",
+   "MD1-audit-js.deliver-overlap.2",
+   "MD1-audit-js.somi5-deliver.2",
+   "MD1-audit-js.deliver-cost-tiers.2",
+   "MD4-audit-cs.deliver-verify-lines.2",
+   "MD4-audit-cs.deliver-arch-lens.2",
+   "MD4-audit-cs.deliver-overlap.2",
+   "MD4-audit-cs.somi5-deliver.2",
+   "MD4-audit-cs.deliver-cost-tiers.2"
+  ]
+ },
+ "rows": [
+  {
+   "schema": 2,
+   "draw": "MD3-audit-py.deliver-arch-lens.1",
+   "task": "MD3-audit-py",
+   "arm": "deliver-arch-lens",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 0,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 858538.4499999997,
+     "messages": 59,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 65273.8,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999999,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.4,
+   "cost": 1.7056278350000003,
+   "wall_ms": 508758,
+   "turns": 7,
+   "tokens": {
+    "input": 132,
+    "output": 70091,
+    "cacheRead": 1321090,
+    "cacheCreation": 352893
+   },
+   "weighted": 923812.25,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.8409898999999998,
+    "claude-haiku-5-5": 0.026316934999999996,
+    "claude-opus-5-5": 0.838321
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 3,
+    "cases": 55,
+    "agree": 48,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 114208.04999999999,
+      "dollars": 0.011
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 24330.75,
+      "dollars": 0.047
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 130313.15,
+      "dollars": 0.254
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 18927,
+      "dollars": 0.002
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 139062.05,
+      "dollars": 0.271
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 13382.800000000001,
+      "dollars": 0.001
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 132403.4,
+      "dollars": 0.485
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 18141,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 72324.15,
+      "dollars": 0.007
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 96284.1,
+      "dollars": 0.353
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 24375.75,
+      "dollars": 0.047
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 48599.899999999994,
+      "dollars": 0.095
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 15696.85,
+      "dollars": 0.002
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 10489.5,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 11,
+     "functions": 104
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 188,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD3-audit-py.deliver-verify-lines.1",
+   "task": "MD3-audit-py",
+   "arm": "deliver-verify-lines",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1310889.6999999995,
+     "messages": 120,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 45030.950000000004,
+     "messages": 6,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999997,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.3,
+   "cost": 2.2306405199999997,
+   "wall_ms": 434377,
+   "turns": 6,
+   "tokens": {
+    "input": 252,
+    "output": 81858,
+    "cacheRead": 2321399,
+    "cacheCreation": 571391
+   },
+   "weighted": 1355920.65,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.8979209999999997,
+    "claude-haiku-5-5": 0.023722120000000006,
+    "claude-opus-5-5": 0.3089974
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 3,
+    "cases": 38,
+    "agree": 36,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 72160.65,
+      "dollars": 0.007
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 23720.75,
+      "dollars": 0.043
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 104943.55,
+      "dollars": 0.192
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 10615.5,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 118592.5,
+      "dollars": 0.217
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 15312.1,
+      "dollars": 0.002
+     },
+     "verify line 1": {
+      "agents": 1,
+      "weighted": 79868.8,
+      "dollars": 0.146
+     },
+     "verify line 2": {
+      "agents": 1,
+      "weighted": 84363.09999999999,
+      "dollars": 0.154
+     },
+     "verify line 3": {
+      "agents": 1,
+      "weighted": 50102.1,
+      "dollars": 0.092
+     },
+     "verify line 4": {
+      "agents": 1,
+      "weighted": 55478.55,
+      "dollars": 0.101
+     },
+     "verify line 5": {
+      "agents": 1,
+      "weighted": 38209.700000000004,
+      "dollars": 0.07
+     },
+     "verify line 6": {
+      "agents": 1,
+      "weighted": 38463.65000000001,
+      "dollars": 0.07
+     },
+     "verify line 7": {
+      "agents": 1,
+      "weighted": 76247.8,
+      "dollars": 0.139
+     },
+     "verify line 8": {
+      "agents": 1,
+      "weighted": 63399.75000000001,
+      "dollars": 0.116
+     },
+     "verify line 9": {
+      "agents": 1,
+      "weighted": 49435.899999999994,
+      "dollars": 0.09
+     },
+     "verify line 10": {
+      "agents": 1,
+      "weighted": 17477.4,
+      "dollars": 0.032
+     },
+     "verify line 11": {
+      "agents": 1,
+      "weighted": 48369.85,
+      "dollars": 0.088
+     },
+     "verify line 12": {
+      "agents": 1,
+      "weighted": 21031.95,
+      "dollars": 0.038
+     },
+     "build after verify": {
+      "agents": 1,
+      "weighted": 32987.75,
+      "dollars": 0.06
+     },
+     "re-verify line 11": {
+      "agents": 1,
+      "weighted": 39213.100000000006,
+      "dollars": 0.072
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17886.85,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 95907,
+      "dollars": 0.01
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 79522.70000000001,
+      "dollars": 0.309
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 25532.85,
+      "dollars": 0.047
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 26706.75,
+      "dollars": 0.049
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 15009.900000000001,
+      "dollars": 0.002
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 10329.2,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 9,
+     "functions": 81
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 190,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD3-audit-py.somi5-deliver.1",
+   "task": "MD3-audit-py",
+   "arm": "somi5-deliver",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 860847.0999999999,
+     "messages": 67,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 49839.7,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999999,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.3,
+   "cost": 1.7217293599999997,
+   "wall_ms": 520674,
+   "turns": 7,
+   "tokens": {
+    "input": 148,
+    "output": 69962,
+    "cacheRead": 1675763,
+    "cacheCreation": 314522
+   },
+   "weighted": 910686.8,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.7252198999999998,
+    "claude-haiku-5-5": 0.024677860000000006,
+    "claude-opus-5-5": 0.9718316
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 3,
+    "cases": 40,
+    "agree": 35,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 109035.25000000001,
+      "dollars": 0.011
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 22875.75,
+      "dollars": 0.043
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 102720.2,
+      "dollars": 0.191
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 12577.150000000001,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 164463.4,
+      "dollars": 0.306
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 15809.45,
+      "dollars": 0.002
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 164569.30000000002,
+      "dollars": 0.583
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17294.8,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 66515.7,
+      "dollars": 0.007
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 109641,
+      "dollars": 0.389
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 21356.8,
+      "dollars": 0.04
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 28442.050000000003,
+      "dollars": 0.053
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 15164.300000000001,
+      "dollars": 0.002
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 10381.95,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 5,
+     "functions": 75
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 179,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD3-audit-py.deliver-overlap.1",
+   "task": "MD3-audit-py",
+   "arm": "deliver-overlap",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 0,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 873987.05,
+     "messages": 64,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 52817.65,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.6,
+   "cost": 1.7361828799999997,
+   "wall_ms": 514750,
+   "turns": 8,
+   "tokens": {
+    "input": 142,
+    "output": 70721,
+    "cacheRead": 1518327,
+    "cacheCreation": 336980
+   },
+   "weighted": 926804.7,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.8559751,
+    "claude-haiku-5-5": 0.02311018,
+    "claude-opus-5-5": 0.8570976000000001
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 3,
+    "cases": 37,
+    "agree": 32,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 78693.6,
+      "dollars": 0.008
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 22649.5,
+      "dollars": 0.042
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 98486.05,
+      "dollars": 0.181
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 11575.300000000001,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 108719.3,
+      "dollars": 0.2
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 12965.35,
+      "dollars": 0.001
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 122539.9,
+      "dollars": 0.457
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 10565.95,
+      "dollars": 0.001
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 85884.4,
+      "dollars": 0.009
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 107508.65000000001,
+      "dollars": 0.401
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 19882,
+      "dollars": 0.037
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 163099.85,
+      "dollars": 0.3
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 22248.15,
+      "dollars": 0.002
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 9169.05,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 10,
+     "functions": 73
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 244,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD3-audit-py.deliver-cost-tiers.1",
+   "task": "MD3-audit-py",
+   "arm": "deliver-cost-tiers",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 788216.2500000001,
+     "messages": 50,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 48851.5,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.5,
+   "cost": 1.145341025,
+   "wall_ms": 448125,
+   "turns": 7,
+   "tokens": {
+    "input": 114,
+    "output": 66289,
+    "cacheRead": 1257275,
+    "cacheCreation": 303825
+   },
+   "weighted": 837067.75,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.1218955,
+    "claude-haiku-5-5": 0.023445525000000005
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 34,
+    "agree": 33,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 75664.6,
+      "dollars": 0.008
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 23689.5,
+      "dollars": 0.044
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 103972.5,
+      "dollars": 0.194
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 12004.45,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 223665.55000000002,
+      "dollars": 0.416
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 13513.35,
+      "dollars": 0.001
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 77267,
+      "dollars": 0.144
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 18014.95,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 96292.35,
+      "dollars": 0.01
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 88016.8,
+      "dollars": 0.164
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 37149.65,
+      "dollars": 0.069
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 18965.550000000003,
+      "dollars": 0.002
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 10,
+     "functions": 65
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 253,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD8-vendors-ts.deliver-arch-lens.1",
+   "task": "MD8-vendors-ts",
+   "arm": "deliver-arch-lens",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 13,
+   "total": 13,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 758760.5999999999,
+     "messages": 57,
+     "models": [
+      "claude-opus-5-5",
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 44552.299999999996,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999997,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.3,
+   "cost": 1.4551554650000005,
+   "wall_ms": 431351,
+   "turns": 7,
+   "tokens": {
+    "input": 128,
+    "output": 58968,
+    "cacheRead": 1131174,
+    "cacheCreation": 316182
+   },
+   "weighted": 803312.9,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.7191285999999998,
+    "claude-haiku-5-5": 0.023342065000000002,
+    "claude-opus-5-5": 0.7126848
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 3,
+    "cases": 31,
+    "agree": 30,
+    "total": 7,
+    "killed": 7
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 73743.15,
+      "dollars": 0.007
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 20464.5,
+      "dollars": 0.039
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 106892.85,
+      "dollars": 0.204
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 11557.25,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 121759.15,
+      "dollars": 0.232
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 14213.650000000001,
+      "dollars": 0.001
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 102916,
+      "dollars": 0.38
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17059.25,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 83352.65000000001,
+      "dollars": 0.008
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 90312.4,
+      "dollars": 0.333
+     },
+     "check decisions": {
+      "agents": 1,
+      "weighted": 15762,
+      "dollars": 0.03
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 25724.65,
+      "dollars": 0.049
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 41508.4,
+      "dollars": 0.079
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 22838,
+      "dollars": 0.002
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 10656.7,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 9,
+     "functions": 83
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 256,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD8-vendors-ts.deliver-verify-lines.1",
+   "task": "MD8-vendors-ts",
+   "arm": "deliver-verify-lines",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 13,
+   "total": 13,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1068950.2499999998,
+     "messages": 93,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 42852.55,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999996,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.2,
+   "cost": 1.781580429999999,
+   "wall_ms": 422361,
+   "turns": 7,
+   "tokens": {
+    "input": 200,
+    "output": 71636,
+    "cacheRead": 1669953,
+    "cacheCreation": 469142
+   },
+   "weighted": 1111802.8,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.3784733999999994,
+    "claude-haiku-5-5": 0.026749830000000006,
+    "claude-opus-5-5": 0.37635719999999995
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 27,
+    "agree": 27,
+    "total": 7,
+    "killed": 7
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 84098.25,
+      "dollars": 0.008
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 20278.25,
+      "dollars": 0.038
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 90266.49999999999,
+      "dollars": 0.167
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 11748.2,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 99869.1,
+      "dollars": 0.185
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 12745.75,
+      "dollars": 0.001
+     },
+     "verify line 2": {
+      "agents": 1,
+      "weighted": 61878.850000000006,
+      "dollars": 0.115
+     },
+     "verify line 3": {
+      "agents": 1,
+      "weighted": 59373.450000000004,
+      "dollars": 0.11
+     },
+     "verify line 4": {
+      "agents": 1,
+      "weighted": 72114.85,
+      "dollars": 0.134
+     },
+     "verify line 5": {
+      "agents": 1,
+      "weighted": 33629,
+      "dollars": 0.062
+     },
+     "verify line 6": {
+      "agents": 1,
+      "weighted": 33983.850000000006,
+      "dollars": 0.063
+     },
+     "verify line 1": {
+      "agents": 1,
+      "weighted": 40387.3,
+      "dollars": 0.075
+     },
+     "verify line 7": {
+      "agents": 1,
+      "weighted": 21105.550000000003,
+      "dollars": 0.039
+     },
+     "verify line 8": {
+      "agents": 1,
+      "weighted": 53195.8,
+      "dollars": 0.098
+     },
+     "verify line 9": {
+      "agents": 1,
+      "weighted": 19236.1,
+      "dollars": 0.036
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 9892.35,
+      "dollars": 0.001
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 105326.55,
+      "dollars": 0.011
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 99756.1,
+      "dollars": 0.376
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 28235,
+      "dollars": 0.052
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 42344.049999999996,
+      "dollars": 0.078
+     },
+     "check after hardening": {
+      "agents": 2,
+      "weighted": 33270.649999999994,
+      "dollars": 0.003
+     },
+     "repair defences": {
+      "agents": 1,
+      "weighted": 25798.2,
+      "dollars": 0.048
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 10416.55,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 5,
+     "functions": 66
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 212,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD8-vendors-ts.somi5-deliver.1",
+   "task": "MD8-vendors-ts",
+   "arm": "somi5-deliver",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 13,
+   "total": 13,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 807550.6000000001,
+     "messages": 66,
+     "models": [
+      "claude-opus-5-5",
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 47067.49999999999,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 1,
+   "cost": 1.5519759600000003,
+   "wall_ms": 442396,
+   "turns": 8,
+   "tokens": {
+    "input": 146,
+    "output": 61700,
+    "cacheRead": 1517146,
+    "cacheCreation": 315406
+   },
+   "weighted": 854618.1,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.7636336,
+    "claude-haiku-5-5": 0.023025559999999997,
+    "claude-opus-5-5": 0.7653168000000001
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 3,
+    "cases": 36,
+    "agree": 35,
+    "total": 7,
+    "killed": 7
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 71651.65000000001,
+      "dollars": 0.007
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 19515.75,
+      "dollars": 0.036
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 101191.45,
+      "dollars": 0.188
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 12186,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 157365.55,
+      "dollars": 0.292
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 18488.45,
+      "dollars": 0.002
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 122513.20000000001,
+      "dollars": 0.439
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 9681.05,
+      "dollars": 0.001
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 90293.55,
+      "dollars": 0.009
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 90838.2,
+      "dollars": 0.326
+     },
+     "check decisions": {
+      "agents": 1,
+      "weighted": 14867,
+      "dollars": 0.028
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 30560.100000000002,
+      "dollars": 0.057
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 40443.75,
+      "dollars": 0.075
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 17870.9,
+      "dollars": 0.002
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 10084,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 9,
+     "functions": 93
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 266,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD8-vendors-ts.deliver-overlap.1",
+   "task": "MD8-vendors-ts",
+   "arm": "deliver-overlap",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 13,
+   "total": 13,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 0,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 698910.3499999999,
+     "messages": 54,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-opus-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 55247.9,
+     "messages": 10,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999997,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.9,
+   "cost": 1.3750357500000001,
+   "wall_ms": 390939,
+   "turns": 10,
+   "tokens": {
+    "input": 128,
+    "output": 53741,
+    "cacheRead": 1164590,
+    "cacheCreation": 295093
+   },
+   "weighted": 754158.25,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.6516803999999999,
+    "claude-haiku-5-5": 0.02176115,
+    "claude-opus-5-5": 0.7015942
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 25,
+    "agree": 24,
+    "total": 7,
+    "killed": 7
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 71407.34999999999,
+      "dollars": 0.007
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 21429.5,
+      "dollars": 0.04
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 89270.65000000001,
+      "dollars": 0.166
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 12783.2,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 97256.4,
+      "dollars": 0.181
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 14552.900000000001,
+      "dollars": 0.001
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 92557.59999999999,
+      "dollars": 0.348
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 9633.05,
+      "dollars": 0.001
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 77309.8,
+      "dollars": 0.008
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 94045.75,
+      "dollars": 0.354
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 32207.5,
+      "dollars": 0.06
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 54531.450000000004,
+      "dollars": 0.102
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 21696.7,
+      "dollars": 0.002
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 10228.5,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 7,
+     "functions": 70
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 216,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD8-vendors-ts.deliver-cost-tiers.1",
+   "task": "MD8-vendors-ts",
+   "arm": "deliver-cost-tiers",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 13,
+   "total": 13,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 704649.5500000002,
+     "messages": 55,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 48721.49999999999,
+     "messages": 8,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.5,
+   "cost": 0.9976396999999999,
+   "wall_ms": 378039,
+   "turns": 8,
+   "tokens": {
+    "input": 126,
+    "output": 56618,
+    "cacheRead": 1296513,
+    "cacheCreation": 272403
+   },
+   "weighted": 753371.05,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.9749638,
+    "claude-haiku-5-5": 0.022675899999999995
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 29,
+    "agree": 29,
+    "total": 7,
+    "killed": 7
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 82094.35,
+      "dollars": 0.008
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 20762,
+      "dollars": 0.038
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 96193.05,
+      "dollars": 0.178
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 12577.25,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 154291.39999999997,
+      "dollars": 0.286
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 15746.800000000001,
+      "dollars": 0.002
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 108960.65000000001,
+      "dollars": 0.202
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 9570.75,
+      "dollars": 0.001
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 83736.9,
+      "dollars": 0.008
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 68594.2,
+      "dollars": 0.127
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 29089.25,
+      "dollars": 0.054
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 23032.95,
+      "dollars": 0.002
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 9,
+     "functions": 97
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 291,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD1-audit-js.deliver-arch-lens.1",
+   "task": "MD1-audit-js",
+   "arm": "deliver-arch-lens",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 817404.85,
+     "messages": 54,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 51231.15000000001,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999999,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.4,
+   "cost": 1.5332570999999995,
+   "wall_ms": 472115,
+   "turns": 7,
+   "tokens": {
+    "input": 122,
+    "output": 65168,
+    "cacheRead": 1378440,
+    "cacheCreation": 323864
+   },
+   "weighted": 868636,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.6947434,
+    "claude-haiku-5-5": 0.027925499999999992,
+    "claude-opus-5-5": 0.8105882000000001
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 31,
+    "agree": 27,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 105222.84999999999,
+      "dollars": 0.011
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 23202,
+      "dollars": 0.044
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 144681.39999999997,
+      "dollars": 0.273
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 11523.6,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 125717.35,
+      "dollars": 0.237
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 17034.95,
+      "dollars": 0.002
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 122490.3,
+      "dollars": 0.449
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 18984.6,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 111458.55,
+      "dollars": 0.011
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 98759.05,
+      "dollars": 0.362
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 23299.75,
+      "dollars": 0.044
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 15030.45,
+      "dollars": 0.002
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 9,
+     "functions": 93
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 143,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD1-audit-js.deliver-verify-lines.1",
+   "task": "MD1-audit-js",
+   "arm": "deliver-verify-lines",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1365795.7500000007,
+     "messages": 144,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 67750.3,
+     "messages": 10,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.2,
+   "cost": 2.2834215150000015,
+   "wall_ms": 486345,
+   "turns": 10,
+   "tokens": {
+    "input": 308,
+    "output": 87824,
+    "cacheRead": 2758743,
+    "cacheCreation": 574595
+   },
+   "weighted": 1433546.05,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.9459346000000006,
+    "claude-haiku-5-5": 0.027327314999999998,
+    "claude-opus-5-5": 0.3101596
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 49,
+    "agree": 45,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 76746.65,
+      "dollars": 0.008
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 21108.25,
+      "dollars": 0.038
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 116367.89999999998,
+      "dollars": 0.21
+     },
+     "keep rules": {
+      "agents": 3,
+      "weighted": 31208,
+      "dollars": 0.003
+     },
+     "build on medium": {
+      "agents": 2,
+      "weighted": 152065.69999999998,
+      "dollars": 0.274
+     },
+     "rules repair": {
+      "agents": 2,
+      "weighted": 59485.15,
+      "dollars": 0.107
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 16161.45,
+      "dollars": 0.002
+     },
+     "verify line 4": {
+      "agents": 1,
+      "weighted": 75405.59999999999,
+      "dollars": 0.136
+     },
+     "verify line 5": {
+      "agents": 1,
+      "weighted": 93651.75,
+      "dollars": 0.169
+     },
+     "verify line 6": {
+      "agents": 1,
+      "weighted": 50430.200000000004,
+      "dollars": 0.091
+     },
+     "verify line 1": {
+      "agents": 1,
+      "weighted": 47304.3,
+      "dollars": 0.085
+     },
+     "verify line 2": {
+      "agents": 1,
+      "weighted": 55421.8,
+      "dollars": 0.1
+     },
+     "verify line 3": {
+      "agents": 1,
+      "weighted": 38467.950000000004,
+      "dollars": 0.069
+     },
+     "verify line 7": {
+      "agents": 1,
+      "weighted": 59655.5,
+      "dollars": 0.107
+     },
+     "verify line 8": {
+      "agents": 1,
+      "weighted": 64991.40000000001,
+      "dollars": 0.117
+     },
+     "verify line 9": {
+      "agents": 1,
+      "weighted": 31681.300000000003,
+      "dollars": 0.057
+     },
+     "verify line 10": {
+      "agents": 1,
+      "weighted": 37410.75000000001,
+      "dollars": 0.067
+     },
+     "verify line 11": {
+      "agents": 1,
+      "weighted": 18626.9,
+      "dollars": 0.034
+     },
+     "build after trace": {
+      "agents": 1,
+      "weighted": 23771.4,
+      "dollars": 0.043
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17645.1,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 97915.9,
+      "dollars": 0.01
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 79915.04999999999,
+      "dollars": 0.31
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 22848.3,
+      "dollars": 0.041
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 43913.40000000001,
+      "dollars": 0.079
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 23883.5,
+      "dollars": 0.002
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 9712.55,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 9,
+     "functions": 92
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 126,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD1-audit-js.somi5-deliver.1",
+   "task": "MD1-audit-js",
+   "arm": "somi5-deliver",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 0,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1208593.7499999998,
+     "messages": 114,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 56228.2,
+     "messages": 8,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999998,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.4,
+   "cost": 2.077483445,
+   "wall_ms": 676045,
+   "turns": 10,
+   "tokens": {
+    "input": 244,
+    "output": 88286,
+    "cacheRead": 2253542,
+    "cacheCreation": 478235
+   },
+   "weighted": 1264821.95,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.2446321000000002,
+    "claude-haiku-5-5": 0.036245545,
+    "claude-opus-5-5": 0.7966058000000001
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 5,
+    "cases": 119,
+    "agree": 115,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 84866.35,
+      "dollars": 0.008
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 25208.25,
+      "dollars": 0.046
+     },
+     "rules": {
+      "agents": 3,
+      "weighted": 226087.94999999998,
+      "dollars": 0.412
+     },
+     "keep rules": {
+      "agents": 4,
+      "weighted": 46469.600000000006,
+      "dollars": 0.005
+     },
+     "build on medium": {
+      "agents": 4,
+      "weighted": 228766.4,
+      "dollars": 0.417
+     },
+     "rules repair": {
+      "agents": 1,
+      "weighted": 41070.549999999996,
+      "dollars": 0.075
+     },
+     "check": {
+      "agents": 4,
+      "weighted": 85144.00000000001,
+      "dollars": 0.009
+     },
+     "repair on medium": {
+      "agents": 1,
+      "weighted": 45245,
+      "dollars": 0.082
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 123175.8,
+      "dollars": 0.448
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 18003.8,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 86644.40000000001,
+      "dollars": 0.009
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 96064.6,
+      "dollars": 0.349
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 21108.25,
+      "dollars": 0.038
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 39411.5,
+      "dollars": 0.072
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 31727.5,
+      "dollars": 0.003
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 9599.8,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 13,
+     "functions": 118
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 113,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD1-audit-js.deliver-overlap.1",
+   "task": "MD1-audit-js",
+   "arm": "deliver-overlap",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 790637.9499999998,
+     "messages": 52,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 49643.600000000006,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999999,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.4,
+   "cost": 1.537693235,
+   "wall_ms": 481544,
+   "turns": 7,
+   "tokens": {
+    "input": 118,
+    "output": 66488,
+    "cacheRead": 1243448,
+    "cacheCreation": 306703
+   },
+   "weighted": 840281.55,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.6189207,
+    "claude-haiku-5-5": 0.027206534999999997,
+    "claude-opus-5-5": 0.891566
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 28,
+    "agree": 26,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 104894.54999999999,
+      "dollars": 0.01
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 23609.5,
+      "dollars": 0.045
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 131362.15,
+      "dollars": 0.248
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 12947.050000000001,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 95863.05000000002,
+      "dollars": 0.181
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 15394.800000000001,
+      "dollars": 0.002
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 123041.55,
+      "dollars": 0.456
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 18231.85,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 103007.79999999999,
+      "dollars": 0.01
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 117349.19999999998,
+      "dollars": 0.435
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 27347.15,
+      "dollars": 0.052
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 17589.300000000003,
+      "dollars": 0.002
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 10,
+     "functions": 93
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 141,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD1-audit-js.deliver-cost-tiers.1",
+   "task": "MD1-audit-js",
+   "arm": "deliver-cost-tiers",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 3,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 0,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 638478.5499999998,
+     "messages": 56,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 61557.600000000006,
+     "messages": 9,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999999,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.2,
+   "cost": 1.013163915,
+   "wall_ms": 376124,
+   "turns": 10,
+   "tokens": {
+    "input": 130,
+    "output": 49728,
+    "cacheRead": 1682149,
+    "cacheCreation": 226441
+   },
+   "weighted": 700036.15,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.9992665000000001,
+    "claude-haiku-5-5": 0.013897415000000002
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 24,
+    "agree": 23,
+    "total": 4,
+    "killed": 3
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 92080.7,
+      "dollars": 0.009
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 21717,
+      "dollars": 0.039
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 125709.4,
+      "dollars": 0.224
+     },
+     "keep rules": {
+      "agents": 2,
+      "weighted": 26879.050000000003,
+      "dollars": 0.003
+     },
+     "build on medium": {
+      "agents": 2,
+      "weighted": 286767.74999999994,
+      "dollars": 0.511
+     },
+     "rules repair": {
+      "agents": 1,
+      "weighted": 29817.149999999998,
+      "dollars": 0.053
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 20014.4,
+      "dollars": 0.002
+     },
+     "repair on medium": {
+      "agents": 1,
+      "weighted": 35493.100000000006,
+      "dollars": 0.063
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 3,
+     "functions": 60
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 115,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD2-audit-ts.deliver-arch-lens.1",
+   "task": "MD2-audit-ts",
+   "arm": "deliver-arch-lens",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 17,
+   "total": 17,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 1,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 0,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 864211.9500000001,
+     "messages": 62,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 56824.75,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.7,
+   "cost": 1.7022330500000005,
+   "wall_ms": 508189,
+   "turns": 7,
+   "tokens": {
+    "input": 138,
+    "output": 70334,
+    "cacheRead": 1533362,
+    "cacheCreation": 332714
+   },
+   "weighted": 921036.7,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.7185775999999998,
+    "claude-haiku-5-5": 0.027588249999999995,
+    "claude-opus-5-5": 0.9560672
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 3,
+    "cases": 29,
+    "agree": 23,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 98240.85,
+      "dollars": 0.01
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 24162,
+      "dollars": 0.045
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 109159.95,
+      "dollars": 0.205
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 12844.550000000001,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 132980.65000000002,
+      "dollars": 0.25
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 15715.550000000001,
+      "dollars": 0.002
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 155358.4,
+      "dollars": 0.566
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 18664.05,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 101142.79999999999,
+      "dollars": 0.01
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 107262.7,
+      "dollars": 0.39
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 22977.35,
+      "dollars": 0.043
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 36428.4,
+      "dollars": 0.068
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 19635.800000000003,
+      "dollars": 0.002
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 9638.9,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 10,
+     "functions": 83
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 185,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD2-audit-ts.deliver-verify-lines.1",
+   "task": "MD2-audit-ts",
+   "arm": "deliver-verify-lines",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "over-budget",
+   "reason": "budget exhausted",
+   "label": "stopped-at-gate",
+   "gate": "budget",
+   "green": 17,
+   "total": 17,
+   "solved": false,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 1,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 0,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1611741.9000000001,
+     "messages": 162,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-opus-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 30700.000000000004,
+     "messages": 4,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 2.7,
+   "cost": 2.53242144,
+   "wall_ms": 602425,
+   "turns": 4,
+   "tokens": {
+    "input": 332,
+    "output": 98179,
+    "cacheRead": 3825224,
+    "cacheCreation": 614954
+   },
+   "weighted": 1642441.9,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 2.4147295,
+    "claude-haiku-5-5": 0.02420394,
+    "claude-opus-5-5": 0.093488
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 23,
+    "agree": 21,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 82582.70000000001,
+      "dollars": 0.008
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 23777,
+      "dollars": 0.042
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 105074.04999999999,
+      "dollars": 0.184
+     },
+     "keep rules": {
+      "agents": 2,
+      "weighted": 28503.550000000003,
+      "dollars": 0.003
+     },
+     "build on medium": {
+      "agents": 2,
+      "weighted": 342235,
+      "dollars": 0.6
+     },
+     "rules repair": {
+      "agents": 1,
+      "weighted": 36372.35,
+      "dollars": 0.064
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 16230.1,
+      "dollars": 0.002
+     },
+     "verify line 1": {
+      "agents": 1,
+      "weighted": 28407.000000000004,
+      "dollars": 0.05
+     },
+     "verify line 2": {
+      "agents": 1,
+      "weighted": 75705.05,
+      "dollars": 0.133
+     },
+     "verify line 3": {
+      "agents": 1,
+      "weighted": 48859.8,
+      "dollars": 0.086
+     },
+     "verify line 4": {
+      "agents": 1,
+      "weighted": 60526.15,
+      "dollars": 0.106
+     },
+     "verify line 5": {
+      "agents": 1,
+      "weighted": 33740,
+      "dollars": 0.059
+     },
+     "verify line 6": {
+      "agents": 1,
+      "weighted": 53652.850000000006,
+      "dollars": 0.094
+     },
+     "verify line 7": {
+      "agents": 1,
+      "weighted": 71319.35,
+      "dollars": 0.125
+     },
+     "verify line 8": {
+      "agents": 1,
+      "weighted": 42978.9,
+      "dollars": 0.075
+     },
+     "verify line 9": {
+      "agents": 1,
+      "weighted": 75960.7,
+      "dollars": 0.133
+     },
+     "verify line 10": {
+      "agents": 1,
+      "weighted": 18560.2,
+      "dollars": 0.033
+     },
+     "verify line 11": {
+      "agents": 1,
+      "weighted": 39818.649999999994,
+      "dollars": 0.07
+     },
+     "verify line 12": {
+      "agents": 1,
+      "weighted": 17793.25,
+      "dollars": 0.031
+     },
+     "build after verify": {
+      "agents": 1,
+      "weighted": 193240.05,
+      "dollars": 0.339
+     },
+     "re-verify line 2": {
+      "agents": 1,
+      "weighted": 44515.6,
+      "dollars": 0.078
+     },
+     "re-verify line 11": {
+      "agents": 1,
+      "weighted": 33794.55,
+      "dollars": 0.059
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17180.9,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 97542.15,
+      "dollars": 0.01
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 23372,
+      "dollars": 0.093
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 9,
+     "functions": 82
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 266,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD2-audit-ts.somi5-deliver.1",
+   "task": "MD2-audit-ts",
+   "arm": "somi5-deliver",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 17,
+   "total": 17,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 0,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1034213.7999999998,
+     "messages": 81,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 52658,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999998,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.2,
+   "cost": 1.951397405,
+   "wall_ms": 627259,
+   "turns": 8,
+   "tokens": {
+    "input": 176,
+    "output": 81255,
+    "cacheRead": 2070958,
+    "cacheCreation": 378660
+   },
+   "weighted": 1086871.8,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.1024267000000003,
+    "claude-haiku-5-5": 0.025235105,
+    "claude-opus-5-5": 0.8237356
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 3,
+    "cases": 24,
+    "agree": 22,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 87735.1,
+      "dollars": 0.009
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 23873.25,
+      "dollars": 0.043
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 126778.45000000001,
+      "dollars": 0.229
+     },
+     "keep rules": {
+      "agents": 2,
+      "weighted": 30825.300000000003,
+      "dollars": 0.003
+     },
+     "build on medium": {
+      "agents": 2,
+      "weighted": 314579.3,
+      "dollars": 0.569
+     },
+     "rules repair": {
+      "agents": 1,
+      "weighted": 20862.949999999997,
+      "dollars": 0.038
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 15507.900000000001,
+      "dollars": 0.002
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 131697.65,
+      "dollars": 0.481
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17275.25,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 73025.65,
+      "dollars": 0.007
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 93817.15,
+      "dollars": 0.343
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 31908.25,
+      "dollars": 0.058
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 38345.75,
+      "dollars": 0.069
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 17328,
+      "dollars": 0.002
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 10653.85,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 7,
+     "functions": 72
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 180,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD2-audit-ts.deliver-overlap.1",
+   "task": "MD2-audit-ts",
+   "arm": "deliver-overlap",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 17,
+   "total": 17,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1036252.7999999999,
+     "messages": 79,
+     "models": [
+      "claude-opus-5-5",
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 50387.40000000001,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 1.2,
+   "cost": 1.9084005499999999,
+   "wall_ms": 606008,
+   "turns": 7,
+   "tokens": {
+    "input": 174,
+    "output": 78789,
+    "cacheRead": 2120937,
+    "cacheCreation": 384342
+   },
+   "weighted": 1086640.2,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.0491918,
+    "claude-haiku-5-5": 0.02756495,
+    "claude-opus-5-5": 0.8316437999999999
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 3,
+    "cases": 24,
+    "agree": 22,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 89000.1,
+      "dollars": 0.009
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 22758.25,
+      "dollars": 0.041
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 126119.90000000001,
+      "dollars": 0.226
+     },
+     "keep rules": {
+      "agents": 2,
+      "weighted": 22075.45,
+      "dollars": 0.002
+     },
+     "build on medium": {
+      "agents": 2,
+      "weighted": 283588.7,
+      "dollars": 0.508
+     },
+     "rules repair": {
+      "agents": 1,
+      "weighted": 37137.9,
+      "dollars": 0.067
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 17980.7,
+      "dollars": 0.002
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 112449.99999999999,
+      "dollars": 0.415
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 101905.8,
+      "dollars": 0.01
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 17547.95,
+      "dollars": 0.002
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 113080.9,
+      "dollars": 0.417
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 28755.35,
+      "dollars": 0.052
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 36712.3,
+      "dollars": 0.066
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 17050.550000000003,
+      "dollars": 0.002
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 10088.95,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 11,
+     "functions": 83
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 182,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD2-audit-ts.deliver-cost-tiers.1",
+   "task": "MD2-audit-ts",
+   "arm": "deliver-cost-tiers",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 17,
+   "total": 17,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 0,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 824039.4000000003,
+     "messages": 64,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 62616.25,
+     "messages": 10,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.2,
+   "cost": 1.230275755,
+   "wall_ms": 502481,
+   "turns": 10,
+   "tokens": {
+    "input": 148,
+    "output": 66260,
+    "cacheRead": 1665489,
+    "cacheCreation": 310927
+   },
+   "weighted": 886655.65,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.2081326,
+    "claude-haiku-5-5": 0.022143155000000005
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 29,
+    "agree": 28,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 85876.25,
+      "dollars": 0.009
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 23625.75,
+      "dollars": 0.043
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 133641.15000000002,
+      "dollars": 0.243
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 15540.2,
+      "dollars": 0.002
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 203992.55,
+      "dollars": 0.37
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 13965.7,
+      "dollars": 0.001
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 83185.5,
+      "dollars": 0.151
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 18552.9,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 53370.7,
+      "dollars": 0.005
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 88181.15,
+      "dollars": 0.16
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 44382.5,
+      "dollars": 0.081
+     },
+     "check after hardening": {
+      "agents": 2,
+      "weighted": 23688.25,
+      "dollars": 0.002
+     },
+     "repair defences": {
+      "agents": 1,
+      "weighted": 25599.25,
+      "dollars": 0.046
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 10437.55,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 8,
+     "functions": 88
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 191,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD4-audit-cs.deliver-arch-lens.1",
+   "task": "MD4-audit-cs",
+   "arm": "deliver-arch-lens",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "over-budget",
+   "reason": "budget exhausted",
+   "label": "stopped-at-gate",
+   "gate": "budget",
+   "green": 16,
+   "total": 16,
+   "solved": false,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {
+     "Minor": 2,
+     "Nit": 1
+    }
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1198639.7499999995,
+     "messages": 82,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 56354.2,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999997,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.9,
+   "cost": 2.4541982100000004,
+   "wall_ms": 893569,
+   "turns": 7,
+   "tokens": {
+    "input": 178,
+    "output": 96652,
+    "cacheRead": 1951322,
+    "cacheCreation": 461139
+   },
+   "weighted": 1254993.95,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.0366412,
+    "claude-haiku-5-5": 0.032000209999999994,
+    "claude-opus-5-5": 1.3855568000000003
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 3,
+    "cases": 0,
+    "agree": 0,
+    "total": 3,
+    "killed": 0
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 122410,
+      "dollars": 0.012
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 22832,
+      "dollars": 0.042
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 108294.1,
+      "dollars": 0.201
+     },
+     "keep rules": {
+      "agents": 2,
+      "weighted": 23974.050000000003,
+      "dollars": 0.002
+     },
+     "build on medium": {
+      "agents": 2,
+      "weighted": 242509.35000000003,
+      "dollars": 0.449
+     },
+     "rules repair": {
+      "agents": 1,
+      "weighted": 26263.5,
+      "dollars": 0.049
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 16669.85,
+      "dollars": 0.002
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 123879.34999999999,
+      "dollars": 0.457
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 19981.3,
+      "dollars": 0.002
+     },
+     "somi:somi-security-reviewer": {
+      "agents": 2,
+      "weighted": 128142.95,
+      "dollars": 0.473
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 91716.55,
+      "dollars": 0.009
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 123314.34999999999,
+      "dollars": 0.455
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 24718.2,
+      "dollars": 0.046
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 78683.84999999999,
+      "dollars": 0.146
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 25527.5,
+      "dollars": 0.003
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 19722.85,
+      "dollars": 0.002
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": false,
+    "violations": 1,
+    "rules": {
+     "unanalyzed": 1
+    },
+    "scored": {
+     "files": 12,
+     "functions": 82
+    },
+    "unanalyzed": 1
+   },
+   "solid": {
+    "changed_lines": 0,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": [
+     "c-sharp"
+    ]
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD4-audit-cs.deliver-verify-lines.1",
+   "task": "MD4-audit-cs",
+   "arm": "deliver-verify-lines",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "over-budget",
+   "reason": "budget exhausted",
+   "label": "stopped-at-gate",
+   "gate": "budget",
+   "green": 16,
+   "total": 16,
+   "solved": false,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 1,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 0,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1545206.7500000002,
+     "messages": 121,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-opus-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 30569.8,
+     "messages": 4,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 3.5,
+   "cost": 2.6096291499999986,
+   "wall_ms": 815056,
+   "turns": 4,
+   "tokens": {
+    "input": 250,
+    "output": 102231,
+    "cacheRead": 3429078,
+    "cacheCreation": 577171
+   },
+   "weighted": 1575776.55,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 2.106559899999999,
+    "claude-haiku-5-5": 0.024378450000000003,
+    "claude-opus-5-5": 0.47869079999999997
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 26,
+    "agree": 22,
+    "total": 3,
+    "killed": 3
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 83302.5,
+      "dollars": 0.008
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 24124.5,
+      "dollars": 0.042
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 111585.2,
+      "dollars": 0.195
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 19509.5,
+      "dollars": 0.002
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 432169.95,
+      "dollars": 0.754
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 20941.3,
+      "dollars": 0.002
+     },
+     "verify line 6": {
+      "agents": 1,
+      "weighted": 25403.75,
+      "dollars": 0.044
+     },
+     "verify line 1": {
+      "agents": 1,
+      "weighted": 77322.55,
+      "dollars": 0.135
+     },
+     "verify line 2": {
+      "agents": 1,
+      "weighted": 66435.2,
+      "dollars": 0.116
+     },
+     "verify line 3": {
+      "agents": 1,
+      "weighted": 42498.85,
+      "dollars": 0.074
+     },
+     "verify line 4": {
+      "agents": 1,
+      "weighted": 57049.950000000004,
+      "dollars": 0.1
+     },
+     "verify line 5": {
+      "agents": 1,
+      "weighted": 36385.4,
+      "dollars": 0.063
+     },
+     "verify line 7": {
+      "agents": 1,
+      "weighted": 58601.55,
+      "dollars": 0.102
+     },
+     "verify line 8": {
+      "agents": 1,
+      "weighted": 93306.00000000001,
+      "dollars": 0.163
+     },
+     "verify line 9": {
+      "agents": 1,
+      "weighted": 35780.05,
+      "dollars": 0.062
+     },
+     "verify line 10": {
+      "agents": 1,
+      "weighted": 22732.25,
+      "dollars": 0.04
+     },
+     "verify line 11": {
+      "agents": 1,
+      "weighted": 73968.75,
+      "dollars": 0.129
+     },
+     "verify line 12": {
+      "agents": 1,
+      "weighted": 19735.65,
+      "dollars": 0.034
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 19719.65,
+      "dollars": 0.002
+     },
+     "somi:somi-security-reviewer": {
+      "agents": 1,
+      "weighted": 54849.799999999996,
+      "dollars": 0.211
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 100311.55,
+      "dollars": 0.01
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 69472.85,
+      "dollars": 0.267
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 14,
+     "functions": 69
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 0,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": [
+     "c-sharp"
+    ]
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD4-audit-cs.somi5-deliver.1",
+   "task": "MD4-audit-cs",
+   "arm": "somi5-deliver",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "over-budget",
+   "reason": "budget exhausted",
+   "label": "stopped-at-gate",
+   "gate": "budget",
+   "green": 16,
+   "total": 16,
+   "solved": false,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 1,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 0,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1421947.7500000007,
+     "messages": 111,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 22871.45,
+     "messages": 3,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 3,
+   "cost": 2.506489750000002,
+   "wall_ms": 982823,
+   "turns": 3,
+   "tokens": {
+    "input": 228,
+    "output": 102810,
+    "cacheRead": 2707262,
+    "cacheCreation": 527852
+   },
+   "weighted": 1444819.2,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.5994620000000006,
+    "claude-haiku-5-5": 0.031171350000000004,
+    "claude-opus-5-5": 0.8758564
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 4,
+    "cases": 0,
+    "agree": 0,
+    "total": 3,
+    "killed": 0
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 113104.8,
+      "dollars": 0.011
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 25548.25,
+      "dollars": 0.045
+     },
+     "rules": {
+      "agents": 2,
+      "weighted": 261383.25,
+      "dollars": 0.465
+     },
+     "keep rules": {
+      "agents": 4,
+      "weighted": 62321.5,
+      "dollars": 0.006
+     },
+     "build on medium": {
+      "agents": 4,
+      "weighted": 458432.7,
+      "dollars": 0.816
+     },
+     "rules repair": {
+      "agents": 2,
+      "weighted": 72079.70000000001,
+      "dollars": 0.128
+     },
+     "check": {
+      "agents": 2,
+      "weighted": 34058.35,
+      "dollars": 0.003
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 102809.05,
+      "dollars": 0.384
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 18669.55,
+      "dollars": 0.002
+     },
+     "somi:somi-security-reviewer": {
+      "agents": 1,
+      "weighted": 47008.15,
+      "dollars": 0.176
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 83559.3,
+      "dollars": 0.008
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 84691,
+      "dollars": 0.316
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 23306.45,
+      "dollars": 0.041
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 34975.7,
+      "dollars": 0.062
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 11,
+     "functions": 106
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 0,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": [
+     "c-sharp"
+    ]
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD4-audit-cs.deliver-overlap.1",
+   "task": "MD4-audit-cs",
+   "arm": "deliver-overlap",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "over-budget",
+   "reason": "budget exhausted",
+   "label": "stopped-at-gate",
+   "gate": "budget",
+   "green": 16,
+   "total": 16,
+   "solved": false,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 1,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 0,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1281327.2000000002,
+     "messages": 99,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 30506.699999999997,
+     "messages": 4,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.5,
+   "cost": 2.507376095000001,
+   "wall_ms": 975500,
+   "turns": 4,
+   "tokens": {
+    "input": 206,
+    "output": 100440,
+    "cacheRead": 2241379,
+    "cacheCreation": 468232
+   },
+   "weighted": 1311833.9,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.3182697000000008,
+    "claude-haiku-5-5": 0.027166394999999996,
+    "claude-opus-5-5": 1.16194
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 4,
+    "cases": 0,
+    "agree": 0,
+    "total": 3,
+    "killed": 0
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 94991.59999999999,
+      "dollars": 0.009
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 25235.75,
+      "dollars": 0.046
+     },
+     "rules": {
+      "agents": 2,
+      "weighted": 309294.25,
+      "dollars": 0.563
+     },
+     "keep rules": {
+      "agents": 3,
+      "weighted": 39359.75,
+      "dollars": 0.004
+     },
+     "build on medium": {
+      "agents": 3,
+      "weighted": 248351.85,
+      "dollars": 0.452
+     },
+     "check": {
+      "agents": 2,
+      "weighted": 29740.15,
+      "dollars": 0.003
+     },
+     "rules repair": {
+      "agents": 1,
+      "weighted": 25061.5,
+      "dollars": 0.046
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 145945.85000000003,
+      "dollars": 0.536
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 18891.15,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 88681.3,
+      "dollars": 0.009
+     },
+     "somi:somi-security-reviewer": {
+      "agents": 1,
+      "weighted": 63310.950000000004,
+      "dollars": 0.233
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 106903.2,
+      "dollars": 0.393
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 23711.9,
+      "dollars": 0.043
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 61848,
+      "dollars": 0.113
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 0,
+      "dollars": 0
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": false,
+    "violations": 2,
+    "rules": {
+     "clone": 2
+    },
+    "scored": {
+     "files": 9,
+     "functions": 107
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 0,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": [
+     "c-sharp"
+    ]
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD4-audit-cs.deliver-cost-tiers.1",
+   "task": "MD4-audit-cs",
+   "arm": "deliver-cost-tiers",
+   "k": 1,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {
+     "Nit": 2
+    }
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1508914.0499999998,
+     "messages": 121,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 52561.05,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999999,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.9,
+   "cost": 2.3649768,
+   "wall_ms": 1027830,
+   "turns": 7,
+   "tokens": {
+    "input": 256,
+    "output": 117995,
+    "cacheRead": 2966891,
+    "cacheCreation": 539644
+   },
+   "weighted": 1561475.1,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.9634706,
+    "claude-haiku-5-5": 0.037253199999999986,
+    "claude-opus-5-5": 0.364253
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 5,
+    "cases": 71,
+    "agree": 62,
+    "total": 3,
+    "killed": 3
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 121188.15000000001,
+      "dollars": 0.012
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 24887,
+      "dollars": 0.045
+     },
+     "rules": {
+      "agents": 3,
+      "weighted": 317919.9,
+      "dollars": 0.573
+     },
+     "keep rules": {
+      "agents": 3,
+      "weighted": 46233.5,
+      "dollars": 0.005
+     },
+     "build on medium": {
+      "agents": 3,
+      "weighted": 374322.19999999995,
+      "dollars": 0.674
+     },
+     "check": {
+      "agents": 3,
+      "weighted": 48046.75,
+      "dollars": 0.005
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 92393.89999999998,
+      "dollars": 0.166
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 19474.3,
+      "dollars": 0.002
+     },
+     "somi:somi-security-reviewer": {
+      "agents": 2,
+      "weighted": 98619.75,
+      "dollars": 0.364
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 104134.9,
+      "dollars": 0.01
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 84293.55,
+      "dollars": 0.152
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 25734.05,
+      "dollars": 0.046
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 118211.7,
+      "dollars": 0.213
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 22194.050000000003,
+      "dollars": 0.002
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 11260.35,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 13,
+     "functions": 116
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 0,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": [
+     "c-sharp"
+    ]
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD3-audit-py.deliver-verify-lines.2",
+   "task": "MD3-audit-py",
+   "arm": "deliver-verify-lines",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "over-budget",
+   "reason": "budget exhausted",
+   "label": "stopped-at-gate",
+   "gate": "budget",
+   "green": 16,
+   "total": 16,
+   "solved": false,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 1,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 0,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1485018.4500000004,
+     "messages": 158,
+     "models": [
+      "claude-opus-5-5",
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 32156.55,
+     "messages": 4,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 1,
+   "cost": 2.5094880649999998,
+   "wall_ms": 387706,
+   "turns": 4,
+   "tokens": {
+    "input": 324,
+    "output": 89170,
+    "cacheRead": 2880685,
+    "cacheCreation": 626346
+   },
+   "weighted": 1517175,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 2.2816362999999993,
+    "claude-haiku-5-5": 0.019871164999999996,
+    "claude-opus-5-5": 0.20798060000000002
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 34,
+    "agree": 31,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 90643.45000000001,
+      "dollars": 0.009
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 22455.75,
+      "dollars": 0.041
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 92867.45,
+      "dollars": 0.168
+     },
+     "keep rules": {
+      "agents": 2,
+      "weighted": 25800.75,
+      "dollars": 0.003
+     },
+     "build on medium": {
+      "agents": 2,
+      "weighted": 143352.94999999998,
+      "dollars": 0.259
+     },
+     "rules repair": {
+      "agents": 1,
+      "weighted": 30697.15,
+      "dollars": 0.055
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 13262.85,
+      "dollars": 0.001
+     },
+     "verify line 1": {
+      "agents": 1,
+      "weighted": 67173.09999999999,
+      "dollars": 0.121
+     },
+     "verify line 2": {
+      "agents": 1,
+      "weighted": 58158.950000000004,
+      "dollars": 0.105
+     },
+     "verify line 3": {
+      "agents": 1,
+      "weighted": 42486.100000000006,
+      "dollars": 0.077
+     },
+     "verify line 4": {
+      "agents": 1,
+      "weighted": 67911.55,
+      "dollars": 0.123
+     },
+     "verify line 5": {
+      "agents": 1,
+      "weighted": 39838.3,
+      "dollars": 0.072
+     },
+     "verify line 6": {
+      "agents": 1,
+      "weighted": 36989.450000000004,
+      "dollars": 0.067
+     },
+     "verify line 7": {
+      "agents": 1,
+      "weighted": 61397.55,
+      "dollars": 0.111
+     },
+     "verify line 8": {
+      "agents": 1,
+      "weighted": 43886.7,
+      "dollars": 0.079
+     },
+     "verify line 9": {
+      "agents": 1,
+      "weighted": 56493.700000000004,
+      "dollars": 0.102
+     },
+     "verify line 10": {
+      "agents": 1,
+      "weighted": 18478.8,
+      "dollars": 0.033
+     },
+     "verify line 11": {
+      "agents": 1,
+      "weighted": 44022.700000000004,
+      "dollars": 0.079
+     },
+     "verify line 12": {
+      "agents": 1,
+      "weighted": 28226.949999999997,
+      "dollars": 0.051
+     },
+     "build after verify": {
+      "agents": 1,
+      "weighted": 52727,
+      "dollars": 0.095
+     },
+     "re-verify line 1": {
+      "agents": 1,
+      "weighted": 36901.65,
+      "dollars": 0.067
+     },
+     "re-verify line 2": {
+      "agents": 1,
+      "weighted": 60615.95000000001,
+      "dollars": 0.109
+     },
+     "re-verify line 3": {
+      "agents": 1,
+      "weighted": 57072.7,
+      "dollars": 0.103
+     },
+     "re-verify line 5": {
+      "agents": 1,
+      "weighted": 37508.05,
+      "dollars": 0.068
+     },
+     "re-verify line 8": {
+      "agents": 1,
+      "weighted": 63226.3,
+      "dollars": 0.114
+     },
+     "re-verify line 11": {
+      "agents": 1,
+      "weighted": 46289.450000000004,
+      "dollars": 0.084
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 18531.05,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 50473.55,
+      "dollars": 0.005
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 53985.549999999996,
+      "dollars": 0.208
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 23543,
+      "dollars": 0.042
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 4,
+     "functions": 59
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 139,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD3-audit-py.deliver-arch-lens.2",
+   "task": "MD3-audit-py",
+   "arm": "deliver-arch-lens",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1017205.1499999996,
+     "messages": 82,
+     "models": [
+      "claude-opus-5-5",
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 75728.84999999999,
+     "messages": 11,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999996,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.3,
+   "cost": 1.9382329100000004,
+   "wall_ms": 596654,
+   "turns": 11,
+   "tokens": {
+    "input": 186,
+    "output": 82231,
+    "cacheRead": 2043255,
+    "cacheCreation": 381814
+   },
+   "weighted": 1092934,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.0830829999999996,
+    "claude-haiku-5-5": 0.027324110000000002,
+    "claude-opus-5-5": 0.8278258000000001
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 4,
+    "cases": 51,
+    "agree": 46,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 83262.45,
+      "dollars": 0.008
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 25143.25,
+      "dollars": 0.046
+     },
+     "rules": {
+      "agents": 2,
+      "weighted": 159439.45,
+      "dollars": 0.292
+     },
+     "keep rules": {
+      "agents": 2,
+      "weighted": 26212.700000000004,
+      "dollars": 0.003
+     },
+     "build on medium": {
+      "agents": 2,
+      "weighted": 255793.65000000008,
+      "dollars": 0.469
+     },
+     "check": {
+      "agents": 2,
+      "weighted": 28073.800000000003,
+      "dollars": 0.003
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 128326.25000000001,
+      "dollars": 0.465
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17523.7,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 90996.20000000001,
+      "dollars": 0.009
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 100185.4,
+      "dollars": 0.363
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 24135.35,
+      "dollars": 0.044
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 50940.7,
+      "dollars": 0.093
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 17693.7,
+      "dollars": 0.002
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 9478.55,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 15,
+     "functions": 98
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 276,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD3-audit-py.deliver-overlap.2",
+   "task": "MD3-audit-py",
+   "arm": "deliver-overlap",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 0,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 912772.5500000003,
+     "messages": 60,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-opus-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 50281.45,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.6,
+   "cost": 1.7920064450000002,
+   "wall_ms": 544363,
+   "turns": 7,
+   "tokens": {
+    "input": 134,
+    "output": 74929,
+    "cacheRead": 1513675,
+    "cacheCreation": 349526
+   },
+   "weighted": 963054,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.8552223000000001,
+    "claude-haiku-5-5": 0.025676144999999994,
+    "claude-opus-5-5": 0.911108
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 3,
+    "cases": 38,
+    "agree": 34,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 89926.35,
+      "dollars": 0.009
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 23433.25,
+      "dollars": 0.044
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 114036.55,
+      "dollars": 0.213
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 12223.2,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 204658.55,
+      "dollars": 0.382
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 15165.45,
+      "dollars": 0.002
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 127206.5,
+      "dollars": 0.467
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17821.05,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 96782.5,
+      "dollars": 0.01
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 120765.75,
+      "dollars": 0.444
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 20934.5,
+      "dollars": 0.039
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 44976,
+      "dollars": 0.084
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 15128.25,
+      "dollars": 0.002
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 9714.65,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 12,
+     "functions": 77
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 291,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD3-audit-py.somi5-deliver.2",
+   "task": "MD3-audit-py",
+   "arm": "somi5-deliver",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 1,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 0,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 930932.1999999998,
+     "messages": 66,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 47571.09999999999,
+     "messages": 6,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999998,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.3,
+   "cost": 1.9646270050000003,
+   "wall_ms": 578502,
+   "turns": 6,
+   "tokens": {
+    "input": 144,
+    "output": 76785,
+    "cacheRead": 1704993,
+    "cacheCreation": 339148
+   },
+   "weighted": 978503.3,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.8075982999999998,
+    "claude-haiku-5-5": 0.022771305,
+    "claude-opus-5-5": 1.1342573999999999
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 38,
+    "agree": 35,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 91115.6,
+      "dollars": 0.009
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 21584.5,
+      "dollars": 0.041
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 102085.2,
+      "dollars": 0.194
+     },
+     "keep rules": {
+      "agents": 2,
+      "weighted": 22544.75,
+      "dollars": 0.002
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 172919.55,
+      "dollars": 0.328
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 14389.900000000001,
+      "dollars": 0.001
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 220508.90000000002,
+      "dollars": 0.769
+     },
+     "rules repair": {
+      "agents": 1,
+      "weighted": 20075.6,
+      "dollars": 0.038
+     },
+     "build after trace": {
+      "agents": 1,
+      "weighted": 33210,
+      "dollars": 0.063
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17997.55,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 67080.65,
+      "dollars": 0.007
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 104690.79999999999,
+      "dollars": 0.365
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 28144.6,
+      "dollars": 0.053
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 14584.6,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 5,
+     "functions": 65
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 151,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD3-audit-py.deliver-cost-tiers.2",
+   "task": "MD3-audit-py",
+   "arm": "deliver-cost-tiers",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 692925.6999999998,
+     "messages": 46,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 49339.850000000006,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999997,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.5,
+   "cost": 0.9991686700000002,
+   "wall_ms": 395711,
+   "turns": 7,
+   "tokens": {
+    "input": 106,
+    "output": 59100,
+    "cacheRead": 1009933,
+    "cacheCreation": 276533
+   },
+   "weighted": 742265.55,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.9766311000000001,
+    "claude-haiku-5-5": 0.022537570000000003
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 29,
+    "agree": 28,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 95166.15,
+      "dollars": 0.01
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 22775.75,
+      "dollars": 0.043
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 81245.3,
+      "dollars": 0.154
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 13750.7,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 169727.4,
+      "dollars": 0.321
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 13423.550000000001,
+      "dollars": 0.001
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 65023.8,
+      "dollars": 0.123
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 18106.7,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 69581.7,
+      "dollars": 0.007
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 100411.6,
+      "dollars": 0.19
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 28366.15,
+      "dollars": 0.054
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 15346.900000000001,
+      "dollars": 0.002
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": false,
+    "violations": 1,
+    "rules": {
+     "suppression": 1
+    },
+    "scored": {
+     "files": 7,
+     "functions": 75
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 198,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD8-vendors-ts.deliver-verify-lines.2",
+   "task": "MD8-vendors-ts",
+   "arm": "deliver-verify-lines",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 13,
+   "total": 13,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1018694.1999999997,
+     "messages": 88,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 57049.25,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999998,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.1,
+   "cost": 1.7693214999999998,
+   "wall_ms": 392302,
+   "turns": 7,
+   "tokens": {
+    "input": 190,
+    "output": 65962,
+    "cacheRead": 1564222,
+    "cacheCreation": 471457
+   },
+   "weighted": 1075743.45,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.3738743000000002,
+    "claude-haiku-5-5": 0.024757399999999995,
+    "claude-opus-5-5": 0.3706898
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 19,
+    "agree": 18,
+    "total": 7,
+    "killed": 7
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 71557.7,
+      "dollars": 0.007
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 20554.5,
+      "dollars": 0.039
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 86226.7,
+      "dollars": 0.162
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 20278.65,
+      "dollars": 0.002
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 126361.29999999999,
+      "dollars": 0.238
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 17355.45,
+      "dollars": 0.002
+     },
+     "verify line 1": {
+      "agents": 1,
+      "weighted": 50522.100000000006,
+      "dollars": 0.095
+     },
+     "verify line 2": {
+      "agents": 1,
+      "weighted": 54162.950000000004,
+      "dollars": 0.102
+     },
+     "verify line 3": {
+      "agents": 1,
+      "weighted": 53891.5,
+      "dollars": 0.101
+     },
+     "verify line 4": {
+      "agents": 1,
+      "weighted": 35968.65,
+      "dollars": 0.068
+     },
+     "verify line 5": {
+      "agents": 1,
+      "weighted": 43187.100000000006,
+      "dollars": 0.081
+     },
+     "verify line 6": {
+      "agents": 1,
+      "weighted": 41556.3,
+      "dollars": 0.078
+     },
+     "verify line 7": {
+      "agents": 1,
+      "weighted": 21405.5,
+      "dollars": 0.04
+     },
+     "verify line 8": {
+      "agents": 1,
+      "weighted": 50427.85,
+      "dollars": 0.095
+     },
+     "verify line 9": {
+      "agents": 1,
+      "weighted": 14835.5,
+      "dollars": 0.028
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17889.55,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 83102.95,
+      "dollars": 0.008
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 98151.15,
+      "dollars": 0.371
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 26284.7,
+      "dollars": 0.049
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 47584.399999999994,
+      "dollars": 0.09
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 26485.2,
+      "dollars": 0.003
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 10904.5,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 6,
+     "functions": 68
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 284,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD8-vendors-ts.deliver-arch-lens.2",
+   "task": "MD8-vendors-ts",
+   "arm": "deliver-arch-lens",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 13,
+   "total": 13,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 713442.5,
+     "messages": 51,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 42767.7,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.9,
+   "cost": 1.34265865,
+   "wall_ms": 400876,
+   "turns": 7,
+   "tokens": {
+    "input": 116,
+    "output": 56995,
+    "cacheRead": 1147442,
+    "cacheCreation": 285100
+   },
+   "weighted": 756210.2,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.6014309,
+    "claude-haiku-5-5": 0.024326150000000005,
+    "claude-opus-5-5": 0.7169016
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 28,
+    "agree": 28,
+    "total": 7,
+    "killed": 7
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 81901.15,
+      "dollars": 0.008
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 20370.75,
+      "dollars": 0.038
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 84719.45,
+      "dollars": 0.16
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 11429.150000000001,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 136013.7,
+      "dollars": 0.257
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 15646.5,
+      "dollars": 0.002
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 107006.85,
+      "dollars": 0.395
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 9728.45,
+      "dollars": 0.001
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 105126.4,
+      "dollars": 0.011
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 87032.45000000001,
+      "dollars": 0.322
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 35037.8,
+      "dollars": 0.066
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 19429.85,
+      "dollars": 0.002
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 8,
+     "functions": 84
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 280,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD8-vendors-ts.deliver-overlap.2",
+   "task": "MD8-vendors-ts",
+   "arm": "deliver-overlap",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 13,
+   "total": 13,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 696999.7,
+     "messages": 53,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 44019.3,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999999,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.5,
+   "cost": 1.3498153649999998,
+   "wall_ms": 380382,
+   "turns": 7,
+   "tokens": {
+    "input": 120,
+    "output": 54605,
+    "cacheRead": 1135290,
+    "cacheCreation": 283476
+   },
+   "weighted": 741019,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.6078099,
+    "claude-haiku-5-5": 0.022473064999999997,
+    "claude-opus-5-5": 0.7195324
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 21,
+    "agree": 21,
+    "total": 7,
+    "killed": 7
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 82132.15,
+      "dollars": 0.008
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 19697,
+      "dollars": 0.037
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 86873.79999999999,
+      "dollars": 0.164
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 10726,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 134090.6,
+      "dollars": 0.253
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 14047.1,
+      "dollars": 0.001
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 96610.25,
+      "dollars": 0.358
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17913.95,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 81916.35,
+      "dollars": 0.008
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 97483.20000000001,
+      "dollars": 0.361
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 37514.2,
+      "dollars": 0.071
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 17995.1,
+      "dollars": 0.002
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 5,
+     "functions": 72
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 269,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD8-vendors-ts.somi5-deliver.2",
+   "task": "MD8-vendors-ts",
+   "arm": "somi5-deliver",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 13,
+   "total": 13,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 732133.9499999997,
+     "messages": 50,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-opus-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 43944.8,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999997,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.3,
+   "cost": 1.4554937899999998,
+   "wall_ms": 418888,
+   "turns": 7,
+   "tokens": {
+    "input": 114,
+    "output": 60496,
+    "cacheRead": 1090760,
+    "cacheCreation": 291527
+   },
+   "weighted": 776078.75,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.6085131,
+    "claude-haiku-5-5": 0.023445689999999998,
+    "claude-opus-5-5": 0.8235349999999999
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 26,
+    "agree": 26,
+    "total": 7,
+    "killed": 7
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 79598.1,
+      "dollars": 0.008
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 20602,
+      "dollars": 0.04
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 82563.2,
+      "dollars": 0.159
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 13038.7,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 134769.15000000002,
+      "dollars": 0.259
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 15631.050000000001,
+      "dollars": 0.002
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 125332.70000000001,
+      "dollars": 0.459
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17016.75,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 91652.95,
+      "dollars": 0.009
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 99430.55,
+      "dollars": 0.364
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 34979.45,
+      "dollars": 0.067
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 17519.35,
+      "dollars": 0.002
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 8,
+     "functions": 82
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 287,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD8-vendors-ts.deliver-cost-tiers.2",
+   "task": "MD8-vendors-ts",
+   "arm": "deliver-cost-tiers",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 13,
+   "total": 13,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 1,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 0,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 674407.3,
+     "messages": 47,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 44127.95,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.3,
+   "cost": 0.941791945,
+   "wall_ms": 348383,
+   "turns": 7,
+   "tokens": {
+    "input": 108,
+    "output": 54443,
+    "cacheRead": 1030960,
+    "cacheCreation": 274493
+   },
+   "weighted": 718535.25,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.9188413,
+    "claude-haiku-5-5": 0.022950645000000002
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 22,
+    "agree": 22,
+    "total": 7,
+    "killed": 7
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 81372.8,
+      "dollars": 0.008
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 20063.25,
+      "dollars": 0.038
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 85709.8,
+      "dollars": 0.161
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 13067.25,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 179071.80000000002,
+      "dollars": 0.336
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 16121.150000000001,
+      "dollars": 0.002
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 56795.55,
+      "dollars": 0.107
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17432.75,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 79568.25,
+      "dollars": 0.008
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 83320.95,
+      "dollars": 0.157
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 19939.5,
+      "dollars": 0.037
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 21944.25,
+      "dollars": 0.002
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 4,
+     "functions": 71
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 241,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD2-audit-ts.deliver-verify-lines.2",
+   "task": "MD2-audit-ts",
+   "arm": "deliver-verify-lines",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 17,
+   "total": 17,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 1,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 0,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1503249.9000000001,
+     "messages": 139,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 43953.25,
+     "messages": 5,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.2,
+   "cost": 2.47168911,
+   "wall_ms": 538629,
+   "turns": 5,
+   "tokens": {
+    "input": 288,
+    "output": 97484,
+    "cacheRead": 2949114,
+    "cacheCreation": 611667
+   },
+   "weighted": 1547203.15,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 2.1197946999999995,
+    "claude-haiku-5-5": 0.028923210000000005,
+    "claude-opus-5-5": 0.3229712
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 3,
+    "cases": 28,
+    "agree": 25,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 95533.70000000001,
+      "dollars": 0.01
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 23630.75,
+      "dollars": 0.043
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 107824.35000000002,
+      "dollars": 0.195
+     },
+     "keep rules": {
+      "agents": 2,
+      "weighted": 21653.25,
+      "dollars": 0.002
+     },
+     "build on medium": {
+      "agents": 2,
+      "weighted": 233951.55000000002,
+      "dollars": 0.422
+     },
+     "rules repair": {
+      "agents": 1,
+      "weighted": 27661.15,
+      "dollars": 0.05
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 18640.45,
+      "dollars": 0.002
+     },
+     "verify line 1": {
+      "agents": 1,
+      "weighted": 26464.899999999998,
+      "dollars": 0.048
+     },
+     "verify line 2": {
+      "agents": 1,
+      "weighted": 81536.75,
+      "dollars": 0.147
+     },
+     "verify line 3": {
+      "agents": 1,
+      "weighted": 81848.25,
+      "dollars": 0.148
+     },
+     "verify line 4": {
+      "agents": 1,
+      "weighted": 52428.149999999994,
+      "dollars": 0.095
+     },
+     "verify line 5": {
+      "agents": 1,
+      "weighted": 40096.5,
+      "dollars": 0.072
+     },
+     "verify line 6": {
+      "agents": 1,
+      "weighted": 32823.5,
+      "dollars": 0.059
+     },
+     "verify line 7": {
+      "agents": 1,
+      "weighted": 50358.5,
+      "dollars": 0.091
+     },
+     "verify line 8": {
+      "agents": 1,
+      "weighted": 71550.75,
+      "dollars": 0.129
+     },
+     "verify line 9": {
+      "agents": 1,
+      "weighted": 63264.350000000006,
+      "dollars": 0.114
+     },
+     "verify line 10": {
+      "agents": 1,
+      "weighted": 18612.8,
+      "dollars": 0.034
+     },
+     "verify line 11": {
+      "agents": 1,
+      "weighted": 38560.15,
+      "dollars": 0.07
+     },
+     "verify line 12": {
+      "agents": 1,
+      "weighted": 68810.15000000001,
+      "dollars": 0.124
+     },
+     "build after verify": {
+      "agents": 1,
+      "weighted": 29570.65,
+      "dollars": 0.053
+     },
+     "re-verify line 5": {
+      "agents": 1,
+      "weighted": 57468.049999999996,
+      "dollars": 0.104
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17948.3,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 116084,
+      "dollars": 0.012
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 83157.1,
+      "dollars": 0.323
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 24399.45,
+      "dollars": 0.044
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 19372.4,
+      "dollars": 0.002
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 9,
+     "functions": 79
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 199,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD2-audit-ts.deliver-arch-lens.2",
+   "task": "MD2-audit-ts",
+   "arm": "deliver-arch-lens",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 17,
+   "total": 17,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1024551,
+     "messages": 72,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 43031.15,
+     "messages": 6,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.5,
+   "cost": 1.8995949099999998,
+   "wall_ms": 603614,
+   "turns": 6,
+   "tokens": {
+    "input": 156,
+    "output": 81418,
+    "cacheRead": 2008899,
+    "cacheCreation": 367557
+   },
+   "weighted": 1067582.15,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.0469734999999998,
+    "claude-haiku-5-5": 0.025854810000000002,
+    "claude-opus-5-5": 0.8267666000000002
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 31,
+    "agree": 29,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 83330.75,
+      "dollars": 0.008
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 22073.25,
+      "dollars": 0.04
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 116737.45000000001,
+      "dollars": 0.209
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 12633.400000000001,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 248291.15000000002,
+      "dollars": 0.445
+     },
+     "check": {
+      "agents": 2,
+      "weighted": 31297.050000000003,
+      "dollars": 0.003
+     },
+     "repair on medium": {
+      "agents": 1,
+      "weighted": 126638.8,
+      "dollars": 0.227
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 124815.15,
+      "dollars": 0.458
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 18367.45,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 93772.15,
+      "dollars": 0.009
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 100403.9,
+      "dollars": 0.369
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 27043.2,
+      "dollars": 0.048
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 19147.300000000003,
+      "dollars": 0.002
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 13,
+     "functions": 83
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 387,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD2-audit-ts.deliver-overlap.2",
+   "task": "MD2-audit-ts",
+   "arm": "deliver-overlap",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 17,
+   "total": 17,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 0,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 817902.2000000002,
+     "messages": 55,
+     "models": [
+      "claude-opus-5-5",
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 57335.3,
+     "messages": 8,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.4,
+   "cost": 1.57124339,
+   "wall_ms": 487019,
+   "turns": 8,
+   "tokens": {
+    "input": 126,
+    "output": 67484,
+    "cacheRead": 1396040,
+    "cacheCreation": 318470
+   },
+   "weighted": 875237.5,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.78416,
+    "claude-haiku-5-5": 0.02476119,
+    "claude-opus-5-5": 0.7623222000000001
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 41,
+    "agree": 38,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 81001.1,
+      "dollars": 0.008
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 23844.5,
+      "dollars": 0.044
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 146063.09999999998,
+      "dollars": 0.272
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 13294.35,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 167851.1,
+      "dollars": 0.313
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 13945.650000000001,
+      "dollars": 0.001
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 111747.45,
+      "dollars": 0.412
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17987.8,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 103557.75,
+      "dollars": 0.01
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 95025.15,
+      "dollars": 0.35
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 25759,
+      "dollars": 0.048
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 17825.25,
+      "dollars": 0.002
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 9,
+     "functions": 90
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 245,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD2-audit-ts.somi5-deliver.2",
+   "task": "MD2-audit-ts",
+   "arm": "somi5-deliver",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 17,
+   "total": 17,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 1,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 0,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1360436.6,
+     "messages": 128,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-opus-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 43351,
+     "messages": 5,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9895779350791521,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.3,
+   "cost": 2.463641620000001,
+   "wall_ms": 803974,
+   "turns": 5,
+   "tokens": {
+    "input": 268,
+    "output": 101083,
+    "cacheRead": 3000153,
+    "cacheCreation": 490299
+   },
+   "weighted": 1418572.05,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.6000204000000005,
+    "claude-haiku-5-5": 0.028679819999999995,
+    "claude-opus-5-5": 0.8349413999999998
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 5,
+    "cases": 123,
+    "agree": 116,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 83498.15,
+      "dollars": 0.008
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 25019.5,
+      "dollars": 0.044
+     },
+     "rules": {
+      "agents": 3,
+      "weighted": 254230.35000000003,
+      "dollars": 0.451
+     },
+     "keep rules": {
+      "agents": 4,
+      "weighted": 52651.850000000006,
+      "dollars": 0.005
+     },
+     "build on medium": {
+      "agents": 4,
+      "weighted": 479673.39999999997,
+      "dollars": 0.851
+     },
+     "rules repair": {
+      "agents": 1,
+      "weighted": 24483.3,
+      "dollars": 0.043
+     },
+     "check": {
+      "agents": 3,
+      "weighted": 47493.55,
+      "dollars": 0.005
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 133547.8,
+      "dollars": 0.518
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17756.6,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 52387.85,
+      "dollars": 0.005
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 81579.7,
+      "dollars": 0.317
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 24384,
+      "dollars": 0.043
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 50720.350000000006,
+      "dollars": 0.09
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 22400,
+      "dollars": 0.002
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 10610.2,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 8,
+     "functions": 113
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 169,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD2-audit-ts.deliver-cost-tiers.2",
+   "task": "MD2-audit-ts",
+   "arm": "deliver-cost-tiers",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 17,
+   "total": 17,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 958366.55,
+     "messages": 74,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 50146.350000000006,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.7,
+   "cost": 1.4458733750000001,
+   "wall_ms": 587907,
+   "turns": 7,
+   "tokens": {
+    "input": 162,
+    "output": 72908,
+    "cacheRead": 1839534,
+    "cacheCreation": 367886
+   },
+   "weighted": 1008512.9,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.4229063999999998,
+    "claude-haiku-5-5": 0.022966975
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 22,
+    "agree": 21,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 79864.7,
+      "dollars": 0.008
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 22818.25,
+      "dollars": 0.042
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 115356,
+      "dollars": 0.211
+     },
+     "keep rules": {
+      "agents": 2,
+      "weighted": 23165.5,
+      "dollars": 0.002
+     },
+     "build on medium": {
+      "agents": 2,
+      "weighted": 294769.2,
+      "dollars": 0.539
+     },
+     "rules repair": {
+      "agents": 1,
+      "weighted": 37826.8,
+      "dollars": 0.069
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 13558.45,
+      "dollars": 0.001
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 82250.09999999999,
+      "dollars": 0.15
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 18017.95,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 66190.75,
+      "dollars": 0.007
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 78470.85,
+      "dollars": 0.143
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 22027.55,
+      "dollars": 0.04
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 75178.05,
+      "dollars": 0.137
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 18776.15,
+      "dollars": 0.002
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 10096.25,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 7,
+     "functions": 82
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 202,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD1-audit-js.deliver-verify-lines.2",
+   "task": "MD1-audit-js",
+   "arm": "deliver-verify-lines",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1330520.9500000002,
+     "messages": 132,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 51561.049999999996,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.2,
+   "cost": 2.2558483049999993,
+   "wall_ms": 528666,
+   "turns": 7,
+   "tokens": {
+    "input": 278,
+    "output": 83918,
+    "cacheRead": 2475040,
+    "cacheCreation": 571768
+   },
+   "weighted": 1382082,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.8898527999999992,
+    "claude-haiku-5-5": 0.025668704999999997,
+    "claude-opus-5-5": 0.34032680000000004
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 3,
+    "cases": 36,
+    "agree": 32,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 85469.55,
+      "dollars": 0.009
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 23212,
+      "dollars": 0.042
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 106374.25,
+      "dollars": 0.194
+     },
+     "keep rules": {
+      "agents": 2,
+      "weighted": 23175,
+      "dollars": 0.002
+     },
+     "build on medium": {
+      "agents": 2,
+      "weighted": 150578.90000000002,
+      "dollars": 0.275
+     },
+     "rules repair": {
+      "agents": 1,
+      "weighted": 27449.65,
+      "dollars": 0.05
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 15463.6,
+      "dollars": 0.002
+     },
+     "verify line 1": {
+      "agents": 1,
+      "weighted": 67154.5,
+      "dollars": 0.122
+     },
+     "verify line 2": {
+      "agents": 1,
+      "weighted": 71158.85,
+      "dollars": 0.13
+     },
+     "verify line 3": {
+      "agents": 1,
+      "weighted": 52930.05,
+      "dollars": 0.097
+     },
+     "verify line 4": {
+      "agents": 1,
+      "weighted": 57367.7,
+      "dollars": 0.105
+     },
+     "verify line 5": {
+      "agents": 1,
+      "weighted": 32990.2,
+      "dollars": 0.06
+     },
+     "verify line 6": {
+      "agents": 1,
+      "weighted": 33826.05,
+      "dollars": 0.062
+     },
+     "verify line 7": {
+      "agents": 1,
+      "weighted": 44298.450000000004,
+      "dollars": 0.081
+     },
+     "verify line 8": {
+      "agents": 1,
+      "weighted": 58113.4,
+      "dollars": 0.106
+     },
+     "verify line 9": {
+      "agents": 1,
+      "weighted": 27508.15,
+      "dollars": 0.05
+     },
+     "verify line 10": {
+      "agents": 1,
+      "weighted": 45225,
+      "dollars": 0.082
+     },
+     "verify line 11": {
+      "agents": 1,
+      "weighted": 17584.75,
+      "dollars": 0.032
+     },
+     "build after verify": {
+      "agents": 1,
+      "weighted": 41237.950000000004,
+      "dollars": 0.075
+     },
+     "re-verify line 10": {
+      "agents": 1,
+      "weighted": 52782.25,
+      "dollars": 0.096
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 18761.9,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 88750.05,
+      "dollars": 0.009
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 88950.4,
+      "dollars": 0.34
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 23938.4,
+      "dollars": 0.044
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 51152.99999999999,
+      "dollars": 0.093
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 15478.85,
+      "dollars": 0.002
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 9588.1,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 10,
+     "functions": 90
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 146,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD1-audit-js.deliver-arch-lens.2",
+   "task": "MD1-audit-js",
+   "arm": "deliver-arch-lens",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 898607.4999999999,
+     "messages": 74,
+     "models": [
+      "claude-opus-5-5",
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 49935.6,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999999,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.1,
+   "cost": 1.64700702,
+   "wall_ms": 506544,
+   "turns": 7,
+   "tokens": {
+    "input": 162,
+    "output": 69630,
+    "cacheRead": 1663386,
+    "cacheCreation": 347114
+   },
+   "weighted": 948543.1,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.8299934000000001,
+    "claude-haiku-5-5": 0.028101619999999997,
+    "claude-opus-5-5": 0.7889120000000001
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 3,
+    "cases": 28,
+    "agree": 23,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 96289.6,
+      "dollars": 0.01
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 22140.75,
+      "dollars": 0.041
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 97482.8,
+      "dollars": 0.179
+     },
+     "keep rules": {
+      "agents": 2,
+      "weighted": 23803.35,
+      "dollars": 0.002
+     },
+     "build on medium": {
+      "agents": 2,
+      "weighted": 174786.20000000004,
+      "dollars": 0.321
+     },
+     "rules repair": {
+      "agents": 1,
+      "weighted": 28338.45,
+      "dollars": 0.052
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 17742.15,
+      "dollars": 0.002
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 118478.05,
+      "dollars": 0.434
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17577.95,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 96933.04999999999,
+      "dollars": 0.01
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 96919.45000000001,
+      "dollars": 0.355
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 23664.1,
+      "dollars": 0.043
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 55781.5,
+      "dollars": 0.102
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 18764.7,
+      "dollars": 0.002
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 9905.4,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 10,
+     "functions": 88
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 150,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD1-audit-js.deliver-overlap.2",
+   "task": "MD1-audit-js",
+   "arm": "deliver-overlap",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 933351.0000000001,
+     "messages": 67,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-opus-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 49103.55,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.3,
+   "cost": 1.7989764449999996,
+   "wall_ms": 587347,
+   "turns": 7,
+   "tokens": {
+    "input": 148,
+    "output": 79841,
+    "cacheRead": 1757603,
+    "cacheCreation": 325873
+   },
+   "weighted": 982454.55,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.8600397000000003,
+    "claude-haiku-5-5": 0.025896945,
+    "claude-opus-5-5": 0.9130398
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 3,
+    "cases": 27,
+    "agree": 24,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 93359.34999999999,
+      "dollars": 0.009
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 24047,
+      "dollars": 0.044
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 95109.49999999999,
+      "dollars": 0.172
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 10557.25,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 236343.6,
+      "dollars": 0.428
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 15340.7,
+      "dollars": 0.002
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 142425,
+      "dollars": 0.522
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17390.05,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 95494.9,
+      "dollars": 0.01
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 106612.4,
+      "dollars": 0.391
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 26265.35,
+      "dollars": 0.048
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 43578.7,
+      "dollars": 0.079
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 17585.95,
+      "dollars": 0.002
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 9241.25,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 6,
+     "functions": 66
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 144,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD1-audit-js.somi5-deliver.2",
+   "task": "MD1-audit-js",
+   "arm": "somi5-deliver",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 846919.2000000002,
+     "messages": 66,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 49445.600000000006,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.1,
+   "cost": 1.6450642149999999,
+   "wall_ms": 477582,
+   "turns": 7,
+   "tokens": {
+    "input": 146,
+    "output": 64995,
+    "cacheRead": 1678838,
+    "cacheCreation": 322688
+   },
+   "weighted": 896364.8,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.7453128000000002,
+    "claude-haiku-5-5": 0.024973215,
+    "claude-opus-5-5": 0.8747782
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 3,
+    "cases": 32,
+    "agree": 29,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 92711.4,
+      "dollars": 0.009
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 21175.75,
+      "dollars": 0.039
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 109256.05,
+      "dollars": 0.202
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 10243.5,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 146020.2,
+      "dollars": 0.27
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 17358.75,
+      "dollars": 0.002
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 141716.59999999998,
+      "dollars": 0.508
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 9498.85,
+      "dollars": 0.001
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 90867.6,
+      "dollars": 0.009
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 102465.5,
+      "dollars": 0.367
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 31576,
+      "dollars": 0.058
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 44976.95,
+      "dollars": 0.083
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 18854,
+      "dollars": 0.002
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 10198.05,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 11,
+     "functions": 83
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 198,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD1-audit-js.deliver-cost-tiers.2",
+   "task": "MD1-audit-js",
+   "arm": "deliver-cost-tiers",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 810413.8,
+     "messages": 68,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 53577.65000000001,
+     "messages": 8,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.4,
+   "cost": 1.1791012650000008,
+   "wall_ms": 437231,
+   "turns": 8,
+   "tokens": {
+    "input": 152,
+    "output": 61896,
+    "cacheRead": 1364307,
+    "cacheCreation": 334343
+   },
+   "weighted": 863991.45,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.1546568000000004,
+    "claude-haiku-5-5": 0.024444465000000002
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 25,
+    "agree": 21,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 82168,
+      "dollars": 0.008
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 23524.5,
+      "dollars": 0.044
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 103184.15000000001,
+      "dollars": 0.192
+     },
+     "keep rules": {
+      "agents": 2,
+      "weighted": 22202.35,
+      "dollars": 0.002
+     },
+     "build on medium": {
+      "agents": 2,
+      "weighted": 135482.4,
+      "dollars": 0.253
+     },
+     "rules repair": {
+      "agents": 1,
+      "weighted": 38430.7,
+      "dollars": 0.072
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 13838.75,
+      "dollars": 0.001
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 71739.65000000001,
+      "dollars": 0.134
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 9915.05,
+      "dollars": 0.001
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 87622.5,
+      "dollars": 0.009
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 106483.35,
+      "dollars": 0.198
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 28070,
+      "dollars": 0.052
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 59054.4,
+      "dollars": 0.11
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 18186.25,
+      "dollars": 0.002
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 10511.75,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 10,
+     "functions": 76
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 141,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD4-audit-cs.deliver-verify-lines.2",
+   "task": "MD4-audit-cs",
+   "arm": "deliver-verify-lines",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "over-budget",
+   "reason": "budget exhausted",
+   "label": "stopped-at-gate",
+   "gate": "budget",
+   "green": 16,
+   "total": 16,
+   "solved": false,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 1,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 0,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1434435.7500000005,
+     "messages": 122,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 32656.049999999996,
+     "messages": 4,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.3,
+   "cost": 2.519524715,
+   "wall_ms": 681380,
+   "turns": 4,
+   "tokens": {
+    "input": 252,
+    "output": 97110,
+    "cacheRead": 2482048,
+    "cacheCreation": 586468
+   },
+   "weighted": 1467091.8,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.9860215999999997,
+    "claude-haiku-5-5": 0.024361515,
+    "claude-opus-5-5": 0.5091416
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 52,
+    "agree": 51,
+    "total": 3,
+    "killed": 3
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 105126.2,
+      "dollars": 0.011
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 24865.75,
+      "dollars": 0.045
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 148859.8,
+      "dollars": 0.271
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 11865.35,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 226427.69999999998,
+      "dollars": 0.412
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 18346.15,
+      "dollars": 0.002
+     },
+     "verify line 3": {
+      "agents": 1,
+      "weighted": 57159.45,
+      "dollars": 0.104
+     },
+     "verify line 4": {
+      "agents": 1,
+      "weighted": 46842.35,
+      "dollars": 0.085
+     },
+     "verify line 5": {
+      "agents": 1,
+      "weighted": 42228.99999999999,
+      "dollars": 0.077
+     },
+     "verify line 6": {
+      "agents": 1,
+      "weighted": 40893.600000000006,
+      "dollars": 0.074
+     },
+     "verify line 1": {
+      "agents": 1,
+      "weighted": 33717.7,
+      "dollars": 0.061
+     },
+     "verify line 2": {
+      "agents": 1,
+      "weighted": 44882.350000000006,
+      "dollars": 0.082
+     },
+     "verify line 7": {
+      "agents": 1,
+      "weighted": 43602.25,
+      "dollars": 0.079
+     },
+     "verify line 8": {
+      "agents": 1,
+      "weighted": 76187.2,
+      "dollars": 0.139
+     },
+     "verify line 9": {
+      "agents": 1,
+      "weighted": 36608.700000000004,
+      "dollars": 0.067
+     },
+     "verify line 10": {
+      "agents": 1,
+      "weighted": 20095.05,
+      "dollars": 0.037
+     },
+     "verify line 11": {
+      "agents": 1,
+      "weighted": 47827.85,
+      "dollars": 0.087
+     },
+     "verify line 12": {
+      "agents": 1,
+      "weighted": 25494.9,
+      "dollars": 0.046
+     },
+     "build after verify": {
+      "agents": 1,
+      "weighted": 87318.34999999999,
+      "dollars": 0.159
+     },
+     "re-verify line 11": {
+      "agents": 1,
+      "weighted": 36778.05,
+      "dollars": 0.067
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 18648.75,
+      "dollars": 0.002
+     },
+     "somi:somi-security-reviewer": {
+      "agents": 1,
+      "weighted": 57482.1,
+      "dollars": 0.22
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 89628.7,
+      "dollars": 0.009
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 75751.45000000001,
+      "dollars": 0.289
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 17797,
+      "dollars": 0.032
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 10,
+     "functions": 86
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 0,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": [
+     "c-sharp"
+    ]
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD4-audit-cs.deliver-arch-lens.2",
+   "task": "MD4-audit-cs",
+   "arm": "deliver-arch-lens",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1122710.3500000003,
+     "messages": 79,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-opus-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 47137.799999999996,
+     "messages": 6,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 1.4,
+   "cost": 2.3903754399999992,
+   "wall_ms": 725904,
+   "turns": 6,
+   "tokens": {
+    "input": 170,
+    "output": 83959,
+    "cacheRead": 1715219,
+    "cacheCreation": 462689
+   },
+   "weighted": 1169848.15,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.9407232999999999,
+    "claude-haiku-5-5": 0.028339740000000002,
+    "claude-opus-5-5": 1.4213124000000001
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 3,
+    "cases": 59,
+    "agree": 54,
+    "total": 3,
+    "killed": 3
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 87037.35,
+      "dollars": 0.009
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 22954.5,
+      "dollars": 0.044
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 117175.5,
+      "dollars": 0.222
+     },
+     "keep rules": {
+      "agents": 2,
+      "weighted": 34584,
+      "dollars": 0.003
+     },
+     "build on medium": {
+      "agents": 2,
+      "weighted": 190102.4,
+      "dollars": 0.361
+     },
+     "rules repair": {
+      "agents": 1,
+      "weighted": 28321.699999999997,
+      "dollars": 0.054
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 15516.900000000001,
+      "dollars": 0.002
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 169630.7,
+      "dollars": 0.617
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 19105.9,
+      "dollars": 0.002
+     },
+     "somi:somi-security-reviewer": {
+      "agents": 2,
+      "weighted": 107332.9,
+      "dollars": 0.39
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 88480.5,
+      "dollars": 0.009
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 113785.6,
+      "dollars": 0.414
+     },
+     "check decisions": {
+      "agents": 1,
+      "weighted": 14705.75,
+      "dollars": 0.028
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 18097.05,
+      "dollars": 0.034
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 57206.850000000006,
+      "dollars": 0.109
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 26929.55,
+      "dollars": 0.003
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 11743.2,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 14,
+     "functions": 97
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 0,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": [
+     "c-sharp"
+    ]
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD4-audit-cs.deliver-overlap.2",
+   "task": "MD4-audit-cs",
+   "arm": "deliver-overlap",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1050057.1,
+     "messages": 68,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 50859.3,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.7,
+   "cost": 2.017410919999999,
+   "wall_ms": 750302,
+   "turns": 7,
+   "tokens": {
+    "input": 150,
+    "output": 87959,
+    "cacheRead": 1777614,
+    "cacheCreation": 386568
+   },
+   "weighted": 1100916.4,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.0297155999999998,
+    "claude-haiku-5-5": 0.028328119999999995,
+    "claude-opus-5-5": 0.9593672000000001
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 3,
+    "cases": 64,
+    "agree": 58,
+    "total": 3,
+    "killed": 3
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 102703.55,
+      "dollars": 0.01
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 21459.5,
+      "dollars": 0.04
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 156457.9,
+      "dollars": 0.29
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 12975.150000000001,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 237581.55000000005,
+      "dollars": 0.44
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 15148.35,
+      "dollars": 0.002
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 143344.3,
+      "dollars": 0.526
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17137.2,
+      "dollars": 0.002
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 97278.4,
+      "dollars": 0.01
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 118238.04999999999,
+      "dollars": 0.434
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 30155.4,
+      "dollars": 0.056
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 59539.200000000004,
+      "dollars": 0.11
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 27185.300000000003,
+      "dollars": 0.003
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 10853.25,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 7,
+     "functions": 82
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 0,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": [
+     "c-sharp"
+    ]
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD4-audit-cs.somi5-deliver.2",
+   "task": "MD4-audit-cs",
+   "arm": "somi5-deliver",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {
+     "Nit": 2
+    }
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1095333.05,
+     "messages": 71,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 53190.799999999996,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 1.5,
+   "cost": 2.3079432150000008,
+   "wall_ms": 780352,
+   "turns": 7,
+   "tokens": {
+    "input": 156,
+    "output": 91773,
+    "cacheRead": 1695916,
+    "cacheCreation": 415929
+   },
+   "weighted": 1148523.85,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.8522124000000001,
+    "claude-haiku-5-5": 0.031020214999999997,
+    "claude-opus-5-5": 1.4247106000000003
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 3,
+    "cases": 57,
+    "agree": 51,
+    "total": 3,
+    "killed": 3
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 101384.5,
+      "dollars": 0.01
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 23570.75,
+      "dollars": 0.044
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 120708.95,
+      "dollars": 0.227
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 14165.75,
+      "dollars": 0.001
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 158628.84999999998,
+      "dollars": 0.298
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 17038.300000000003,
+      "dollars": 0.002
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 158404.65,
+      "dollars": 0.586
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 19414,
+      "dollars": 0.002
+     },
+     "somi:somi-security-reviewer": {
+      "agents": 2,
+      "weighted": 102540.05,
+      "dollars": 0.379
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 121092.04999999999,
+      "dollars": 0.012
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 124324.1,
+      "dollars": 0.46
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 32040.25,
+      "dollars": 0.06
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 64913.3,
+      "dollars": 0.122
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 25786.15,
+      "dollars": 0.003
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 11321.4,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": false,
+    "violations": 1,
+    "rules": {
+     "unanalyzed": 1
+    },
+    "scored": {
+     "files": 11,
+     "functions": 78
+    },
+    "unanalyzed": 1
+   },
+   "solid": {
+    "changed_lines": 0,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": [
+     "c-sharp"
+    ]
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD4-audit-cs.deliver-cost-tiers.2",
+   "task": "MD4-audit-cs",
+   "arm": "deliver-cost-tiers",
+   "k": 2,
+   "segment": "medium",
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {
+     "Minor": 1,
+     "Nit": 1
+    }
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1145397.9999999998,
+     "messages": 78,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-opus-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 47793.55,
+     "messages": 6,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999998,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 1.1,
+   "cost": 1.8408570000000004,
+   "wall_ms": 788450,
+   "turns": 6,
+   "tokens": {
+    "input": 168,
+    "output": 95561,
+    "cacheRead": 1659148,
+    "cacheCreation": 439443
+   },
+   "weighted": 1193191.55,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.4065733000000002,
+    "claude-haiku-5-5": 0.0330737,
+    "claude-opus-5-5": 0.40121
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 3,
+    "cases": 41,
+    "agree": 35,
+    "total": 3,
+    "killed": 3
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 108747.9,
+      "dollars": 0.011
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 21748.25,
+      "dollars": 0.041
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 102179.95,
+      "dollars": 0.191
+     },
+     "keep rules": {
+      "agents": 2,
+      "weighted": 24299.9,
+      "dollars": 0.002
+     },
+     "build on medium": {
+      "agents": 2,
+      "weighted": 234121.45,
+      "dollars": 0.437
+     },
+     "rules repair": {
+      "agents": 1,
+      "weighted": 31040.3,
+      "dollars": 0.058
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 14350.1,
+      "dollars": 0.001
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 95131.59999999999,
+      "dollars": 0.178
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 19648.7,
+      "dollars": 0.002
+     },
+     "somi:somi-security-reviewer": {
+      "agents": 2,
+      "weighted": 108607.5,
+      "dollars": 0.401
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 131439.75,
+      "dollars": 0.013
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 117063.54999999999,
+      "dollars": 0.218
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 34520.2,
+      "dollars": 0.064
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 70248.2,
+      "dollars": 0.131
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 21796.2,
+      "dollars": 0.002
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 10454.45,
+      "dollars": 0.001
+     }
+    },
+    "unmatched": 0
+   },
+   "quality": {
+    "ok": false,
+    "violations": 1,
+    "rules": {
+     "unanalyzed": 1
+    },
+    "scored": {
+     "files": 11,
+     "functions": 69
+    },
+    "unanalyzed": 1
+   },
+   "solid": {
+    "changed_lines": 0,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": [
+     "c-sharp"
+    ]
+   }
+  }
+ ]
+}

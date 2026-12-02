@@ -35,6 +35,7 @@ export const WORKFLOWS = Object.freeze({
   status: { kind: 'direct' },
   config: { kind: 'direct' },
   resume: { kind: 'direct' },
+  pause: { kind: 'direct' },
 });
 
 export const workerAgent = (tier) => `somi:somi-worker-${tier}`;

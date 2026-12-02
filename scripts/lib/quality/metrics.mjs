@@ -214,6 +214,8 @@ export function unitsOf(tree, { file = '', isTest = false } = {}) {
 
 /** Lines that hold code in the whole file, functions included. */
 export const codeLines = (tree) => logicalLines(tree.rootNode, { nested: true });
+/** The lines of code in one node, the functions inside it included, as codeLines counts a whole file. */
+export const nodeLines = (node) => logicalLines(node, { nested: true });
 
 /** Complexity of code outside any function, which counts toward the file's total. */
 export function topLevelCognitive(tree) {

@@ -27,6 +27,8 @@ export const DEFAULT_LIMITS = Object.freeze({
   clones: Object.freeze({ tokens: 100 }),
   css: Object.freeze({ nesting: 3, compound: 3, ids: 0, important: 0 }),
   suppressions: Object.freeze({ added: 0 }),
+  // The design guardrails in design.mjs, each at the value that fires on at most 5% of what it checks in the calibration projects.
+  design: Object.freeze({ class_methods: 20, class_lines: 400, interface_members: 15, type_tests: 2 }),
 });
 
 // How long the gate may run before it counts as failed, in seconds. A large change on a slow machine needs longer than the default, so
@@ -52,6 +54,7 @@ const LEVEL_LIMITS = Object.freeze({
     imports: { fan_out: 20 },
     clones: { tokens: 150 },
     css: { nesting: 4, compound: 4 },
+    design: { class_methods: 27, class_lines: 530, interface_members: 20, type_tests: 3 },
   },
   relaxed: {
     function: { cognitive: 30, depth: 6, lines: 120, params: 6, options: 10 },
@@ -62,6 +65,7 @@ const LEVEL_LIMITS = Object.freeze({
     imports: { fan_out: 30 },
     clones: { tokens: 250 },
     css: { nesting: 5, compound: 5 },
+    design: { class_methods: 40, class_lines: 800, interface_members: 30, type_tests: 5 },
   },
 });
 

@@ -10,6 +10,8 @@
 //   somi brief | --show | --close                       saves the brief from stdin, shows it, or ends it
 //   somi slot <step> <plugin:component> [--mode read|write] [--project] | somi slot --list | --remove | --confirm
 //   somi ledger --kind decision|constraint|pointer --text T
+//   somi pause [--note TEXT] [--save FILE] | --status      asks running work to stop at a safe point; --status exits 3 while one is asked
+//   somi resume [--clear]                               marks the pause resumed and shows what it holds; --clear removes it
 //   somi status | migrate
 //   somi setup [--host claude|copilot]                  makes SoMi the session agent, on the model set for its tier
 //   somi doctor [--host claude|copilot] [--profile]
@@ -35,6 +37,7 @@ import { briefStatus, closeBrief, readBrief, saveBrief } from './lib/brief.mjs';
 import { addToLedger, readLedger } from './lib/ledger.mjs';
 import { migrate } from './lib/migrate.mjs';
 import { lastCheck, migratedFindings, pullRequest } from './lib/pr.mjs';
+import { PAUSED_EXIT, activePause, askPause, clearPause, pauseView, readPause, resumePause, saveCheckpoint, saveNote } from './lib/pause.mjs';
 import { closePlan, markMilestoneDone, planStatus, savePlan } from './lib/plan.mjs';
 import { ReviewInputError } from './lib/policy.mjs';
 import { CHANGE_SCOPES, SCOPES, limitsFor, resolveForbidden, resolveLimits } from './lib/quality/limits.mjs';
@@ -121,6 +124,22 @@ function plan(ctx, args) {
   if (values.close) return print(closePlan(ctx.root, ctx.env));
   if (values.done !== undefined) return print(markMilestoneDone(ctx.root, Number(values.done)));
   return print({ saved: savePlan(ctx.root, fs.readFileSync(0, 'utf8')), ...planStatus(ctx.root) });
+}
+
+// resume marks the pause resumed and keeps what it holds, so a start that fails can be tried again; --clear removes it.
+function resume(ctx, args) {
+  const { values } = parseArgs({ args, options: { clear: { type: 'boolean' } } });
+  const p = values.clear ? clearPause(ctx.root, ctx.env) : resumePause(ctx.root, { env: ctx.env, now: ctx.now });
+  return printed(p ? { resumed: true, cleared: Boolean(values.clear), ...pauseView(p) } : { resumed: false, paused: false });
+}
+
+function pause(ctx, args) {
+  const { values } = parseArgs({ args, options: { status: { type: 'boolean' }, note: { type: 'string' }, save: { type: 'string' } } });
+  if (values.status) { const p = activePause(ctx.root, ctx.env); print({ paused: Boolean(p), ...pauseView(p) }); return p ? PAUSED_EXIT : 0; }
+  if (values.note === undefined && values.save === undefined) return printed({ paused: true, ...pauseView(askPause(ctx.root, { env: ctx.env, now: ctx.now })) });
+  if (values.note !== undefined) saveNote(ctx.root, values.note, { env: ctx.env });
+  if (values.save !== undefined) saveCheckpoint(ctx.root, fs.readFileSync(values.save, 'utf8'), { env: ctx.env });
+  return printed({ paused: true, ...pauseView(readPause(ctx.root, ctx.env)) });
 }
 
 const briefOf = (root) => { const open = readBrief(root); return open ? briefStatus(open) : null; };
@@ -224,6 +243,8 @@ const COMMANDS = {
   pr,
   plan: (ctx, args) => { plan(ctx, args); return 0; },
   brief: (ctx, args) => { brief(ctx, args); return 0; },
+  pause,
+  resume,
   setup: (ctx, args) => {
     const { values } = parseArgs({ args, options: { host: { type: 'string' } } });
     const result = setupAgent({ host: values.host === 'claude' || values.host === 'copilot' ? values.host : ctx.host, config: ctx.config, pluginRoot: PLUGIN_ROOT, env: ctx.env });
@@ -243,7 +264,7 @@ function main(argv) {
   if (command === 'doctor') return doctor(args);
   if (command === 'launch') return launch(args);
   const run = Object.hasOwn(COMMANDS, command ?? '') ? COMMANDS[command] : null;
-  if (!run) throw new StateError('somi takes route, review, check, quality, status, pr, plan, brief, setup, slot, ledger, migrate, doctor, init or launch');
+  if (!run) throw new StateError('somi takes route, review, check, quality, status, pr, plan, brief, pause, resume, setup, slot, ledger, migrate, doctor, init or launch');
   return run(makeContext(), args);
 }
 

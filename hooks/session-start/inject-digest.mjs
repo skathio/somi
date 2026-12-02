@@ -10,6 +10,7 @@ import { sandboxSettings, settingsWarnings } from '../../scripts/lib/doctor.mjs'
 import { stateIsTracked } from '../../scripts/lib/git-tree.mjs';
 import { copilotWorkflowsOn, installCopilotExtension, isInside } from '../../scripts/lib/init.mjs';
 import { readLedger } from '../../scripts/lib/ledger.mjs';
+import { activePause } from '../../scripts/lib/pause.mjs';
 import { planStatus } from '../../scripts/lib/plan.mjs';
 import { listShards } from '../../scripts/lib/shards.mjs';
 import { detectHost } from '../../scripts/lib/tiers.mjs';
@@ -28,6 +29,15 @@ function projectParts(project) {
     if (held.length > 0) parts.push(`Connected steps needing attention: ${held.map((b) => `${b.ref} (${b.state})`).join(', ')}. Run \`somi slot --list\` for the detail if the user asks.`);
   } catch { /* a bad state file must not stop a session starting */ }
   return parts;
+}
+
+// A pause left behind turns off the end-of-turn check, so a new session hears about it, and the user can pick it up or drop it.
+function pausedPart(project) {
+  try {
+    const trusted = project && (process.env.SOMI_STATE_DIR || !stateIsTracked(project));
+    const pause = trusted && activePause(project);
+    return pause ? [`Work in this project was paused at ${pause.asked_at} with /somi-pause, so SoMi's end-of-turn quality and review check waits until it resumes. Tell the user once: /somi-resume picks it up, and \`somi resume --clear\` drops it.`] : [];
+  } catch { return []; }
 }
 
 // Copilot loads a workflow only from an extension, so the user's copy is written here, where a missing step would otherwise surface
@@ -52,7 +62,7 @@ runHook(() => {
   parts.push(`SoMi CLI: \`node "${path.join(root, 'scripts', 'somi.mjs')}"\`, written as \`somi\` in SoMi's commands.`);
   const warnings = settingsWarnings(host, sandboxSettings({ host, root: projectRoot() }));
   if (warnings.length > 0) parts.push(`WARNING: the OS sandbox, SoMi's security boundary, needs attention: ${warnings[0]}. Hooks are tripwires, not a boundary. Tell the user once, in one line, and do not repeat it. If they ask for the detail, run \`somi doctor\` and relay it.`);
-  parts.push(...projectParts(projectRoot()));
+  parts.push(...projectParts(projectRoot()), ...pausedPart(projectRoot()));
   if (host === 'copilot') parts.push(...copilotWorkflows(root, projectRoot()));
   const notice = updateNotice();
   if (notice) parts.push(notice);

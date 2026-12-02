@@ -8,7 +8,7 @@ export class StateError extends Error {}
 
 export function statePaths(root, env = process.env) {
   const dir = env.SOMI_STATE_DIR ? path.resolve(env.SOMI_STATE_DIR) : path.join(root, '.somi', 'state');
-  return { dir, reviews: path.join(dir, 'reviews.jsonl'), check: path.join(dir, 'check.json'), turn: path.join(dir, 'turn.json') };
+  return { dir, reviews: path.join(dir, 'reviews.jsonl'), check: path.join(dir, 'check.json'), turn: path.join(dir, 'turn.json'), pause: path.join(dir, 'pause.json') };
 }
 
 export function refuseLink(p) {
@@ -36,6 +36,17 @@ function writeState(root, file, text, { env, flag }) {
   ensureStateDir(root, env);
   refuseLink(file);
   fs.writeFileSync(file, text, { flag });
+}
+
+const isLink = (p) => { try { return fs.lstatSync(p).isSymbolicLink(); } catch { return false; } };
+
+// A state file that steers the work is read only through SoMi's own folders: a link at .somi, the state folder or the file itself could
+// point into what a repository committed, which git's view of tracked state does not see. Missing or reached through a link, it reads as
+// nothing.
+export function readStateFile(root, file, env = process.env) {
+  const onTheWay = env.SOMI_STATE_DIR ? [file] : [path.join(root, '.somi'), path.dirname(file), file];
+  if (onTheWay.some(isLink)) return null;
+  try { return fs.readFileSync(file, 'utf8'); } catch (e) { if (e.code === 'ENOENT') return null; throw e; }
 }
 
 export const writeStateFile = (root, file, text, env = process.env) => writeState(root, file, text, { env, flag: 'w' });

@@ -55,7 +55,7 @@ const ANSWER = /\?\s*$|^\s*(what|why|how|where|when|who|which|does|do|is|are|can
 const TICKET_TYPES = Object.freeze({ bug: 'debug', defect: 'debug', incident: 'incident', epic: 'plan', spike: 'design', story: 'build', task: 'build', feature: 'build', improvement: 'build' });
 
 // brief is reached only by /somi-brief's hint: preparing work is something the user asks for, never a reading of their words.
-export const ROUTE_NAMES = Object.freeze([...new Set([...FIRST, ...KINDS].map(([r]) => r)), 'answer', 'build', 'brief']);
+export const ROUTE_NAMES = Object.freeze([...new Set([...FIRST, ...KINDS].map(([r]) => r)), 'answer', 'build', 'brief', 'pause']);
 
 // What the coordinator reads when it has to choose. Short, because it is read on the session's model.
 export const LONG_REQUEST = 600;
