@@ -39,9 +39,9 @@ A brief holds at most 200 lines, 16 KB and 40 requirements. SoMi refuses to save
 2. **Plan:** on medium, the work is split into milestones. It keeps to one milestone unless the work is several hundred lines or the request names stages, and it names the request lines each milestone covers. A request line no milestone took is added to the last one.
 3. **Rules and build:** for each milestone, your rules are written as tests on medium, then the build runs on medium.
 4. **Check:** the checks report each command's exit code, and the code reads them. A failed check gets one repair on the same tier, then one build a tier up.
-5. **Trace:** once every milestone is built, every line of the request is checked against the code. A line still unmet gets one build a tier up.
-6. **Review:** the reviewers the diff needs read the whole change, each on its tier.
-7. **Harden:** on high, the findings are fixed at every severity, with what the request implies but never states. A fix that would change stated behaviour comes back to you as a decision.
+5. **Trace:** on medium, once every milestone is built, every line of the request is checked against the code. A line still unmet gets one build a tier up.
+6. **Review:** the reviewers the diff needs read the whole change, each on its tier, and each also judges its structure through the architecture lens. The hardening's list of places is made at the same time.
+7. **Harden:** on medium, the findings are fixed at every severity, with what the request implies but never states. A fix that would change stated behaviour comes back to you as a decision.
 8. **Final check:** every rule test runs, each rule file is confirmed unchanged, and the project's suite runs. A Blocker or Major the last review still finds gets one round of fixes.
 
 Each of these is one attempt, so the run cannot loop. A blocked or unfinished milestone stops the run and comes back to you. The run is done only with every milestone built, the checks passing, no open Blocker or Major and nothing awaiting a decision.
