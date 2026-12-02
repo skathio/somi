@@ -6,7 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ## [Unreleased]
 
-## [5.4.0] — 2026-12-01 — feat: design guardrails in the quality gate, pause and resume, and the user docs on their own site
+## [5.4.0] — 2026-12-02 — feat: design guardrails in the quality gate, pause and resume, a cheaper `/somi-deliver`, and the user docs on their own site
 
 **Minor — additive.** Two commands are new, `/somi-pause` and `/somi-resume`; agents, skills and the MCP tools are unchanged. The quality gate is stricter in one place: a change may not take a class over 20 methods or 400 lines of code, an interface over 15 members, or take a switch that tests a value's type past 2 branches. Code already over one of these limits only warns when a change makes it bigger. No migration action required.
 
