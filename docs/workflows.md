@@ -48,6 +48,18 @@ Each of these is one attempt, so the run cannot loop. A blocked or unfinished mi
 
 On Copilot, `/somi-deliver` needs `/experimental`. See [Hosts](hosts.md).
 
+## Pausing and resuming work
+
+`/somi-pause` stops the work in flight at its next safe point, so you can close the session without waiting for a long run to finish, and without losing what it built. A plugin cannot freeze an agent part way through its work and wake it later, so a pause stops each piece of work where it can stop cleanly, and keeps on disk what a later session needs:
+
+- **A running `/somi-deliver`** finishes the milestone it is building, with its checks, then stops before the next one, or before its final checks and review once every milestone is built. It returns a checkpoint: the plan, the scout's findings and what each finished milestone reported. It reads the pause from the check it already runs after each milestone, so a run nobody pauses costs nothing more. A milestone in progress is finished, not cut off, so the pause can take as long as one milestone. A run already past its last milestone's checks, in its final checks, review or hardening, has no safe point left and runs to its end.
+- **The conversation** starts no new work and no new agent, and finishes the step it is on.
+- **An agent it started** finishes its piece of work. Where the host lets the agent message a running one, it asks it to stop after the step it is on and report what is left.
+
+The agent then saves the checkpoint and a note on where the work stands, and tells you it is safe to close. While the work is paused, the quality gate and the review check at the end of a turn wait, so a turn is not sent back to fix code mid-pause, and `/somi-deliver` does not start, since it would stop again at once. The pull request text is still refused for a change that needs a review or fails the gate.
+
+To pick up, reopen the session with `claude --resume` or `copilot --resume`, or start a new one in the same project, and type `/somi-resume`. It marks the pause resumed, then starts `/somi-deliver` again at its next milestone with the models your config names now, and carries on the rest from the note. The checkpoint stays on disk until the workflow has started, so a start that fails can be tried again with `/somi-resume`. A new session that starts while work is paused tells you so; `somi resume --clear` drops a pause you no longer want. No finished stage runs again. All that is lost is what an agent had worked out but not yet written down, and where a piece of work stopped part way, the note says where.
+
 ## The quality gate at the end of a turn
 
 When a turn that changed code ends, on Claude Code and Copilot CLI alike, SoMi runs the quality gate on the branch and sends anything over a limit back to the agent to fix, before any review. The agent never adds an exemption to get past it: that is yours to decide. The limits, and how to change them, are in [Configuration](configuration.md#quality-limits).

@@ -4,7 +4,7 @@
 
 ## Commands
 
-The 4.x commands are gone. Ask for the work in the chat, in plain words or as a ticket, and SoMi's agent routes it to the matching workflow. Seven commands remain, each prefixed so no host's own command hides it (`/somi-brief` came in 5.3):
+The 4.x commands are gone. Ask for the work in the chat, in plain words or as a ticket, and SoMi's agent routes it to the matching workflow. Nine commands remain, each prefixed so no host's own command hides it (`/somi-brief` came in 5.3, `/somi-pause` and `/somi-resume` in 5.4):
 
 | 4.x | 5.0 |
 |---|---|
@@ -15,6 +15,7 @@ The 4.x commands are gone. Ask for the work in the chat, in plain words or as a 
 | `/somi-config` | `/somi-config`, which also checks the setup |
 | none | `/somi-quality`, the quality gate, and `/somi-status` |
 | none | `/somi-brief`, a brief written before the build (5.3) |
+| none | `/somi-pause` and `/somi-resume`, to stop work at a safe point and pick it up later (5.4) |
 
 ## Agents
 

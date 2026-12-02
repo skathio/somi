@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { REPO } from './helpers.mjs';
 import { copilotAgentOptions, parseWorkflow, registerCopilotWorkflows, runOnCopilot } from '../scripts/lib/copilot-workflow.mjs';
+import { PAUSED_EXIT, checkpointProblem } from '../scripts/lib/pause.mjs';
 
 const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
 const source = (name) => fs.readFileSync(path.join(REPO, 'workflows', `${name}.js`), 'utf8');
@@ -32,9 +33,10 @@ const SCOUTED = { files: ['src/a.js'], test_command: 'node --test', repro_test: 
 const RULES = { file: 'test/rules.test.mjs', command: 'node --test test/rules.test.mjs', rules: ['another organisation\'s document is not_found'] };
 const SEATS = { needed: true, tree: 't', reviewers: [{ agent: 'somi:somi-security-reviewer', model: 'strong', brief: 'Review this diff.' }] };
 // Each stage is answered by the first entry whose label prefix matches; a reviewer, dispatched by its agent name, falls through.
-const answers = ({ gateOk = [true], reproFails = true, needed = false, reviewer, plan, built = () => DONE, hardened = { items: [] }, enumerated = { rows: [{ where: 'src/a.js:3', what: 'the name a caller sends looks up a record' }] }, verdicts = { verdicts: [] }, safeVerdicts = { verdicts: [] }, traced = { gaps: [], fixed: [], open: [] } } = {}) => {
+const answers = ({ paused = () => 0, gateOk = [true], reproFails = true, needed = false, reviewer, plan, built = () => DONE, hardened = { items: [] }, enumerated = { rows: [{ where: 'src/a.js:3', what: 'the name a caller sends looks up a record' }] }, verdicts = { verdicts: [] }, safeVerdicts = { verdicts: [] }, traced = { gaps: [], fixed: [], open: [] } } = {}) => {
   let gates = 0;
   let builds = 0;
+  let probes = 0;
   const stages = [
     ['scout', () => SCOUTED],
     ['check repro', () => ({ failed: reproFails })],
@@ -55,9 +57,10 @@ const answers = ({ gateOk = [true], reproFails = true, needed = false, reviewer,
     ['build after trace', (prompt) => built(builds++, prompt)],
     ['keep rules', (prompt) => ({ ran: (prompt.match(/^\d+\. /gm) ?? []).map(() => ({ exit: 0 })) })],
     // A check reports one exit code per numbered command, and the workflow decides from them.
+    // The pause probe, the command after a milestone's checks, exits with what paused gives for the nth probe: 3 is a pause.
     ['check', (prompt) => {
       const ok = gateOk[Math.min(gates++, gateOk.length - 1)];
-      return { ran: (prompt.match(/^\d+\. /gm) ?? []).map(() => ({ exit: ok ? 0 : 1, output: ok ? '' : 'tests: 1 failed' })) };
+      return { ran: (prompt.match(/^\d+\. .*$/gm) ?? []).map((line) => (line.endsWith('pause --status') ? { exit: paused(probes++) } : { exit: ok ? 0 : 1, output: ok ? '' : 'tests: 1 failed' })) };
     }],
     ['review plan', () => (needed ? SEATS : { needed: false })],
   ];
@@ -736,4 +739,66 @@ test('review fixes whose checks fail, or that leave a fix unbuilt, are not done 
   const left = await load('deliver-stages').run({ request: 'Add files', models: MODELS }, reviewing(answers({ needed: true, built: partial })));
   assert.equal(left.value.stopped, 'a review fix was left unbuilt');
   assert.deepEqual(left.value.review_fixes_left, ['the token fix needs a decision']);
+});
+
+// A pause: /somi-pause asks, and the run stops at the end of the milestone in flight, never part way through one.
+const pauseOn = (n) => (i) => (i === n ? PAUSED_EXIT : 0);
+const resumeArgs = (value) => ({ ...value.resume.args, models: MODELS, cli: 'somi', resume: value.resume.state });
+
+test('a run nobody paused asks after each milestone\'s checks, in the same agent, and the answer fails nothing', async () => {
+  const { value, calls } = await load('deliver-stages').run({ request: 'Add reports', models: MODELS, cli: 'somi' }, answers({ plan: THREE, paused: () => 127 }));
+  const checks = calls.filter((c) => /^check \d\/3$/.test(c.label));
+  assert.equal(checks.length, 3);
+  for (const c of checks) assert.match(c.prompt, /\n\d+\. somi pause --status$/, 'the probe is the last command of the milestone\'s check');
+  assert.ok(!labels(calls).some((l) => /pause/.test(l)), 'no agent of its own');
+  assert.equal(value.status, 'done', 'an exit other than 3, such as a missing command, is neither a pause nor a failure');
+  assert.doesNotMatch(calls.find((c) => c.label === 'keep rules 1/3').prompt, /pause/, 'only a milestone\'s check asks');
+});
+
+test('a pause asked during a milestone stops the run when it ends, and returns a checkpoint somi pause --save accepts', async () => {
+  const { value, calls } = await load('deliver-stages').run({ request: 'Add reports', said: 'add reports please', models: MODELS, cli: 'somi', rules_file: '/r.md', earlier_file: '/e.md', shards: { 'review.done': ['github:comment'] } }, answers({ plan: THREE, paused: pauseOn(0) }));
+  assert.equal(value.status, 'paused');
+  assert.deepEqual(value.not_started, ['API', 'UI']);
+  assert.deepEqual(value.milestones.map((m) => [m.title, m.ok]), [['Schema', true]]);
+  assert.ok(!labels(calls).some((l) => /2\/3|trace|review plan/.test(l)), 'nothing after the milestone runs');
+  assert.equal(checkpointProblem(value.resume), null);
+  assert.deepEqual(value.resume.args, { request: 'Add reports', said: 'add reports please' }, 'the models, the command, the files and the connected plugins come afresh on resume');
+  assert.equal(value.resume.state.next, 1);
+  assert.equal(value.resume.state.done[0].gate.paused, undefined, 'a resumed run does not pause again on the old answer');
+  assert.equal(value.resume.state.test_command, 'node --test');
+});
+
+test('a run resumed from a checkpoint skips the scout, the plan and the finished milestones, and the next builder reads what they did', async () => {
+  const first = await load('deliver-stages').run({ request: 'Add reports', models: MODELS, cli: 'somi' }, answers({ plan: THREE, paused: pauseOn(0) }));
+  const { value, calls } = await load('deliver-stages').run(resumeArgs(first.value), answers({ plan: THREE }));
+  assert.ok(!labels(calls).some((l) => ['scout', 'plan', 'rules 1/3', 'build on medium 1/3'].includes(l)), labels(calls).join(', '));
+  assert.equal(labels(calls)[0], 'rules 2/3');
+  assert.match(calls.find((c) => c.label === 'build on medium 2/3').prompt, /Earlier milestones are built[\s\S]*> Schema: built/);
+  assert.match(calls.find((c) => c.label === 'build on medium 2/3').prompt, /Files likely to change: src\/a\.js/, 'the scout\'s handoff is kept');
+  assert.equal(value.status, 'done');
+  assert.deepEqual(value.milestones.map((m) => m.title), ['Schema', 'API', 'UI']);
+  assert.match(calls.find((c) => c.label === 'trace').prompt, /node --test|somi check/);
+});
+
+test('a pause on the last milestone stops before the final checks, and resuming runs only them', async () => {
+  const first = await load('deliver-stages').run({ request: 'Add a thing', models: MODELS, cli: 'somi' }, answers({ paused: pauseOn(0) }));
+  assert.equal(first.value.status, 'paused');
+  assert.deepEqual(first.value.not_started, [], 'every milestone is built, so it stopped before the final checks');
+  assert.ok(!labels(first.calls).includes('trace'));
+  const { value, calls } = await load('deliver-stages').run(resumeArgs(first.value), answers());
+  assert.ok(!labels(calls).some((l) => /^(scout|plan|rules|build on)/.test(l)), labels(calls).join(', '));
+  assert.ok(labels(calls).includes('trace'));
+  assert.equal(value.status, 'done');
+});
+
+test('a milestone that fails its checks stops the run as needing attention, whether or not a pause was asked', async () => {
+  const { value } = await load('deliver-stages').run({ request: 'Add a thing', models: MODELS, cli: 'somi' }, answers({ gateOk: [false], paused: () => PAUSED_EXIT }));
+  assert.equal(value.status, 'needs-attention');
+  assert.equal(value.resume, undefined);
+});
+
+test('a checkpoint with no milestone in it is not resumed', async () => {
+  const { value, calls } = await load('deliver-stages').run({ request: 'Add a thing', models: MODELS, resume: { milestones: [{ title: 1 }], done: [], next: 0 } }, answers());
+  assert.equal(value.status, 'needs-attention');
+  assert.deepEqual(calls, [], 'nothing runs');
 });

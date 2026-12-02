@@ -38,8 +38,16 @@
       "description": "Run a piece of work as SoMi's staged workflow: scout, build, verify and review, each on its cost tier, through to the end."
     },
     {
+      "name": "somi-pause",
+      "description": "Pause the work in flight at its next safe point, and save where it stands, so /somi-resume picks it up later."
+    },
+    {
       "name": "somi-quality",
       "description": "Check code against SoMi's quality limits: this branch by default, or the whole codebase."
+    },
+    {
+      "name": "somi-resume",
+      "description": "Pick up the work /somi-pause stopped, from where it stands."
     },
     {
       "name": "somi-review",

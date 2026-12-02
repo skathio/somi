@@ -20,7 +20,8 @@
       "tests/check.test.mjs",
       "tests/quality.test.mjs",
       "tests/doctor.test.mjs",
-      "tests/launch.test.mjs"
+      "tests/launch.test.mjs",
+      "tests/pause.test.mjs"
     ],
     "scripts/somi-mcp.mjs": [
       "tests/mcp.test.mjs"
@@ -121,7 +122,8 @@
     ],
     "scripts/lib/advisor.mjs": [
       "tests/advisor.test.mjs",
-      "tests/chat-commands.test.mjs"
+      "tests/chat-commands.test.mjs",
+      "tests/pause.test.mjs"
     ],
     "scripts/lib/reviews.mjs": [
       "tests/reviews.test.mjs"
@@ -145,7 +147,8 @@
       "tests/advisor.test.mjs"
     ],
     "scripts/lib/state.mjs": [
-      "tests/reviews.test.mjs"
+      "tests/reviews.test.mjs",
+      "tests/pause.test.mjs"
     ],
     "scripts/lib/prompt.mjs": [
       "tests/advisor.test.mjs"
@@ -157,7 +160,8 @@
     ],
     "workflows/": [
       "tests/workflows.test.mjs",
-      "tests/copilot-extension.test.mjs"
+      "tests/copilot-extension.test.mjs",
+      "tests/pause.test.mjs"
     ],
     "scripts/lib/copilot-workflow.mjs": [
       "tests/workflows.test.mjs",
@@ -262,6 +266,13 @@
     ],
     "scripts/lib/chat-commands.mjs": [
       "tests/chat-commands.test.mjs"
+    ],
+    "scripts/lib/pause.mjs": [
+      "tests/pause.test.mjs",
+      "tests/workflows.test.mjs"
+    ],
+    "scripts/lib/pause-route.mjs": [
+      "tests/pause.test.mjs"
     ]
   }
 }
