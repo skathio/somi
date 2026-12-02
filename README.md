@@ -34,7 +34,7 @@ SoMi keeps no workflow state, so nothing can be "still open" and nothing refuses
 | When a review runs | Sized before coding | Decided from signals in the real diff when a turn ends, with one reviewer, and checked before the pull request text |
 | Long work | Plan and progress files read by hand | One plan file, a small ledger put back after every compaction, and each milestone routed on its own |
 | Model tiers | A lookup the agent could skip | The conversation on medium, workers and reviewers set by a hook |
-| Listed entries | 91 | 15: 7 commands, 6 agents, one skill and one workflow, with a library behind them |
+| Listed entries | 91 | 17: 9 commands, 6 agents, one skill and one workflow, with a library behind them |
 | Other plugins | No way in | Shards, connected from `/somi-config` |
 
 ## Install
@@ -63,7 +63,7 @@ claude --agent somi:somi    # or: copilot --agent somi:somi
 
 `somi launch claude` or `somi launch copilot` starts the host that way, on the model your config sets for the conversation's tier. Ask `/somi-config` for the full command, and wrap it in an alias of your own.
 
-Ask for a change, a bug fix, a refactor, a plan, a design, a review, an upgrade or the pull request text in plain words, or paste a ticket, and SoMi's agent picks the workflow. Seven commands do the rest: `/somi`, `/somi-brief`, `/somi-deliver`, `/somi-review`, `/somi-quality`, `/somi-status` and `/somi-config`. [Getting started](https://skathio.github.io/somi/docs/) ([source](docs/getting-started.md)) walks through a first session, and [Commands](https://skathio.github.io/somi/docs/commands.html) ([source](docs/commands.md)) says what each command takes.
+Ask for a change, a bug fix, a refactor, a plan, a design, a review, an upgrade or the pull request text in plain words, or paste a ticket, and SoMi's agent picks the workflow. Nine commands do the rest: `/somi`, `/somi-brief`, `/somi-deliver`, `/somi-pause`, `/somi-resume`, `/somi-review`, `/somi-quality`, `/somi-status` and `/somi-config`. [Getting started](https://skathio.github.io/somi/docs/) ([source](docs/getting-started.md)) walks through a first session, and [Commands](https://skathio.github.io/somi/docs/commands.html) ([source](docs/commands.md)) says what each command takes.
 
 ## Set your tiers
 

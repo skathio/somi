@@ -1,6 +1,6 @@
 # Commands
 
-SoMi has seven commands. You rarely need them: plain words to SoMi's agent are routed the same way. Each command is a file in the plugin's `commands/` folder, and most of them hand what you typed to `somi_route` with a hint, then follow what it returns. You stay in the conversation, and the agent can read, ask and answer throughout.
+SoMi has nine commands. You rarely need them: plain words to SoMi's agent are routed the same way. Each command is a file in the plugin's `commands/` folder, and most of them hand what you typed to `somi_route` with a hint, then follow what it returns. You stay in the conversation, and the agent can read, ask and answer throughout.
 
 On Claude Code each one also answers to its namespaced name, such as `/somi:somi-review`. On Copilot CLI, type the plain name only: `/somi-deliver`, not the namespaced one. See [Hosts](hosts.md#command-names).
 
@@ -12,6 +12,8 @@ On Claude Code each one also answers to its namespaced name, such as `/somi:somi
 | `/somi-review` | Optional: a diff or a pull request | Reviews the current changes or a named diff once |
 | `/somi-quality` | Optional: `commit` or `repo` | Checks code against the quality limits: the branch by default |
 | `/somi-status` | None | Shows open work, findings and decisions |
+| `/somi-pause` | None | Stops the work in flight at its next safe point and saves where it stands. Only you can start it |
+| `/somi-resume` | None | Picks up the work `/somi-pause` stopped. Only you can start it |
 | `/somi-config` | None | Shows and changes the models each tier uses and the quality limits, and checks the setup |
 
 ## /somi
@@ -55,6 +57,14 @@ On Claude Code each one also answers to its namespaced name, such as `/somi:somi
 ## /somi-status
 
 `/somi-status` shows the open plan or brief, decisions and findings. It calls `somi_route` with the hint `status`. Only you can start it.
+
+## /somi-pause
+
+`/somi-pause` stops the work in flight at its next safe point and saves where it stands, so you can close the session and pick up later. It calls `somi_route` with the hint `pause`. A plugin cannot freeze an agent part way through its work, so nothing is cut off: a running `/somi-deliver` finishes the milestone it is building and returns a checkpoint, the agent starts no new work, and each agent it started finishes its piece. The agent then saves the checkpoint and a note on what is done, what stopped part way and what comes next. Only you can start it. See [Workflows](workflows.md#pausing-and-resuming-work).
+
+## /somi-resume
+
+`/somi-resume` picks up the work `/somi-pause` stopped. It calls `somi_route` with the hint `resume`. Reopen the same session first (`claude --resume`, or `copilot --resume`), or start a new one in the same project: the note and the checkpoint are on disk. A paused `/somi-deliver` starts again at its next milestone, without scouting or planning again. Only you can start it. Both host CLIs have a built-in `/resume` that reopens a session; this one is SoMi's.
 
 ## /somi-config
 

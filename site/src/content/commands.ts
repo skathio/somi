@@ -8,5 +8,7 @@ export const COMMANDS: Record<string, string> = {
   'somi-review': 'Reviews the current changes, whether or not the diff calls for it.',
   'somi-quality': 'Checks the code against the quality limits: the branch, one commit, or the whole codebase.',
   'somi-status': 'Shows the open plan or brief, decisions and findings.',
+  'somi-pause': 'Stops the work in flight at its next safe point, a staged run after the milestone it is building, and saves where it stands. Only you start it.',
+  'somi-resume': 'Picks up paused work the next day: a staged run starts again at its next milestone. Only you start it.',
   'somi-config': 'Shows and changes the models each tier uses and the quality limits, and checks the setup.',
 };

@@ -4,6 +4,8 @@
 // a signal fired and no review covers the change, the turn goes on once with the reasons: the quality failures first, so the review
 // reads the code that is finished. It asks once per tree, so it never loops, and when it cannot read the repository it lets the turn end.
 // A turn that changed nothing, such as a question, ends at once: the gate reads the whole branch, and on a large one that takes a while.
+// While the user has paused the work, a turn ends at once too: sending it on to fix or review would undo the pause. The check runs again
+// at the end of the first turn after /somi-resume, and the pull request text is refused as before.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,10 +13,14 @@ import { loadConfig } from '../../scripts/lib/config-files.mjs';
 import { snapshotTree, stateIsTracked } from '../../scripts/lib/git-tree.mjs';
 import { somiCommand } from '../../scripts/lib/advisor.mjs';
 import { qualityStep } from '../../scripts/lib/quality/run.mjs';
+import { activePause } from '../../scripts/lib/pause.mjs';
 import { reviewPlan } from '../../scripts/lib/reviews.mjs';
 import { statePaths, writeStateFile } from '../../scripts/lib/state.mjs';
 import { detectHost } from '../../scripts/lib/tiers.mjs';
 import { projectRoot, readPayload, runHook } from '../lib/common.mjs';
+
+// State committed to the repository is not trusted, and paused work waits for /somi-resume.
+const notNow = (root) => (!process.env.SOMI_STATE_DIR && stateIsTracked(root)) || activePause(root) !== null;
 
 runHook(() => {
   const payload = readPayload();
@@ -25,7 +31,7 @@ runHook(() => {
   const read = (file) => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; } };
   let plan;
   try {
-    if (!process.env.SOMI_STATE_DIR && stateIsTracked(root)) return;
+    if (notNow(root)) return;
     const tree = snapshotTree(root);
     const turn = read(statePaths(root).turn);
     if (turn?.tree === tree && turn.session === (payload.session_id ?? payload.sessionId ?? null)) return;

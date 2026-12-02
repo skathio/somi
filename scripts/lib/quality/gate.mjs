@@ -12,6 +12,7 @@ import { scoreCoupling } from './coupling.mjs';
 import { aliasesFrom } from './path-aliases.mjs';
 import { exportsAdded } from './exports.mjs';
 import { cssRules } from './css.mjs';
+import { DESIGN_LANGUAGES, designOf, scoreDesign } from './design.mjs';
 import { report, overlaps } from './findings.mjs';
 import { pairUnits, scoreUnit } from './functions.mjs';
 import { codeLines, unitsOf, topLevelCognitive } from './metrics.mjs';
@@ -80,7 +81,7 @@ export async function withTree(file, text, read) {
   try { return read(parsed); } finally { parsed?.tree?.delete(); }
 }
 
-const NO_VERSION = Object.freeze({ units: [], keys: [], totals: { cognitive: 0, lines: 0, functions: 0 }, tokens: null });
+const NO_VERSION = Object.freeze({ units: [], keys: [], totals: { cognitive: 0, lines: 0, functions: 0 }, tokens: null, design: null });
 async function previousVersion(ctx, file, status, test) {
   const text = status.startsWith('A') ? null : ctx.before.get(file) ?? null;
   // A benchmark scores a skipped file too, so its old version is read as well: only what the change added is new.
@@ -89,7 +90,10 @@ async function previousVersion(ctx, file, status, test) {
   return withTree(file, text, (parsed) => {
     if (!parsed?.tree) return NO_VERSION;
     const units = unitsOf(parsed.tree, { file, isTest: test });
-    return { units, keys: units.map((u) => keyOf(lines, u)), totals: totalsOf(parsed.tree, units), tokens: familyOf(parsed.language) && !test ? tokensOf(parsed.tree) : null };
+    return {
+      units, keys: units.map((u) => keyOf(lines, u)), totals: totalsOf(parsed.tree, units), tokens: familyOf(parsed.language) && !test ? tokensOf(parsed.tree) : null,
+      design: DESIGN_LANGUAGES.has(parsed.language) && !test ? designOf(parsed.tree) : null,
+    };
   });
 }
 
@@ -113,6 +117,7 @@ async function scoreCode(ctx, { file, status, added, hunks, lines, tree, languag
   // Copies are looked for in product code. Copied setup between tests is mostly benign (Kapser and Godfrey), and it was most of the
   // false alarms on known-good projects.
   if (language === 'python') scorePython(ctx, { file, tree, added, test }); else scoreSlop(ctx, { file, tree, added, language, test });
+  scoreDesign(ctx, { file, tree, added, before: old.design, toOld: (line) => oldLine(hunks, line), language, test });
   const family = familyOf(language);
   if (family === 'js') ctx.coupling.touched.push(file);
   if (family === 'js' && !test) ctx.coupling.exports.push({ file, names: exportsAdded(tree, added) });
