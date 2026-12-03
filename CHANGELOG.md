@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ## [Unreleased]
 
+### Fixed
+
+- **`somi --help` answers.** Agents that call the CLI ask it for its usage first, and `somi --help` was refused as an unknown command, while `somi <command> --help` was refused as an unknown option. Now `somi --help`, `-h` or `somi help` lists every command with its options and the exit codes, and `somi <command> --help` or `somi help <command>` shows that one command. Neither runs the command or needs a repository. A help flag after `--` belongs to the request, and after `somi launch <host>` it still goes to the host. An unknown command is still refused with exit 64, and the refusal now points at `somi --help`.
+
 ## [5.4.0] — 2026-12-02 — feat: design guardrails in the quality gate, pause and resume, a cheaper `/somi-deliver`, and the user docs on their own site
 
 **Minor — additive.** Two commands are new, `/somi-pause` and `/somi-resume`; agents, skills and the MCP tools are unchanged. The quality gate is stricter in one place: a change may not take a class over 20 methods or 400 lines of code, an interface over 15 members, or take a switch that tests a value's type past 2 branches. Code already over one of these limits only warns when a change makes it bigger. No migration action required.

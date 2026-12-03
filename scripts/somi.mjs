@@ -1,24 +1,7 @@
 #!/usr/bin/env node
 // somi: the command line behind SoMi's tools. Every state write happens inside these commands.
 //
-//   somi route <request> [--hint ROUTE] [--sensitive]   what a request should run as, at which tier
-//   somi review [--always] [--security] [--base REF]    which reviewers a change needs
-//   somi review --record [--input FILE] [--tree T]      records what reviewers returned, from stdin by default
-//   somi check [--full]
-//   somi pr [--base REF] [--unreviewed]                 writes the pull request text; a change that needed a review and has none is refused
-//   somi plan | --done N | --close                      saves the plan text from stdin, marks a milestone done, or ends the plan
-//   somi brief | --show | --close                       saves the brief from stdin, shows it, or ends it
-//   somi slot <step> <plugin:component> [--mode read|write] [--project] | somi slot --list | --remove | --confirm
-//   somi ledger --kind decision|constraint|pointer --text T
-//   somi pause [--note TEXT] [--save FILE] | --status      asks running work to stop at a safe point; --status exits 3 while one is asked
-//   somi resume [--clear]                               marks the pause resumed and shows what it holds; --clear removes it
-//   somi status | migrate
-//   somi setup [--host claude|copilot]                  makes SoMi the session agent, on the model set for its tier
-//   somi doctor [--host claude|copilot] [--profile]
-//   somi init [--host copilot]                         registers the staged workflow with Copilot CLI, once for every project
-//   somi launch claude|copilot [args...]              starts the host with SoMi's agent, on the model set for its tier
-//
-// Exit codes: 0 done, 1 a check, the doctor or the pull request gate failed, 64 the request was refused.
+// Usage and exit codes are in USAGE below, which `somi --help` prints.
 
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -49,6 +32,44 @@ import { ShardError, confirmProjectShards, listShards, slot, unslot } from './li
 import { StateError, statePaths, writeStateFile } from './lib/state.mjs';
 import { detectHost } from './lib/tiers.mjs';
 import { renderStatus } from './lib/views.mjs';
+
+// What `somi --help` and `somi <command> --help` print. Agents read this, so each line names every option the command parses.
+const USAGE = [
+  ['route', 'somi route <request> [--hint ROUTE] [--sensitive]       what a request should run as, at which tier'],
+  ['review', 'somi review [--always] [--security] [--base REF]        which reviewers a change needs'],
+  ['review', 'somi review --record [--input FILE] [--tree T]          records what reviewers returned, from stdin by default'],
+  ['check', 'somi check [--full] [--scope commit|pr]                 the fast pre-commit gate; --full is the push gate'],
+  ['quality', 'somi quality [--scope pr|commit|repo] [--from REF] [--benchmark]   the quality gate: the branch, a commit, or the whole codebase'],
+  ['status', 'somi status                                             the plan, brief, ledger, reviews and last check'],
+  ['pr', 'somi pr [--base REF] [--unreviewed]                     writes the pull request text; a change that needed a review and has none is refused'],
+  ['plan', 'somi plan | --done N | --close                          saves the plan text from stdin, marks a milestone done, or ends the plan'],
+  ['brief', 'somi brief | --show | --close                           saves the brief from stdin, shows it, or ends it'],
+  ['pause', 'somi pause [--note TEXT] [--save FILE] | --status       asks running work to stop at a safe point; --status exits 3 while one is asked'],
+  ['resume', 'somi resume [--clear]                                   marks the pause resumed and shows what it holds; --clear removes it'],
+  ['setup', 'somi setup [--host claude|copilot]                      makes SoMi the session agent, on the model set for its tier'],
+  ['slot', 'somi slot <step> <plugin:component> [--mode read|write] [--project] | --list | --remove | --confirm'],
+  ['ledger', 'somi ledger --kind decision|constraint|pointer --text T'],
+  ['migrate', 'somi migrate                                            imports what is still open from a 4.x .somi/ tree'],
+  ['doctor', 'somi doctor [--host claude|copilot] [--profile]         checks the setup and the sandbox; --profile prints the sandbox profile'],
+  ['init', 'somi init [--host copilot]                              registers the staged workflow with Copilot CLI, once for every project'],
+  ['launch', 'somi launch claude|copilot [args...]                    starts the host with SoMi\'s agent, on the model set for its tier'],
+];
+const EXIT_CODES = 'Exit codes: 0 done, 1 a check, the doctor or the pull request gate failed, 64 the request was refused.';
+const HELP_FLAGS = new Set(['--help', '-h']);
+
+function help(command) {
+  const lines = USAGE.filter(([name]) => !command || name === command).map(([, line]) => line);
+  const head = command ? '' : 'somi: the command line behind SoMi\'s tools. `somi <command> --help` shows one command.\n\n';
+  process.stdout.write(`${head}${lines.join('\n')}\n\n${EXIT_CODES}\n`);
+  return 0;
+}
+
+// A help flag counts only before `--`, and for launch only right after it, since the rest of launch's arguments belong to the host.
+function wantsHelp(command, args) {
+  if (command === 'launch') return HELP_FLAGS.has(args[0]);
+  const end = args.indexOf('--');
+  return (end === -1 ? args : args.slice(0, end)).some((a) => HELP_FLAGS.has(a));
+}
 
 const PLUGIN_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -261,10 +282,14 @@ const COMMANDS = {
 
 function main(argv) {
   const [command, ...args] = argv;
+  if (HELP_FLAGS.has(command)) return help();
+  if (command === 'help') return help(USAGE.some(([name]) => name === args[0]) ? args[0] : undefined);
+  const known = command !== undefined && (command === 'doctor' || command === 'launch' || Object.hasOwn(COMMANDS, command));
+  if (known && wantsHelp(command, args)) return help(command);
   if (command === 'doctor') return doctor(args);
   if (command === 'launch') return launch(args);
-  const run = Object.hasOwn(COMMANDS, command ?? '') ? COMMANDS[command] : null;
-  if (!run) throw new StateError('somi takes route, review, check, quality, status, pr, plan, brief, pause, resume, setup, slot, ledger, migrate, doctor, init or launch');
+  if (!known) throw new StateError('somi takes route, review, check, quality, status, pr, plan, brief, pause, resume, setup, slot, ledger, migrate, doctor, init or launch; `somi --help` shows how');
+  const run = COMMANDS[command];
   return run(makeContext(), args);
 }
 
