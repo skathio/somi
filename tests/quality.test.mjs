@@ -13,7 +13,7 @@ import { qualityGate } from '../scripts/lib/quality/gate.mjs';
 import { DEFAULT_LIMITS, limitsFor, resolveLimits } from '../scripts/lib/quality/limits.mjs';
 import { topLevelCognitive, unitsOf } from '../scripts/lib/quality/metrics.mjs';
 import { parseSource, verifiedFile } from '../scripts/lib/quality/parse.mjs';
-import { fileAt, filesAt, listFiles, snapshotTree } from '../scripts/lib/git-tree.mjs';
+import { addedRanges, fileAt, filesAt, listFiles, snapshotTree } from '../scripts/lib/git-tree.mjs';
 
 const VENDOR = path.join(REPO, 'scripts', 'vendor', 'tree-sitter');
 const units = async (code, file = 'x.js', opts = {}) => unitsOf((await parseSource(file, code)).tree, { file, ...opts });
@@ -168,6 +168,24 @@ test('many files read in batches come back as each one read alone would, without
   assert.equal(read.size, files.length - 1, 'a file that is not there is left out');
   for (const f of files.slice(0, -1)) assert.equal(read.get(f), fileAt(r.dir, to, f), f);
   assert.deepEqual([...read.keys()], files.slice(0, -1), 'in the order asked');
+});
+
+test('a change whose patch is larger than any output buffer is still read in full, with every hunk where it is', (t) => {
+  const r = repo(t);
+  r.write('src/small.js', 'export const a = 1;\nexport const b = 2;\nexport const c = 3;\n');
+  r.git('add', '-A');
+  r.git('commit', '-q', '-m', 'base');
+  const from = r.git('rev-parse', 'HEAD').trim();
+  // Over 32 MB of patch, the cap that stopped the gate with ENOBUFS, with multi-byte text so a character falls across chunk boundaries.
+  const line = `export const s = "${'é'.repeat(60)}";\n`;
+  r.write('src/big.js', line.repeat(Math.ceil((33 * 1024 * 1024) / Buffer.byteLength(line))));
+  r.write('src/small.js', 'export const a = 1;\nexport const b = 20;\nexport const c = 3;\n');
+  r.write('src/ünïcode.js', 'export const u = 1;\n');
+  const changed = addedRanges(r.dir, from, snapshotTree(r.dir));
+  const lines = Math.ceil((33 * 1024 * 1024) / Buffer.byteLength(line));
+  assert.deepEqual(changed.get('src/big.js').added, [[1, lines]]);
+  assert.deepEqual(changed.get('src/small.js').added, [[2, 2]], 'a hunk after the large file is still found');
+  assert.deepEqual(changed.get('src/ünïcode.js').added, [[1, 1]]);
 });
 
 const PYRAMID = (name) => `export function ${name}(xs, a, b) {\n  for (const x of xs) {\n    for (const y of x) {\n      if (a) { if (b) { if (y) { return y; } } }\n    }\n  }\n  return null;\n}\n`;
