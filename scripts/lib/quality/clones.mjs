@@ -119,8 +119,14 @@ function nearRegions(f, { isNew, isIdiom, places }) {
   const points = [];
   for (const w of windows(f.tokens, seed)) {
     if (!isNew(w.hash) || isIdiom(w.hash)) continue;
-    const where = places(w.hash).filter((p) => p.file !== f.file || Math.abs(p.at - w.at) >= f.size).slice(0, COMMON);
-    for (const p of where) points.push({ at: w.at, other: p.file, to: p.at });
+    // The first COMMON places that are elsewhere, without filtering every place: a seed the change repeats thousands of times would
+    // otherwise cost each of its windows thousands of checks, and the gate's time would grow with the square of the change.
+    let taken = 0;
+    for (const p of places(w.hash)) {
+      if (p.file === f.file && Math.abs(p.at - w.at) < f.size) continue;
+      points.push({ at: w.at, other: p.file, to: p.at });
+      if (++taken === COMMON) break;
+    }
   }
   return chains(points, seed)
     .map((c) => ({ first: c.first, last: c.last + seed - 1, other: c.other, to: c.firstTo, span: c.last + seed - c.first, cover: covered(c.seeds, seed) }))
@@ -137,12 +143,28 @@ function madeHere(f, run, near) {
   return seeds.filter((w) => near.isNew(w.hash)).length >= COVERAGE * seeds.length;
 }
 
+// Kept regions never overlap, so sorted by their first token they are sorted by their last too, and the one region that can overlap a
+// candidate is the last to start at or before the candidate's end: one binary search instead of a check against every region kept.
+function overlapsKept(sorted, r) {
+  let lo = 0;
+  let hi = sorted.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (sorted[mid].first <= r.last) lo = mid + 1; else hi = mid; }
+  return lo > 0 && sorted[lo - 1].last >= r.first;
+}
+
 // One finding per stretch of a file, the longest region first, so a near copy that holds an exact stretch is reported whole.
 function copiedRegions(f, { exact, near, others }) {
   const kept = [];
+  const sorted = [];
   const made = exactRuns(f, exact).filter((r) => madeHere(f, r, near));
   const candidates = [...made, ...nearRegions(f, near)].sort((a, b) => (b.last - b.first) - (a.last - a.first));
-  for (const r of candidates) if (!kept.some((k) => r.first <= k.last && k.first <= r.last)) kept.push(r);
+  for (const r of candidates) {
+    if (overlapsKept(sorted, r)) continue;
+    kept.push(r);
+    let at = sorted.length;
+    while (at > 0 && sorted[at - 1].first > r.first) at--;
+    sorted.splice(at, 0, r);
+  }
   return kept.map((r) => ({ file: f.file, line: f.tokens[r.first].row, last: f.tokens[r.last].row, other: { file: r.other, line: others.get(r.other)?.tokens[r.to]?.row ?? 1 }, similarity: r.similarity }));
 }
 
@@ -156,8 +178,16 @@ export function findClones({ after, before = [], rest = [] }) {
   const near = counter({ after, before, rest, sizeOf: seedOf });
   const others = new Map([...rest, ...after].map((f) => [f.file, f]));
   const findings = after.flatMap((f) => copiedRegions(f, { exact, near, others }));
-  // Two copies that are both in the change would each be reported against the other: keep the later one.
+  // Two copies that are both in the change would each be reported against the other: keep the later one. Findings are looked up by
+  // file and line, so a change with thousands of copies is not compared pair by pair.
   const mirrors = (x, y) => y.file === x.other.file && Math.abs(y.line - x.other.line) <= 1 && y.other.file === x.file && Math.abs(y.other.line - x.line) <= 1;
   const later = (x, y) => x.file > y.file || (x.file === y.file && x.line > y.line);
-  return findings.filter((x) => !findings.some((y) => y !== x && mirrors(x, y) && later(y, x))).map(({ file, line, last, other, similarity }) => ({ file, line, lines: last - line + 1, other, similarity }));
+  const at = new Map();
+  for (const y of findings) {
+    const key = `${y.file}\0${y.line}`;
+    const list = at.get(key);
+    if (list) list.push(y); else at.set(key, [y]);
+  }
+  const around = (x) => [-1, 0, 1].flatMap((d) => at.get(`${x.other.file}\0${x.other.line + d}`) ?? []);
+  return findings.filter((x) => !around(x).some((y) => y !== x && mirrors(x, y) && later(y, x))).map(({ file, line, last, other, similarity }) => ({ file, line, lines: last - line + 1, other, similarity }));
 }

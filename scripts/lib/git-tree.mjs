@@ -6,10 +6,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { StringDecoder } from 'node:string_decoder';
 
 const SAFE = ['-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null', '-c', 'core.trustctime=true', '-c', 'core.checkStat=default', '-c', 'core.quotePath=false'];
 const DIFF = ['--no-ext-diff', '--no-textconv', '--no-renames', '--no-color'];
 const MAX_OUTPUT = 32 * 1024 * 1024;
+const CHUNK = 1024 * 1024;
 
 const git = (root, args, opts = {}) => execFileSync('git', [...SAFE, ...args], { cwd: root, encoding: 'utf8', maxBuffer: MAX_OUTPUT, stdio: ['ignore', 'pipe', 'pipe'], ...opts });
 
@@ -198,11 +200,33 @@ export function addedRanges(root, from, to) {
   if (!OBJECT_ID.test(from) || !OBJECT_ID.test(to)) throw new Error('a recorded revision is not an object id');
   const out = changedFiles(root, from, to);
   let file = null;
-  for (const line of git(root, ['diff', ...DIFF, '-U0', from, to]).split('\n')) {
+  eachDiffLine(root, [...DIFF, '-U0', from, to], (line) => {
     if (line.startsWith('+++ ')) file = line === '+++ /dev/null' ? null : stripPrefix(line.slice(4), 'b');
     else addHunk(file === null ? null : out.get(file), line);
-  }
+  });
   return out;
+}
+
+// Each line of a `git diff`, read from a file in fixed-size chunks, so a change of any size is read without holding its whole patch
+// in a buffer: a patch past git's output buffer would otherwise stop the gate with ENOBUFS.
+export function eachDiffLine(root, args, onLine) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'somi-diff-'));
+  const patch = path.join(dir, 'patch');
+  try {
+    git(root, ['diff', `--output=${patch}`, ...args]);
+    const fd = fs.openSync(patch, 'r');
+    try {
+      const decoder = new StringDecoder('utf8');
+      const buf = Buffer.alloc(CHUNK);
+      let rest = '';
+      for (let n = fs.readSync(fd, buf, 0, CHUNK, null); n > 0; n = fs.readSync(fd, buf, 0, CHUNK, null)) {
+        const lines = (rest + decoder.write(buf.subarray(0, n))).split('\n');
+        rest = lines.pop();
+        for (const line of lines) onLine(line);
+      }
+      onLine(rest + decoder.end());
+    } finally { fs.closeSync(fd); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
 /** Files a change moved, as git's rename detection pairs them at half or more alike: a Map from the old path to the new one. */

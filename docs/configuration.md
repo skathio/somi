@@ -101,7 +101,7 @@ Each rule needs `from` and `to`, each a path prefix of at most 200 characters, a
 
 ### How long the gate may run
 
-The gate may run for 300 seconds before it counts as failed. For a large change, set `quality.timeout_seconds`, a whole number from 10 to 1800, in your own file, or in the project's, which may only lengthen it:
+The gate may run for 300 seconds before it counts as failed. Its time grows with the size of the change: about 900,000 changed lines of JavaScript took about three minutes on a 4-core machine. For a larger change, or a slower machine, set `quality.timeout_seconds`, a whole number from 10 to 1800, in your own file, or in the project's, which may only lengthen it:
 
 ```json
 { "quality": { "timeout_seconds": 900 } }
