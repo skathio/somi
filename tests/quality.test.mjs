@@ -124,6 +124,17 @@ test('copied code is found even with its names changed, and short or different c
 
 // A template codebase holds many copies of one service. A change that adds the same line to each keeps the copies but makes none: on a
 // live benchmark run it was charged with 72 copies for one added field, and the agent spent its turn refactoring code it had not written.
+test('copies repeated thousands of times are found in time that grows with the change, not its square', () => {
+  // 60 files, each the same function 100 times: before 5.4.2 this took about 25 s, checking every place a piece of code occurs and
+  // every copy against every other; it now takes a few seconds. The bound leaves room for a slow machine and still fails the old code.
+  const fn = Array.from({ length: 30 }, (_, i) => `t${i}`);
+  const after = Array.from({ length: 60 }, (_, f) => ({ file: `f${f}.js`, size: 40, tokens: Array.from({ length: 100 }, () => fn).flat().map((t, i) => ({ t, row: 1 + Math.floor(i / 10) })) }));
+  const started = Date.now();
+  const found = findClones({ after });
+  assert.ok(Date.now() - started < 15000, `took ${Date.now() - started} ms`);
+  assert.deepEqual(found.map((c) => c.file).sort(), after.map((f) => f.file).sort(), 'one copy per file');
+});
+
 test('the same edit to code that was already copied is not a new copy, and a copy the change writes still is', async () => {
   const body = (name, extra = '') => `export function ${name}(store, ctx, input) { const fields = readFields(input); if (!fields.ok) return fields; const row = { id: store.next(), ${extra}...fields.value, version: 1, created_at: ctx.at, created_by: ctx.actor }; store.insert(row); events.append(ctx, 'created', row.id); if (row.version !== 1) return fail('conflict'); return ok(row); }`;
   const toks = async (file, src) => ({ file, tokens: tokensOf((await parseSource(file, src)).tree), size: 50 });
