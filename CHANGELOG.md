@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ## [Unreleased]
 
+### Fixed
+
+- **The quality gate reads a change of any size.** A change of about 900,000 lines stopped the gate with `spawnSync git ENOBUFS`, because the patch it reads to find the added lines went through a 32 MB output buffer. Git now writes the patch to a temporary file that the gate reads in 1 MB chunks, keeping only the file and hunk headers, so no buffer was raised and memory no longer grows with the patch.
+
 ## [5.4.1] — 2026-12-03 — fix: `somi --help` answers
 
 **Patch — fixes only.** No migration action required.
