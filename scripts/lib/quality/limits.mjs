@@ -18,17 +18,34 @@ export const CHANGE_SCOPES = Object.freeze(['commit', 'pr']);
 export const SCOPES = Object.freeze([...CHANGE_SCOPES, 'repo']);
 
 export const DEFAULT_LIMITS = Object.freeze({
-  function: Object.freeze({ cognitive: 15, depth: 4, lines: 60, params: 4, options: 6 }),
-  component: Object.freeze({ cognitive: 15, depth: 4, lines: 150, params: 4, options: 12 }),
-  test: Object.freeze({ cognitive: 8, depth: 3, lines: 150, params: 4, options: 6 }),
+  // conditions is the most boolean and conditional operators in one expression of a function: Sonar's S1067 default.
+  function: Object.freeze({ cognitive: 15, depth: 4, lines: 60, params: 4, options: 6, conditions: 3 }),
+  component: Object.freeze({ cognitive: 15, depth: 4, lines: 150, params: 4, options: 12, conditions: 3 }),
+  test: Object.freeze({ cognitive: 8, depth: 3, lines: 150, params: 4, options: 6, conditions: 3 }),
   growth: Object.freeze({ cognitive: 10, lines: 40 }),
   file: Object.freeze({ cognitive: 100, added_cognitive: 25, lines: 400, added_lines: 300, functions: 40 }),
   imports: Object.freeze({ fan_out: 15 }),
-  clones: Object.freeze({ tokens: 100 }),
+  // short_copies is how many places a six-line copy may reach before repeated-short-copy reports it.
+  clones: Object.freeze({ tokens: 100, short_copies: 3 }),
   css: Object.freeze({ nesting: 3, compound: 3, ids: 0, important: 0 }),
   suppressions: Object.freeze({ added: 0 }),
+  // What one change may do at once: names added to one module or class (export-growth), product files it makes import one new
+  // third-party package (dependency-spread), and product lines it may add with no test file touched (no-test-change).
+  change: Object.freeze({ exports_added: 5, package_files: 3, untested_lines: 300 }),
+  // The most of a comment above an added function that may only repeat the function's name, in percent (trivial-comment).
+  comments: Object.freeze({ trivial_percent: 50 }),
+  // The most lines a name of one or two characters may stay in scope after it is declared (scoped-short-name).
+  names: Object.freeze({ short_name_span: 15 }),
   // The design guardrails in design.mjs, each at the value that fires on at most 5% of what it checks in the calibration projects.
-  design: Object.freeze({ class_methods: 20, class_lines: 400, interface_members: 15, type_tests: 2 }),
+  // inheritance_depth is the most ancestor classes of the repository's own a class may have: CA1501's and Sonar S110's 5.
+  // class_groups is the most groups a class's methods may fall into (LCOM4), 1 by its definition. surface_unused_percent is the most of
+  // a parameter's interface a function may leave unused, in percent.
+  design: Object.freeze({ class_methods: 20, class_lines: 400, interface_members: 15, type_tests: 2, inheritance_depth: 5, class_groups: 1, surface_unused_percent: 80 }),
+  // The history checks in history.mjs and co-change.mjs, each written so that a lower value reports more. hot_percentile is the
+  // percentile of how often the project's files change that a file must reach to be hot: 90 is the research's hottest tenth (Tornhill).
+  // co_change_support is the fewest commits two files must share, and co_change_confidence_percent the least share of a file's commits
+  // its partner must be in: Zimmermann et al.'s 3 and 0.9.
+  history: Object.freeze({ hot_percentile: 90, co_change_support: 3, co_change_confidence_percent: 90 }),
 });
 
 // How long the gate may run before it counts as failed, in seconds. A large change on a slow machine needs longer than the default, so
@@ -42,30 +59,43 @@ export const QUALITY_TIMEOUT = Object.freeze({ default: 300, min: 10, max: 1800 
 // the default and the calibrated one. standard loosens each limit by about a third; relaxed puts the function limits near what the
 // 99th percentile of well-kept projects' functions reach. No level allows a new suppression or loosens the rules that are not limits,
 // such as a debugger left behind or a swallowed error. A level only loosens, and a value set under quality still applies after it.
+// The limits of the checks 5.5.0 added keep the research's value at strict, where their rates were measured
+// (benchmarks/quality/records/calibration-2026-12.md); standard is a third looser, and relaxed is the median across the calibration
+// projects of each one's 99th percentile, or standard where that is lower. surface_unused_percent's 99th percentile is 100, a parameter
+// whose interface is wholly unused, so relaxed stops at 99 to keep reporting that case. The history limits follow the same rule: relaxed
+// hot_percentile is the 99th itself, and co_change_confidence_percent stops at 99 for the same reason.
 export const LEVELS = Object.freeze(['strict', 'standard', 'relaxed']);
 const LEVEL_LIMITS = Object.freeze({
   strict: {},
   standard: {
-    function: { cognitive: 20, depth: 5, lines: 80, params: 5, options: 8 },
-    component: { cognitive: 20, depth: 5, lines: 200, params: 5, options: 16 },
-    test: { cognitive: 12, depth: 4, lines: 200, params: 5, options: 8 },
+    function: { cognitive: 20, depth: 5, lines: 80, params: 5, options: 8, conditions: 4 },
+    component: { cognitive: 20, depth: 5, lines: 200, params: 5, options: 16, conditions: 4 },
+    test: { cognitive: 12, depth: 4, lines: 200, params: 5, options: 8, conditions: 4 },
     growth: { cognitive: 15, lines: 60 },
     file: { cognitive: 150, added_cognitive: 40, lines: 600, added_lines: 450, functions: 60 },
     imports: { fan_out: 20 },
-    clones: { tokens: 150 },
+    clones: { tokens: 150, short_copies: 4 },
     css: { nesting: 4, compound: 4 },
-    design: { class_methods: 27, class_lines: 530, interface_members: 20, type_tests: 3 },
+    change: { exports_added: 7, package_files: 4, untested_lines: 400 },
+    comments: { trivial_percent: 67 },
+    names: { short_name_span: 20 },
+    design: { class_methods: 27, class_lines: 530, interface_members: 20, type_tests: 3, inheritance_depth: 7, class_groups: 2, surface_unused_percent: 87 },
+    history: { hot_percentile: 93, co_change_support: 4, co_change_confidence_percent: 93 },
   },
   relaxed: {
-    function: { cognitive: 30, depth: 6, lines: 120, params: 6, options: 10 },
-    component: { cognitive: 30, depth: 6, lines: 300, params: 6, options: 20 },
-    test: { cognitive: 16, depth: 5, lines: 300, params: 6, options: 10 },
+    function: { cognitive: 30, depth: 6, lines: 120, params: 6, options: 10, conditions: 5 },
+    component: { cognitive: 30, depth: 6, lines: 300, params: 6, options: 20, conditions: 5 },
+    test: { cognitive: 16, depth: 5, lines: 300, params: 6, options: 10, conditions: 5 },
     growth: { cognitive: 25, lines: 100 },
     file: { cognitive: 250, added_cognitive: 60, lines: 1000, added_lines: 600, functions: 100 },
     imports: { fan_out: 30 },
-    clones: { tokens: 250 },
+    clones: { tokens: 250, short_copies: 4 },
     css: { nesting: 5, compound: 5 },
-    design: { class_methods: 40, class_lines: 800, interface_members: 30, type_tests: 5 },
+    change: { exports_added: 7, package_files: 4, untested_lines: 400 },
+    comments: { trivial_percent: 67 },
+    names: { short_name_span: 317 },
+    design: { class_methods: 40, class_lines: 800, interface_members: 30, type_tests: 5, inheritance_depth: 7, class_groups: 9, surface_unused_percent: 99 },
+    history: { hot_percentile: 99, co_change_support: 5, co_change_confidence_percent: 99 },
   },
 });
 
@@ -116,7 +146,7 @@ const NOT_A_NUMBER = 'not a whole number from 0 to 100000';
 // every limit here.
 function apply(limits, ignored, { where, prefix, group, key, value }) {
   const name = `${prefix}.${group}.${key}`;
-  if (!(key in DEFAULT_LIMITS[group])) return ignored.push({ where, key: name, reason: NOT_A_LIMIT });
+  if (!Object.hasOwn(DEFAULT_LIMITS[group], key)) return ignored.push({ where, key: name, reason: NOT_A_LIMIT });
   if (!valid(value)) return ignored.push({ where, key: name, reason: NOT_A_NUMBER });
   if (where === 'project' && value > limits[group][key]) return ignored.push({ where, key: name, reason: `a project may only tighten a limit, and ${value} is looser than ${limits[group][key]}` });
   limits[group][key] = value;
@@ -126,7 +156,8 @@ function apply(limits, ignored, { where, prefix, group, key, value }) {
 function applyLayer(limits, ignored, { where, prefix, layer }) {
   for (const [group, values] of Object.entries(layer ?? {})) {
     if (prefix === 'quality' && (SCOPES.includes(group) || ['timeout_seconds', 'level', FORBID_KEY].includes(group))) continue;
-    if (!DEFAULT_LIMITS[group]) { ignored.push({ where, key: `${prefix}.${group}`, reason: NOT_A_LIMIT }); continue; }
+    // Own keys only: a name such as constructor or __proto__ would otherwise reach Object and its prototype.
+    if (!Object.hasOwn(DEFAULT_LIMITS, group)) { ignored.push({ where, key: `${prefix}.${group}`, reason: NOT_A_LIMIT }); continue; }
     for (const [key, value] of Object.entries(values ?? {})) apply(limits, ignored, { where, prefix, group, key, value });
   }
 }

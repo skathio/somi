@@ -24,6 +24,7 @@ const timedOut = (seconds) => `the quality gate did not finish within ${seconds}
 
 const describe = (v) => {
   const where = `${v.file}:${v.line}${v.name ? ` ${v.name}` : ''}`;
+  if (v.message) return `${v.rule} ${where}: ${v.message}`;
   if (v.rule === 'clone') return `clone ${where}: ${v.value} lines also at ${v.other.file}:${v.other.line}`;
   return `${v.rule} ${where}: ${v.value} over ${v.limit}${v.before !== undefined ? `, was ${v.before}` : ''}`;
 };

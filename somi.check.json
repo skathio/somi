@@ -44,7 +44,9 @@
       "tests/quality-rules.test.mjs",
       "tests/quality.test.mjs",
       "tests/reviews.test.mjs",
-      "tests/signals.test.mjs"
+      "tests/signals.test.mjs",
+      "tests/quality-history-coverage.test.mjs",
+      "tests/quality-history-coverage-edges.test.mjs"
     ],
     "scripts/lib/signals.mjs": [
       "tests/signals.test.mjs"
@@ -172,12 +174,15 @@
     "scripts/lib/quality/parse.mjs": [
       "tests/quality.test.mjs",
       "tests/quality-rules.test.mjs",
-      "tests/quality-python.test.mjs"
+      "tests/quality-python.test.mjs",
+      "tests/quality-candidates-g30-g31.test.mjs",
+      "tests/quality-csharp-preprocess.test.mjs"
     ],
     "scripts/lib/quality/metrics.mjs": [
       "tests/quality.test.mjs",
       "tests/quality-rules.test.mjs",
-      "tests/quality-python.test.mjs"
+      "tests/quality-python.test.mjs",
+      "tests/quality-candidates-g17-g34.test.mjs"
     ],
     "scripts/lib/quality/clones.mjs": [
       "tests/quality.test.mjs",
@@ -186,70 +191,105 @@
     ],
     "scripts/lib/quality/css.mjs": [
       "tests/quality.test.mjs",
-      "tests/quality-rules.test.mjs"
+      "tests/quality-rules.test.mjs",
+      "tests/quality-candidates-g17-g34.test.mjs"
     ],
     "scripts/lib/quality/limits.mjs": [
       "tests/quality.test.mjs",
       "tests/quality-rules.test.mjs",
-      "tests/quality-coupling.test.mjs"
+      "tests/quality-coupling.test.mjs",
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality-followups-f01-f12.test.mjs"
     ],
     "scripts/lib/quality/gate.mjs": [
       "tests/quality.test.mjs",
       "tests/quality-rules.test.mjs",
       "tests/quality-coupling.test.mjs",
       "tests/quality-slop.test.mjs",
-      "tests/quality-python.test.mjs"
+      "tests/quality-python.test.mjs",
+      "tests/quality-candidates-g01-g16.test.mjs",
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality-candidates-g30-g31.test.mjs",
+      "tests/quality-followups-f01-f12.test.mjs",
+      "tests/quality-followups-f13-f25.test.mjs",
+      "tests/quality-history-coverage.test.mjs",
+      "tests/quality-history-coverage-edges.test.mjs"
     ],
     "scripts/lib/quality/run.mjs": [
       "tests/quality.test.mjs",
-      "tests/quality-rules.test.mjs"
+      "tests/quality-rules.test.mjs",
+      "tests/quality-history-coverage-edges.test.mjs"
     ],
     "scripts/lib/quality/repo.mjs": [
       "tests/quality.test.mjs",
       "tests/quality-rules.test.mjs",
-      "tests/quality-python.test.mjs"
+      "tests/quality-python.test.mjs",
+      "tests/quality-candidates-g30-g31.test.mjs",
+      "tests/quality-history-coverage.test.mjs",
+      "tests/quality-history-coverage-edges.test.mjs"
     ],
     "scripts/lib/quality/findings.mjs": [
       "tests/quality.test.mjs",
-      "tests/quality-rules.test.mjs"
+      "tests/quality-rules.test.mjs",
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality-candidates-g30-g31.test.mjs",
+      "tests/quality-followups-f01-f12.test.mjs",
+      "tests/quality-followups-f13-f25.test.mjs",
+      "tests/quality-history-coverage.test.mjs",
+      "tests/quality-history-coverage-edges.test.mjs"
     ],
     "scripts/lib/quality/functions.mjs": [
       "tests/quality.test.mjs",
-      "tests/quality-rules.test.mjs"
+      "tests/quality-rules.test.mjs",
+      "tests/quality-candidates-g17-g34.test.mjs"
     ],
     "scripts/lib/quality/suppressions.mjs": [
       "tests/quality.test.mjs",
-      "tests/quality-rules.test.mjs"
+      "tests/quality-rules.test.mjs",
+      "tests/quality-candidates-g01-g16.test.mjs",
+      "tests/quality-candidates-g17-g34.test.mjs"
     ],
     "scripts/lib/quality/totals.mjs": [
       "tests/quality.test.mjs",
-      "tests/quality-rules.test.mjs"
+      "tests/quality-rules.test.mjs",
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality-candidates-g30-g31.test.mjs"
     ],
     "scripts/lib/quality/design.mjs": [
-      "tests/quality-design.test.mjs"
+      "tests/quality-design.test.mjs",
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality-candidates-g30-g31.test.mjs",
+      "tests/quality-followups-f01-f12.test.mjs"
     ],
     "scripts/lib/quality/type-switch.mjs": [
-      "tests/quality-design.test.mjs"
+      "tests/quality-design.test.mjs",
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality-followups-f01-f12.test.mjs"
     ],
     "scripts/lib/quality/coupling.mjs": [
-      "tests/quality-coupling.test.mjs"
+      "tests/quality-coupling.test.mjs",
+      "tests/quality-followups-f01-f12.test.mjs"
     ],
     "scripts/lib/quality/imports.mjs": [
       "tests/quality-coupling.test.mjs"
     ],
     "scripts/lib/quality/exports.mjs": [
-      "tests/quality-coupling.test.mjs"
+      "tests/quality-coupling.test.mjs",
+      "tests/quality-followups-f01-f12.test.mjs"
     ],
     "scripts/lib/quality/slop.mjs": [
       "tests/quality-slop.test.mjs"
     ],
     "scripts/lib/quality/python.mjs": [
       "tests/quality-python-gate.test.mjs",
-      "tests/quality-python.test.mjs"
+      "tests/quality-python.test.mjs",
+      "tests/quality-followups-f01-f12.test.mjs",
+      "tests/quality-followups-f13-f25.test.mjs"
     ],
     "scripts/lib/quality/python-findings.mjs": [
       "tests/quality-python-gate.test.mjs",
-      "tests/quality-python.test.mjs"
+      "tests/quality-python.test.mjs",
+      "tests/quality-candidates-g17-g34.test.mjs"
     ],
     "scripts/lib/quality/python-exports.mjs": [
       "tests/quality-python-gate.test.mjs",
@@ -257,7 +297,9 @@
     ],
     "scripts/lib/quality/python-imports.mjs": [
       "tests/quality-python-gate.test.mjs",
-      "tests/quality-python.test.mjs"
+      "tests/quality-python.test.mjs",
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality-followups-f01-f12.test.mjs"
     ],
     "scripts/lib/quality/js-source.mjs": [
       "tests/quality-coupling.test.mjs"
@@ -274,6 +316,262 @@
     ],
     "scripts/lib/pause-route.mjs": [
       "tests/pause.test.mjs"
+    ],
+    "scripts/lib/quality/nodes.mjs": [
+      "tests/quality-candidates-g01-g16.test.mjs"
+    ],
+    "scripts/lib/quality/comments.mjs": [
+      "tests/quality-candidates-g01-g16.test.mjs"
+    ],
+    "scripts/lib/quality/handlers.mjs": [
+      "tests/quality-candidates-g01-g16.test.mjs"
+    ],
+    "scripts/lib/quality/declarations.mjs": [
+      "tests/quality-candidates-g01-g16.test.mjs"
+    ],
+    "scripts/lib/quality/unused.mjs": [
+      "tests/quality-candidates-g01-g16.test.mjs"
+    ],
+    "scripts/lib/quality/flow.mjs": [
+      "tests/quality-candidates-g01-g16.test.mjs"
+    ],
+    "scripts/lib/quality/branches.mjs": [
+      "tests/quality-candidates-g01-g16.test.mjs"
+    ],
+    "scripts/lib/quality/added-code.mjs": [
+      "tests/quality-candidates-g01-g16.test.mjs",
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality-followups-f01-f12.test.mjs",
+      "tests/quality-followups-f13-f25.test.mjs"
+    ],
+    "scripts/lib/quality/expressions.mjs": [
+      "tests/quality-candidates-g17-g34.test.mjs"
+    ],
+    "scripts/lib/quality/test-rules.mjs": [
+      "tests/quality-candidates-g17-g34.test.mjs"
+    ],
+    "scripts/lib/quality/queries.mjs": [
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality-candidates-g30-g31.test.mjs"
+    ],
+    "scripts/lib/quality/async-void.mjs": [
+      "tests/quality-candidates-g17-g34.test.mjs"
+    ],
+    "scripts/lib/quality/trivial-comment.mjs": [
+      "tests/quality-candidates-g17-g34.test.mjs"
+    ],
+    "scripts/lib/quality/python-coupling.mjs": [
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality-candidates-g30-g31.test.mjs",
+      "tests/quality-followups-f01-f12.test.mjs",
+      "tests/quality-followups-f13-f25.test.mjs"
+    ],
+    "scripts/lib/quality/inheritance.mjs": [
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality-followups-f01-f12.test.mjs",
+      "tests/quality-followups-f13-f25.test.mjs",
+      "tests/quality-gate-cost.test.mjs"
+    ],
+    "scripts/lib/quality/short-copies.mjs": [
+      "tests/quality-candidates-g17-g34.test.mjs"
+    ],
+    "scripts/lib/quality/css-blocks.mjs": [
+      "tests/quality-candidates-g17-g34.test.mjs"
+    ],
+    "scripts/lib/quality/risk-profile.mjs": [
+      "tests/quality-candidates-g30-g31.test.mjs"
+    ],
+    "scripts/lib/quality/conditions.mjs": [
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality.test.mjs"
+    ],
+    "scripts/lib/quality/class-model.mjs": [
+      "tests/quality-followups-f01-f12.test.mjs"
+    ],
+    "scripts/lib/quality/overrides.mjs": [
+      "tests/quality-followups-f01-f12.test.mjs"
+    ],
+    "scripts/lib/quality/interfaces.mjs": [
+      "tests/quality-followups-f01-f12.test.mjs"
+    ],
+    "scripts/lib/quality/module-surface.mjs": [
+      "tests/quality-followups-f01-f12.test.mjs"
+    ],
+    "scripts/lib/quality/contracts.mjs": [
+      "tests/quality-followups-f01-f12.test.mjs"
+    ],
+    "scripts/lib/quality/module-state.mjs": [
+      "tests/quality-followups-f01-f12.test.mjs"
+    ],
+    "scripts/lib/quality/repeated-switch.mjs": [
+      "tests/quality-followups-f01-f12.test.mjs",
+      "tests/quality-gate-cost.test.mjs"
+    ],
+    "scripts/lib/quality/flag-arguments.mjs": [
+      "tests/quality-followups-f01-f12.test.mjs"
+    ],
+    "scripts/lib/quality/cohesion.mjs": [
+      "tests/quality-followups-f01-f12.test.mjs",
+      "tests/quality-design.test.mjs"
+    ],
+    "scripts/lib/quality/shapes.mjs": [
+      "tests/quality-followups-f01-f12.test.mjs"
+    ],
+    "scripts/lib/quality/type-index.mjs": [
+      "tests/quality-followups-f01-f12.test.mjs",
+      "tests/quality-gate-cost.test.mjs"
+    ],
+    "scripts/lib/quality/bindings.mjs": [
+      "tests/quality-followups-f13-f25.test.mjs"
+    ],
+    "scripts/lib/quality/short-names.mjs": [
+      "tests/quality-followups-f13-f25.test.mjs"
+    ],
+    "scripts/lib/quality/sibling-names.mjs": [
+      "tests/quality-followups-f13-f25.test.mjs"
+    ],
+    "scripts/lib/quality/query-writes.mjs": [
+      "tests/quality-followups-f13-f25.test.mjs"
+    ],
+    "scripts/lib/quality/negatives.mjs": [
+      "tests/quality-followups-f13-f25.test.mjs"
+    ],
+    "scripts/lib/quality/env-reads.mjs": [
+      "tests/quality-followups-f13-f25.test.mjs"
+    ],
+    "scripts/lib/quality/sleeps.mjs": [
+      "tests/quality-followups-f13-f25.test.mjs"
+    ],
+    "scripts/lib/quality/bare-errors.mjs": [
+      "tests/quality-followups-f13-f25.test.mjs"
+    ],
+    "scripts/lib/quality/null-collections.mjs": [
+      "tests/quality-followups-f13-f25.test.mjs"
+    ],
+    "scripts/lib/quality/derived-names.mjs": [
+      "tests/quality-followups-f13-f25.test.mjs"
+    ],
+    "scripts/lib/quality/export-growth.mjs": [
+      "tests/quality-followups-f13-f25.test.mjs"
+    ],
+    "scripts/lib/quality/indirection.mjs": [
+      "tests/quality-followups-f13-f25.test.mjs"
+    ],
+    "scripts/lib/quality/dependency-spread.mjs": [
+      "tests/quality-followups-f13-f25.test.mjs"
+    ],
+    "scripts/lib/quality/python-stdlib.mjs": [
+      "tests/quality-followups-f13-f25.test.mjs"
+    ],
+    "scripts/lib/quality/follow-ups.mjs": [
+      "tests/quality-followups-f13-f25.test.mjs"
+    ],
+    "scripts/lib/quality/magic-numbers.mjs": [
+      "tests/quality-candidates-g17-g34.test.mjs"
+    ],
+    "scripts/lib/quality/identical-functions.mjs": [
+      "tests/quality-candidates-g01-g16.test.mjs"
+    ],
+    "scripts/lib/quality/class-finder.mjs": [
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality-followups-f01-f12.test.mjs",
+      "tests/quality-followups-f13-f25.test.mjs"
+    ],
+    "scripts/lib/quality/override-rules.mjs": [
+      "tests/quality-followups-f01-f12.test.mjs"
+    ],
+    "scripts/lib/quality/python-graph.mjs": [
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality-candidates-g30-g31.test.mjs",
+      "tests/quality-followups-f01-f12.test.mjs",
+      "tests/quality-followups-f13-f25.test.mjs"
+    ],
+    "scripts/lib/quality/copy-windows.mjs": [
+      "tests/quality-candidates-g17-g34.test.mjs"
+    ],
+    "scripts/lib/quality/cs-forbidden.mjs": [
+      "tests/quality-followups-f01-f12.test.mjs"
+    ],
+    "scripts/lib/quality/state-writes.mjs": [
+      "tests/quality-followups-f01-f12.test.mjs"
+    ],
+    "scripts/lib/quality/commented-code.mjs": [
+      "tests/quality-candidates-g01-g16.test.mjs"
+    ],
+    "scripts/lib/quality/empty-functions.mjs": [
+      "tests/quality-candidates-g01-g16.test.mjs"
+    ],
+    "scripts/lib/quality/private-members.mjs": [
+      "tests/quality-candidates-g01-g16.test.mjs"
+    ],
+    "scripts/lib/quality/unused-imports.mjs": [
+      "tests/quality-candidates-g01-g16.test.mjs"
+    ],
+    "scripts/lib/quality/base-names.mjs": [
+      "tests/quality-followups-f01-f12.test.mjs"
+    ],
+    "scripts/lib/quality/member-shapes.mjs": [
+      "tests/quality-followups-f01-f12.test.mjs"
+    ],
+    "scripts/lib/quality/interface-surface.mjs": [
+      "tests/quality-followups-f01-f12.test.mjs"
+    ],
+    "scripts/lib/quality/interface-widened.mjs": [
+      "tests/quality-followups-f01-f12.test.mjs"
+    ],
+    "scripts/lib/quality/python-tests.mjs": [
+      "tests/quality-candidates-g17-g34.test.mjs"
+    ],
+    "scripts/lib/quality/csharp-tests.mjs": [
+      "tests/quality-candidates-g17-g34.test.mjs"
+    ],
+    "scripts/lib/quality/trivial-assertions.mjs": [
+      "tests/quality-candidates-g17-g34.test.mjs"
+    ],
+    "scripts/lib/quality/branch-arms.mjs": [
+      "tests/quality-candidates-g01-g16.test.mjs"
+    ],
+    "scripts/lib/quality/switch-arms.mjs": [
+      "tests/quality-candidates-g01-g16.test.mjs"
+    ],
+    "scripts/lib/quality/broad-catch.mjs": [
+      "tests/quality-candidates-g01-g16.test.mjs"
+    ],
+    "scripts/lib/quality/lost-cause.mjs": [
+      "tests/quality-candidates-g01-g16.test.mjs"
+    ],
+    "scripts/lib/quality/history.mjs": [
+      "tests/quality-history-coverage.test.mjs",
+      "tests/quality-history-coverage-edges.test.mjs"
+    ],
+    "scripts/lib/quality/coverage.mjs": [
+      "tests/quality-history-coverage.test.mjs",
+      "tests/quality-history-coverage-edges.test.mjs",
+      "tests/quality-request-units.test.mjs"
+    ],
+    "scripts/lib/quality/co-change.mjs": [
+      "tests/quality-history-coverage.test.mjs",
+      "tests/quality-history-coverage-edges.test.mjs"
+    ],
+    "scripts/lib/quality/coverage-files.mjs": [
+      "tests/quality-history-coverage.test.mjs",
+      "tests/quality-history-coverage-edges.test.mjs",
+      "tests/quality-request-units.test.mjs"
+    ],
+    "scripts/lib/quality/coverage-reports.mjs": [
+      "tests/quality-history-coverage.test.mjs",
+      "tests/quality-history-coverage-edges.test.mjs",
+      "tests/quality-request-units.test.mjs",
+      "tests/quality-coverage-history-hardening.test.mjs"
+    ],
+    "scripts/lib/quality/coverage-cobertura.mjs": [
+      "tests/quality-history-coverage.test.mjs",
+      "tests/quality-history-coverage-edges.test.mjs",
+      "tests/quality-request-units.test.mjs",
+      "tests/quality-coverage-history-hardening.test.mjs"
+    ],
+    "scripts/lib/quality/csharp-preprocess.mjs": [
+      "tests/quality-csharp-preprocess.test.mjs"
     ]
   }
 }

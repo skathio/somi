@@ -9,6 +9,7 @@
 import { importGraph } from './imports.mjs';
 import { report } from './findings.mjs';
 import { scoreExports } from './exports.mjs';
+import { scoreContracts } from './contracts.mjs';
 
 const runtime = (edges = []) => edges.filter((e) => !e.typeOnly);
 
@@ -45,7 +46,8 @@ function graphBefore(ctx, after, files) {
   return before;
 }
 
-function scoreForbidden(ctx, file, edge) {
+/** forbidden-import for one new import, { to }, of `file`. */
+export function scoreForbidden(ctx, file, edge) {
   const rule = ctx.forbid.find((r) => file.startsWith(r.from) && edge.to.startsWith(r.to));
   if (rule) ctx.violations.push({ rule: 'forbidden-import', file, line: 1, value: 1, limit: 0, other: { file: edge.to, line: 1 }, reason: `${rule.from} may not import ${rule.to}` });
 }
@@ -112,4 +114,5 @@ export function scoreCoupling(ctx, texts, renames = new Map(), aliases = []) {
     scoreFanOut(ctx, { file, after, before, importers });
   }
   for (const { file, names } of ctx.coupling.exports) scoreExports(ctx, { file, names, importers });
+  scoreContracts(ctx, importers);
 }

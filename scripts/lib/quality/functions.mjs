@@ -4,7 +4,10 @@
 
 import { report } from './findings.mjs';
 
-export const METRICS = ['cognitive', 'depth', 'lines', 'params', 'options'];
+export const METRICS = ['cognitive', 'depth', 'lines', 'params', 'options', 'conditions'];
+// A metric is reported, and exempted, under its own name, except where the rule it measures has a name of its own.
+const RULES = Object.freeze({ conditions: 'condition-complexity' });
+export const ruleOf = (metric) => RULES[metric] ?? metric;
 const ALLOW = /somi-gate-allow\s+([a-z_-]+)\s+reason="([^"]{20,})"\s+expires=(\d{4}-\d{2}-\d{2})/;
 export const MAX_EXEMPTION_DAYS = 90;
 const ANONYMOUS = /^<anonymous:(\d+)>$/;
@@ -49,9 +52,10 @@ function anonymousName(before, u, toOld) {
 }
 
 function overLimit(ctx, { file, lines, after, before, metric, limit, grown }) {
-  const allowed = exemption(ctx, lines, after, metric);
-  if (allowed) return ctx.exemptions.push({ rule: metric, file, line: after.start, name: after.name, ...allowed });
-  return report(ctx, { rule: metric, file, line: after.start, name: after.name, kind: after.kind, value: after[metric], limit, ...(before ? { before: before[metric] } : {}), ...(grown ? { grown } : {}) });
+  const rule = ruleOf(metric);
+  const allowed = exemption(ctx, lines, after, rule);
+  if (allowed) return ctx.exemptions.push({ rule, file, line: after.start, name: after.name, ...allowed });
+  return report(ctx, { rule, file, line: after.start, name: after.name, kind: after.kind, value: after[metric], limit, ...(before ? { before: before[metric] } : {}), ...(grown ? { grown } : {}) });
 }
 
 /** One touched function, paired with its old version or null. */
@@ -63,7 +67,7 @@ export function scoreUnit(ctx, { file, lines, after, before }) {
     const growth = ctx.limits.growth[metric];
     const already = before && before[metric] > limit;
     if (already && (growth === undefined || after[metric] - before[metric] <= growth)) {
-      ctx.warnings.push({ rule: metric, file, line: after.start, name: after.name, value: after[metric], limit, before: before[metric] });
+      ctx.warnings.push({ rule: ruleOf(metric), file, line: after.start, name: after.name, value: after[metric], limit, before: before[metric] });
       continue;
     }
     overLimit(ctx, { file, lines, after, before, metric, limit: already ? before[metric] + growth : limit, grown: already });

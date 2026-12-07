@@ -3,8 +3,8 @@
 
 import { field } from './python-findings.mjs';
 
-const dotted = (file) => file.replace(/\.py$/i, '').replace(/\/__init__$/, '').split('/').filter(Boolean);
-const endsWith = (whole, tail) => tail.length > 0 && tail.length <= whole.length && tail.every((part, i) => whole[whole.length - tail.length + i] === part);
+export const dotted = (file) => file.replace(/\.py$/i, '').replace(/\/__init__$/, '').split('/').filter(Boolean);
+export const endsWith = (whole, tail) => tail.length > 0 && tail.length <= whole.length && tail.every((part, i) => whole[whole.length - tail.length + i] === part);
 
 // The module an import names, as path parts. A relative import counts up from the importing file's own package.
 function importedModule(node, importer) {
@@ -18,13 +18,23 @@ function importedModule(node, importer) {
 
 const importedName = (node) => (node.type === 'aliased_import' ? field(node, 'name')?.text : node.text) ?? '';
 
+const TYPE_CHECKING = /^(typing\.)?TYPE_CHECKING$/;
+
+// What a runtime import graph leaves out, as the JavaScript one leaves out type-only imports: an import in a function body runs only
+// when the function is called, which is how Python code breaks a loop, and one under `if TYPE_CHECKING:` never runs at all.
+const deferred = (n) => n.type === 'function_definition' || (n.type === 'if_statement' && TYPE_CHECKING.test(field(n, 'condition')?.text ?? ''));
+// Of a deferred node, the part that still runs at load time: nothing of a function, and the else branch of an `if TYPE_CHECKING:`.
+const runsNow = (n) => (n.type === 'function_definition' ? [] : n.childrenForFieldName('alternative'));
+
 /**
  * What one file imports: [{ parts, absolute, names, star }] for each `from x import a, b`, and { parts, absolute: true, whole: true }
- * for each `import x.y`. parts is the module as path parts, resolved against the importing file for a relative import.
+ * for each `import x.y`. parts is the module as path parts, resolved against the importing file for a relative import. With runtime,
+ * only the imports that run when the module is loaded.
  */
-export function importsOf(tree, importer) {
+export function importsOf(tree, importer, { runtime = false } = {}) {
   const out = [];
   const visit = (n) => {
+    if (runtime && deferred(n)) { for (const c of runsNow(n)) visit(c); return; }
     if (n.type === 'import_from_statement') {
       const module = field(n, 'module_name');
       const named = n.namedChildren.filter((c) => !module || c.startIndex !== module.startIndex);

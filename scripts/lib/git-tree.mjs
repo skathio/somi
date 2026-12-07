@@ -200,20 +200,21 @@ export function addedRanges(root, from, to) {
   if (!OBJECT_ID.test(from) || !OBJECT_ID.test(to)) throw new Error('a recorded revision is not an object id');
   const out = changedFiles(root, from, to);
   let file = null;
-  eachDiffLine(root, [...DIFF, '-U0', from, to], (line) => {
+  eachLine(root, { command: 'diff', args: [...DIFF, '-U0', from, to] }, (line) => {
     if (line.startsWith('+++ ')) file = line === '+++ /dev/null' ? null : stripPrefix(line.slice(4), 'b');
     else addHunk(file === null ? null : out.get(file), line);
   });
   return out;
 }
 
-// Each line of a `git diff`, read from a file in fixed-size chunks, so a change of any size is read without holding its whole patch
+// Each line of a `git diff` or `git log`, read from a file in fixed-size chunks, so output of any size is read without holding it whole
 // in a buffer: a patch past git's output buffer would otherwise stop the gate with ENOBUFS.
-export function eachDiffLine(root, args, onLine) {
+// `config` is passed to git ahead of the command, and `env`, when given, is git's whole environment.
+function eachLine(root, { command, args, config = [], env }, onLine) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'somi-diff-'));
   const patch = path.join(dir, 'patch');
   try {
-    git(root, ['diff', `--output=${patch}`, ...args]);
+    git(root, [...config, command, `--output=${patch}`, ...args], env ? { env } : {});
     const fd = fs.openSync(patch, 'r');
     try {
       const decoder = new StringDecoder('utf8');
@@ -233,6 +234,45 @@ export function eachDiffLine(root, args, onLine) {
 export function renamedFiles(root, from, to) {
   if (!OBJECT_ID.test(from) || !OBJECT_ID.test(to)) throw new Error('a recorded revision is not an object id');
   return new Map(nameStatus(root, ['--no-ext-diff', '--no-textconv', '--no-color', '-M50%', '--diff-filter=R', from, to], 3).map(([, old, now]) => [old, now]));
+}
+
+/** Whether the repository holds only part of its history, as a clone made with --depth does. */
+export const isShallow = (root) => git(root, ['rev-parse', '--is-shallow-repository']).trim() === 'true';
+
+/**
+ * Whether the repository is a partial clone, whose older trees git would fetch from a remote while reading the history: older git marks
+ * one with extensions.partialClone, newer git with a promisor remote.
+ */
+export function isPartial(root) {
+  const get = (args) => { try { return git(root, ['config', ...args]); } catch { return ''; } };
+  if (get(['--get', 'extensions.partialClone']).trim() !== '') return true;
+  return get(['--type=bool', '--get-regexp', '^remote\\..*\\.promisor$']).split('\n').some((line) => line.endsWith(' true'));
+}
+
+/** The commit an object id names, or null when it names none, as a tree id does. */
+export function commitOf(root, rev) {
+  if (!OBJECT_ID.test(String(rev))) return null;
+  try { return git(root, ['rev-parse', '--verify', '--quiet', `${rev}^{commit}`]).trim() || null; } catch { return null; }
+}
+
+const COMMIT_MARK = '\x1e';
+
+/**
+ * The files each of the last `max` commits up to and including `rev` changed, newest first, passed to `onCommit` one commit at a time,
+ * so a history of very large commits is never held whole. A merge counts toward `max` and changes no files of its own, so a history of
+ * many merges is not read further back than `max` commits.
+ */
+export function eachCommitFiles(root, rev, max, onCommit) {
+  if (!OBJECT_ID.test(rev)) throw new Error('a recorded revision is not an object id');
+  let files = null;
+  // A repository's config can ask log to check each commit's signature, which runs a program it names and writes that program's words
+  // in among the file names, and a partial clone would fetch from its remote, so neither is allowed.
+  const args = [...DIFF, '--no-show-signature', '--name-only', '--format=%x1e', `--max-count=${max}`, rev, '--'];
+  const quiet = { config: ['-c', 'log.showSignature=false'], env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } };
+  eachLine(root, { command: 'log', args, ...quiet }, (line) => {
+    if (line === COMMIT_MARK) { if (files) onCommit(files); files = []; } else if (line && files) files.push(line);
+  });
+  if (files) onCommit(files);
 }
 
 /** Every file path in a commit or tree. */

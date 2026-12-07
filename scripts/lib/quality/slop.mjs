@@ -19,6 +19,8 @@ const lineOf = (node) => node.startPosition.row + 1;
 const FUNCTIONS = new Set(['function_declaration', 'function_expression', 'function', 'arrow_function', 'method_definition', 'generator_function_declaration', 'generator_function']);
 const CONSOLE = /^console\.(log|debug|trace|dir|table)$/;
 const LOGGER = /^(console|logger|log|this\.logger|this\.log)\.\w+$/;
+// C# names its logger by habit rather than by one convention (_logger, Logger, Log, LOG), so the name is matched without regard to case.
+const CS_LOGGER = /^(this\.)?(console|_?logger|_?log)\.\w+$/i;
 const FOCUSED = /^(describe|it|test|context|suite|specify)\.only$|^(fit|fdescribe|ftest)$/;
 const SKIPPED = /^(describe|it|test|context|suite|specify)\.skip$|^(xit|xdescribe|xtest|xcontext)$/;
 const TEST = /^(it|test|specify)(\.(only|concurrent|sequential|serial))?$/;
@@ -46,6 +48,7 @@ function catchRule(clause) {
   const [only] = inside;
   const call = only.type === 'expression_statement' ? only.namedChildren[0] : null;
   if (call?.type === 'call_expression' && LOGGER.test(calleeText(call))) return 'log-only-catch';
+  if (call?.type === 'invocation_expression' && CS_LOGGER.test(calleeText(call))) return 'log-only-catch';
   const declaration = clause.namedChildren.find((c) => c.type === 'catch_declaration');
   const param = field(clause, 'parameter') ?? (declaration && field(declaration, 'name'));
   const thrown = only.type === 'throw_statement' ? only.namedChildren.filter((c) => c.type !== 'comment') : null;
