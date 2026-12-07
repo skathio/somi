@@ -27,6 +27,7 @@ import { CHANGE_SCOPES, SCOPES, limitsFor, resolveForbidden, resolveLimits } fro
 import { repoQuality } from './lib/quality/repo.mjs';
 import { qualityGate } from './lib/quality/gate.mjs';
 import { readReviews, recordReviews, reviewPlan } from './lib/reviews.mjs';
+import { rulesSnapshot } from './lib/rules-snapshot.mjs';
 import { setupAgent } from './lib/setup.mjs';
 import { ShardError, confirmProjectShards, listShards, slot, unslot } from './lib/shards.mjs';
 import { StateError, statePaths, writeStateFile } from './lib/state.mjs';
@@ -51,6 +52,7 @@ const USAGE = [
   ['ledger', 'somi ledger --kind decision|constraint|pointer --text T'],
   ['migrate', 'somi migrate                                            imports what is still open from a 4.x .somi/ tree'],
   ['doctor', 'somi doctor [--host claude|copilot] [--profile]         checks the setup and the sandbox; --profile prints the sandbox profile'],
+  ['rules', 'somi rules --keep|--same [--hex HEX | -- FILE]          copies a rule test file aside, or exits 1 unless it still matches the copy'],
   ['init', 'somi init [--host copilot]                              registers the staged workflow with Copilot CLI, once for every project'],
   ['launch', 'somi launch claude|copilot [args...]                    starts the host with SoMi\'s agent, on the model set for its tier'],
 ];
@@ -199,6 +201,13 @@ function slotCommand(ctx, args) {
   return 0;
 }
 
+// The staged workflow guards a milestone's rule tests with these, by exit code, in any shell.
+function rulesCommand(args) {
+  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { keep: { type: 'boolean' }, same: { type: 'boolean' }, hex: { type: 'string' } } });
+  const { value, ok } = rulesSnapshot(process.cwd(), { ...values, positionals });
+  return printed(value, ok);
+}
+
 // The session-start hook does this on its own, so init is for a session that started before the plugin was installed. Without --host it
 // finds Copilot CLI by its environment or its folder, and on Claude Code it has nothing to do.
 const RELOAD = 'A file that is current is not yet a loaded extension. In the open session, reload extensions (the extensions reload tool) to register the workflow without losing the conversation, or start a new session or /clear. Copilot runs workflows in experimental mode: start with --experimental, or turn it on with /experimental.';
@@ -280,15 +289,17 @@ const COMMANDS = {
   init: initCommand,
 };
 
+// These need no project context: the doctor's probes and launch run anywhere, and rules fails its own way outside a repository.
+const WITHOUT_PROJECT = { doctor, launch, rules: rulesCommand };
+
 function main(argv) {
   const [command, ...args] = argv;
   if (HELP_FLAGS.has(command)) return help();
   if (command === 'help') return help(USAGE.some(([name]) => name === args[0]) ? args[0] : undefined);
-  const known = command !== undefined && (command === 'doctor' || command === 'launch' || Object.hasOwn(COMMANDS, command));
+  const known = command !== undefined && (Object.hasOwn(WITHOUT_PROJECT, command) || Object.hasOwn(COMMANDS, command));
   if (known && wantsHelp(command, args)) return help(command);
-  if (command === 'doctor') return doctor(args);
-  if (command === 'launch') return launch(args);
-  if (!known) throw new StateError('somi takes route, review, check, quality, status, pr, plan, brief, pause, resume, setup, slot, ledger, migrate, doctor, init or launch; `somi --help` shows how');
+  if (Object.hasOwn(WITHOUT_PROJECT, command)) return WITHOUT_PROJECT[command](args);
+  if (!known) throw new StateError('somi takes route, review, check, quality, status, pr, plan, brief, pause, resume, setup, slot, ledger, migrate, doctor, rules, init or launch; `somi --help` shows how');
   const run = COMMANDS[command];
   return run(makeContext(), args);
 }

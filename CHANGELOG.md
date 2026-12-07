@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ## [Unreleased]
 
+## [5.4.3] — 2026-12-07 — fix: staged delivery guards its rule tests on Windows
+
+**Patch — fixes only.** No migration action required.
+
+### Fixed
+
+- **`/somi-deliver` guards a milestone's rule tests in PowerShell too.** The staged workflow copied the rule test file aside with `cp` and compared it with `cmp`, through POSIX quoting and `$(git rev-parse ...)`, so on Windows PowerShell every comparison failed with `cmp` not found, and a protected test that had not changed failed its milestone and sent the build up a tier ([#82](https://github.com/skathio/somi/issues/82)). The workflow now runs `somi rules --keep` and `somi rules --same`, which copy and compare the file byte for byte in Node, at the place git names for the copy. A path with a space, a quote or a shell character goes as `--hex`, so one command runs the same in every shell. The guard still fails closed: a missing or unreadable copy, a deleted rule file or one changed byte exits 1, and the copy is only taken when the rule tests are written or repaired, never to make a changed file pass.
+
 ## [5.4.2] — 2026-12-04 — fix: the quality gate reads a change of any size
 
 **Patch — fixes only.** No migration action required.
