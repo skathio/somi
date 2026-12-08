@@ -1,4 +1,4 @@
-// quality/python-findings.mjs: what the gate reads from one Python file's tree alone: leftover debugging and a swallowed error, under
+// quality/python-findings.mjs: what the gate reads from one Python file's tree alone: leftover debugging, a swallowed or re-raised error, under
 // the rule names the other languages use, so findings.mjs decides what fails. A debugger and a catch-all that does nothing fail. print
 // (console) and passing on one named exception (empty-catch) are advice: the calibration on known-good Python projects
 // (benchmarks/quality/records/) found print is also how a command-line tool talks, and passing on one named exception is often meant.
@@ -31,6 +31,18 @@ function swallowed(node, test) {
   const name = caught ? caught.text.slice(0, 60) : 'except';
   if (!caught || BROAD.test(types)) return { rule: 'swallowed-error', level: 'violation', line: line(node), name };
   return test ? null : { rule: 'empty-catch', level: 'warning', line: line(node), name };
+}
+
+// An except whose only statement raises what it caught again, bare or by its alias, only adds nesting (Sonar S2737, Ruff TRY203). Advice,
+// as rethrow-catch is in the other languages. A raise with `from` chains a cause, so it is not the same error.
+function rethrown(node) {
+  const body = node.namedChildren.find((c) => c.type === 'block');
+  const inside = body ? body.namedChildren.filter((c) => c.type !== 'comment') : [];
+  if (inside.length !== 1 || inside[0].type !== 'raise_statement' || field(inside[0], 'cause')) return null;
+  const raised = inside[0].namedChildren.filter((c) => c.type !== 'comment');
+  const caught = node.namedChildren.find((c) => c.type === 'as_pattern');
+  const alias = caught ? field(caught, 'alias')?.text : null;
+  return raised.length === 0 || (alias && raised[0].text === alias) ? { rule: 'rethrow-catch', level: 'warning', line: line(node), name: inside[0].text.slice(0, 60) } : null;
 }
 
 // The names an import binds: import a.b binds a, import a.b as c binds c, from x import y binds y. A star import binds nothing we can
@@ -73,7 +85,8 @@ function unusedImports(root) {
 export function pythonFindings(tree, { test = false, reexports = false } = {}) {
   const out = [];
   const visit = (n) => {
-    const found = n.type === 'call' ? debugCall(n, test) : EXCEPT.has(n.type) ? swallowed(n, test) : null;
+    const handler = EXCEPT.has(n.type) ? swallowed(n, test) ?? rethrown(n) : null;
+    const found = n.type === 'call' ? debugCall(n, test) : handler;
     if (found) out.push(found);
     for (const c of n.namedChildren) visit(c);
   };

@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // How often the quality gate catches what it is for. In a throwaway clone of a known-good repository it adds one known smell at a time
-// to a source file, runs the gate on that change, and records whether the expected rule fired. Each smell starts from a clean HEAD.
-//   node benchmarks/quality/inject.mjs <repo> [--files 10] [--lang python] [--only clone,near_clone]
+// to a source file, runs the gate on that change, and records whether the expected rule fired. Each smell starts from a clean HEAD. A
+// smell that needs something there before the change, such as an interface to widen or a history to read, commits it first, and the
+// change is scored against that commit. The planted cases of the 5.5.0 checks are in planted-js.mjs, planted-py.mjs and planted-cs.mjs.
+//   node benchmarks/quality/inject.mjs <repo> [--files 10] [--lang python|csharp] [--only clone,near_clone]
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -13,6 +15,10 @@ import { DEFAULT_LIMITS } from '../../scripts/lib/quality/limits.mjs';
 import { unitsOf } from '../../scripts/lib/quality/metrics.mjs';
 import { importGraph } from '../../scripts/lib/quality/imports.mjs';
 import { languageOf, parseSource } from '../../scripts/lib/quality/parse.mjs';
+import { CS_PLANTED } from './planted-cs.mjs';
+import { JS_PLANTED } from './planted-js.mjs';
+import { toolsFor } from './planted-kit.mjs';
+import { PY_PLANTED } from './planted-py.mjs';
 
 // The same folders the gate skips, so a smell is only ever injected where the gate looks.
 const SKIPPED = /(^|\/)(node_modules|vendor|dist|build|coverage|fixtures?|__fixtures__|testdata|test-data|docs?|examples?|demos?|playgrounds?)\/|\.min\.js$|\.d\.ts$|config\./;
@@ -60,17 +66,21 @@ const dedent = (text) => { const rows = text.split('\n'); const cut = Math.min(.
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { files: { type: 'string' }, 'clone-tokens': { type: 'string' }, lang: { type: 'string' }, only: { type: 'string' } } });
 const python = values.lang === 'python';
+const csharp = values.lang === 'csharp';
+const LANG_SMELLS = { python: { ...PY_SMELLS, ...PY_PLANTED }, csharp: CS_PLANTED };
+const LANG_FILES = { python: ['python'], csharp: ['c-sharp'] };
 // --only re-measures the smells a change to one rule can affect, without the hours the rest take.
 const only = values.only ? new Set(values.only.split(',')) : null;
-const smells = Object.fromEntries(Object.entries(python ? PY_SMELLS : SMELLS).filter(([name]) => !only || only.has(name)));
+const smells = Object.fromEntries(Object.entries(LANG_SMELLS[values.lang] ?? { ...SMELLS, ...JS_PLANTED }).filter(([name]) => !only || only.has(name)));
+const needsDonor = !csharp && ['clone', 'near_clone'].some((name) => name in smells);
 const limits = values['clone-tokens'] ? { ...DEFAULT_LIMITS, clones: { tokens: Number(values['clone-tokens']) } } : DEFAULT_LIMITS;
 const source = path.resolve(positionals[0]);
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'somi-inject-'));
-const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 }).trim();
+const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...a], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 }).trim();
 try {
   execFileSync('git', ['clone', '-q', '--local', '--no-hardlinks', source, dir], { stdio: 'ignore' });
   const head = git('rev-parse', 'HEAD');
-  const all = listFiles(dir, head).filter((f) => (python ? ['python'] : ['javascript', 'typescript']).includes(languageOf(f)) && !isTest(f) && !SKIPPED.test(f) && !/(^|\/)(__init__|__main__|setup|conftest)\.py$/.test(f));
+  const all = listFiles(dir, head).filter((f) => (LANG_FILES[values.lang] ?? ['javascript', 'typescript']).includes(languageOf(f)) && !isTest(f) && !SKIPPED.test(f) && !/(^|\/)(__init__|__main__|setup|conftest)\.py$/.test(f));
   const step = Math.max(1, Math.floor(all.length / Number(values.files ?? 10)));
   const targets = all.filter((_, i) => i % step === 0).slice(0, Number(values.files ?? 10));
   // The donor for the copy is the largest function elsewhere in the repository that is valid code on its own, renamed, so it is a copy
@@ -106,19 +116,24 @@ try {
   };
   // The import graph is read for JavaScript and TypeScript only, so the smells that need it are not injected in Python.
   const texts = new Map(all.map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')]));
-  const graph = python ? new Map() : importGraph(texts, new Set(all));
+  const graph = python || csharp ? new Map() : importGraph(texts, new Set(all));
   const namedImporters = (file) => {
     const users = [...graph.values()].flat().filter((e) => e.to === file);
     return users.length > 0 && users.every((e) => e.names !== null);
   };
   const results = [];
   for (const file of targets) {
-    const donor = await donorFor(file);
-    const target = { file, dir, donor, nearDonor: python ? null : await nearCopy(donor), namedImporters: namedImporters(file), imported: (graph.get(file) ?? []).find((e) => !e.typeOnly)?.to };
+    const donor = needsDonor ? await donorFor(file) : null;
+    const target = { file, dir, donor, nearDonor: python || !needsDonor ? null : await nearCopy(donor), namedImporters: namedImporters(file), imported: (graph.get(file) ?? []).find((e) => !e.typeOnly)?.to, ...toolsFor(dir, git, file) };
     for (const [name, smell] of Object.entries(smells)) {
-      git('checkout', '-q', '--', '.');
+      git('reset', '-q', '--hard', head);
+      git('clean', '-qfdx');
+      if (smell.setup && !smell.setup(target)) continue;
+      const from = git('rev-parse', 'HEAD');
       if (!smell.apply(target)) continue;
-      const r = await qualityGate(dir, { from: head, to: snapshotTree(dir), limits, repoFiles: listFiles(dir, head), mode: smell.mode ?? 'project' });
+      // The repository's files as the change leaves them, as `somi quality` passes them, so a file the change adds is in its graph.
+      const to = snapshotTree(dir);
+      const r = await qualityGate(dir, { from, to, limits, repoFiles: listFiles(dir, to), mode: smell.mode ?? 'project', forbid: smell.forbid?.(target) ?? [] });
       const found = [...r.violations, ...r.warnings];
       results.push({ file, smell: name, caught: found.some((v) => v.rule === smell.rule), rules: [...new Set(found.map((v) => v.rule))] });
     }

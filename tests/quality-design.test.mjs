@@ -25,8 +25,10 @@ async function score(file, code, { added = EVERY_LINE, before = null, toOld, tes
   const parsed = await parseSource(file, code);
   const ctx = { mode: 'project', limits, violations: [], warnings: [] };
   try { scoreDesign(ctx, { file, tree: parsed.tree, added, before, toOld, language: parsed.language, test: isTest }); } finally { parsed.tree.delete(); }
+  // Class cohesion is held by scoreDesign too, and has tests of its own; these fixtures are about the four limits above.
   const line = (f) => `${f.rule}:${f.value}${f.before === undefined ? '' : `<-${f.before}`}`;
-  return { violations: ctx.violations.map(line), warnings: ctx.warnings.map(line) };
+  const held = (list) => list.filter((f) => DESIGN_RULES.has(f.rule)).map(line);
+  return { violations: held(ctx.violations), warnings: held(ctx.warnings) };
 }
 
 const jsClass = (methods, { name = 'C', bodyLines = 0 } = {}) => {
@@ -119,10 +121,13 @@ test('only what the change touched is held, and test files and C# are not held a
 });
 
 test('the levels loosen the design limits, and a project may only tighten them', () => {
-  assert.deepEqual(DEFAULT_LIMITS.design, { class_methods: 20, class_lines: 400, interface_members: 15, type_tests: 2 });
+  assert.deepEqual(DEFAULT_LIMITS.design, { class_methods: 20, class_lines: 400, interface_members: 15, type_tests: 2, inheritance_depth: 5, class_groups: 1, surface_unused_percent: 80 });
   for (const key of Object.keys(DEFAULT_LIMITS.design)) {
     assert.ok(limitsFor('pr', 'standard').design[key] > DEFAULT_LIMITS.design[key], `standard loosens ${key}`);
-    assert.ok(limitsFor('pr', 'relaxed').design[key] > limitsFor('pr', 'standard').design[key], `relaxed loosens ${key} further`);
+    // The limits 5.5.0 added take relaxed from the calibration projects' 99th percentile, which may sit at standard.
+    const further = ['class_methods', 'class_lines', 'interface_members', 'type_tests'].includes(key);
+    const [standard, relaxed] = [limitsFor('pr', 'standard').design[key], limitsFor('pr', 'relaxed').design[key]];
+    assert.ok(further ? relaxed > standard : relaxed >= standard, `relaxed loosens ${key} further`);
   }
   const loose = resolveLimits({ project: { quality: { design: { class_methods: 50, type_tests: 1, wide: 3 } } } });
   assert.equal(loose.limits.design.class_methods, 20, 'a looser project value is ignored');

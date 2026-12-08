@@ -29,9 +29,10 @@ export function scorePython(ctx, { file, tree, added, test }) {
   ctx.pyExports.push(...exportsOf(tree).filter((x) => inAdded(added, x.line) && (x.declared || !usedHere(x.name))).map((x) => ({ ...x, file })));
 }
 
-async function importsIn(file, text) {
+// A file nested too deeply to walk imports nothing that can be followed, so another file the change did not touch cannot stop the gate.
+export async function importsIn(file, text) {
   const parsed = await parseSource(file, text);
-  try { return parsed?.tree ? importsOf(parsed.tree, file) : []; } finally { parsed?.tree?.delete(); }
+  try { return parsed?.tree ? importsOf(parsed.tree, file) : []; } catch (e) { if (e instanceof RangeError) return []; throw e; } finally { parsed?.tree?.delete(); }
 }
 
 /**

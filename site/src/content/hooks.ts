@@ -8,6 +8,7 @@ export const HOOKS: Record<string, string> = {
   'gate-dep-install': '**Dependency installs** need your acknowledgement.',
   'audit-log': '**Audit log** of every tool call in `.somi/audit.log`.',
   'inject-digest': '**Rules digest and decision ledger** at session start and after compaction, with a loud warning when the sandbox is off.',
+  'inject-craft': '**Coding rules** from the code-craft skill at session start and after compaction, so work done without a route follows them too.',
   'apply-tier': '**Model tiers** set on every subagent, so they do not depend on an agent remembering.',
   'reviewers-read-only': '**Reviewers stay read-only** on both hosts. The main agent and workers write freely.',
   'capture-prompt': '**Your own words** are kept, so SoMi\'s tools read what you asked and not only the agent\'s summary of it.',

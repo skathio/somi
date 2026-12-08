@@ -37,3 +37,11 @@ export function scoreTotals(ctx) {
     scoreFile(ctx, { ...totals, moved });
   }
 }
+
+// no-test-change (Zaidman et al. on test and product code co-evolving): a change that touched product functions, added more lines of
+// product code than a commit may add to one file, and touched no test file. A smaller change is often a fix or a refactor the tests
+// already cover. It fails a change, by its calibration (findings.mjs). The size is quality.change.untested_lines.
+export function scoreTestChange(ctx, changed) {
+  const limit = ctx.limits.change.untested_lines;
+  if (ctx.productFunctions > 0 && ctx.productLines > limit && !changed.some(ctx.isTest)) report(ctx, { rule: 'no-test-change', file: '.', line: 1, value: ctx.productLines, limit });
+}

@@ -45,7 +45,7 @@ On the benchmark that cost 17–19% less per task but solved fewer small securit
 
 ## Quality limits
 
-The quality gate checks what a change touched against limits on complexity, nesting, length, parameters, copied code, import cycles, suppressions, and the size of classes and interfaces and switches on a value's type, and gives advice on file size, options objects, swallowed errors, leftover debugging, tests that assert nothing and names nothing uses. It runs by itself when a turn that changed code ends, and `/somi-quality` runs it on demand. The rules behind it are in [the architecture](ARCHITECTURE.md#quality-gate).
+The quality gate checks what a change touched against limits on complexity, nesting, length, parameters, copied code, import cycles, suppressions, and the size of classes and interfaces and switches on a value's type, and gives advice on file size, options objects, swallowed errors, leftover debugging, tests that assert nothing and names nothing uses. 5.5.0 adds the checks [listed below](#checks-added-in-550). It runs by itself when a turn that changed code ends, and `/somi-quality` runs it on demand. The rules behind it are in [the architecture](ARCHITECTURE.md#quality-gate).
 
 The defaults:
 
@@ -58,6 +58,76 @@ The defaults:
 A file may hold at most 100 in cognitive complexity, and one change may add at most 25 to a file in a commit or 100 in a pull request (`file.added_cognitive`). A copy is 100 tokens (`clones.tokens`), and a new suppression fails unless it states a reason (`suppressions.added` is 0).
 
 Four design guardrails hold the shape of product code in JavaScript, TypeScript and Python, under `design`: a class may have at most 20 methods (`class_methods`) and 400 lines of code (`class_lines`), an interface, object type or abstract class at most 15 members (`interface_members`), and a switch or if/else-if chain may test a value's type in at most 2 branches (`type_tests`). Each fires on at most 5% of what it checks in the gate's calibration projects. A class, interface or switch that was already over its limit only warns, and only when a change makes it bigger.
+
+In C# the interface and type-switch limits fail as they do elsewhere, while the class limits are advice, because C#'s calibration projects went over 5% on them; a new Python import loop is advice for the same reason.
+
+### Checks added in 5.5.0
+
+5.5.0 adds 55 checks from the 2026-12 code quality research. Each was measured on the gate's calibration projects, in [the calibration record](../benchmarks/quality/records/calibration-2026-12.md). A check **fails** a change only when it flagged at most 5% of what it checks there, counted in its own unit and in files, and of recent commits, on every corpus it applies to. Every other check is **advice**: always reported, never failing a change. Which is which is fixed in the code and is not configuration, so a project cannot turn a failing check into advice.
+
+A check with a threshold has one value per level, given as strict / standard / relaxed: strict is the calibrated value, standard is about a third looser, and relaxed is near the 99th percentile of the calibration projects. Like every limit, a project's config may only tighten it.
+
+| Check | Languages | Fails or advises | Limit, strict / standard / relaxed |
+|---|---|---|---|
+| `commented-out-code` | JavaScript, TypeScript, Python, C# | fails | — |
+| `todo-added` | JavaScript, TypeScript, Python, C# | advice | — |
+| `empty-function` | JavaScript, TypeScript, Python, C# | advice | — |
+| `unreachable-code` | JavaScript, TypeScript, Python | fails | — |
+| `identical-branches` | JavaScript, TypeScript, Python, C# | advice | — |
+| `identical-functions` | JavaScript, TypeScript, Python, C# | fails | — |
+| `throw-literal` | JavaScript, TypeScript | fails | — |
+| `broad-catch` | Python, C# | advice | — |
+| `rethrow-loses-stack` | C# | fails | — |
+| `lost-cause` | JavaScript, TypeScript, Python | advice | — |
+| `mutable-default` | Python | fails | — |
+| `unused-private-member` | JavaScript, TypeScript, Python, C# | fails | — |
+| `explicit-any` | TypeScript | advice | — |
+| `non-null-assertion` | TypeScript | advice | — |
+| `condition-complexity` | JavaScript, TypeScript, Python, C# | advice | `function.conditions` 3 / 4 / 5 |
+| `nested-ternary` | JavaScript, TypeScript, Python, C# | advice | — |
+| `magic-number` | JavaScript, TypeScript, Python, C# | fails | — |
+| `trivial-assertion` | JavaScript, TypeScript, Python, C# | fails | — |
+| `async-void` | C# | fails | — |
+| `inheritance-depth` | JavaScript, TypeScript, Python, C# | fails | `design.inheritance_depth` 5 / 7 / 7 |
+| `no-test-change` | JavaScript, TypeScript, Python, C# | fails | `change.untested_lines` 300 / 400 / 400 |
+| `css-duplicate-property` | CSS | fails | — |
+| `css-duplicate-selector` | CSS | fails | — |
+| `css-empty-block` | CSS | advice | — |
+| `css-shorthand-override` | CSS | fails | — |
+| `repeated-short-copy` | JavaScript, TypeScript, Python, C# | fails | `clones.short_copies` 3 / 4 / 4 |
+| `trivial-comment` | JavaScript, TypeScript, Python, C# | fails | `comments.trivial_percent` 50 / 67 / 67 |
+| `degenerate-override` | JavaScript, TypeScript, Python, C# | fails | — |
+| `interface-widened` | TypeScript, Python, C# | fails | — |
+| `speculative-interface` | TypeScript, Python | advice | — |
+| `contract-changed` | JavaScript, TypeScript, Python | fails | — |
+| `override-arity` | JavaScript, Python | fails | — |
+| `concrete-override` | TypeScript, Python, C# | advice | — |
+| `repeated-type-switch` | JavaScript, TypeScript, Python, C# | fails | — |
+| `module-state` | JavaScript, TypeScript, Python, C# | fails | — |
+| `shared-code-changed` | JavaScript, TypeScript | fails | — |
+| `unused-interface-surface` | TypeScript, C# | advice | `design.surface_unused_percent` 80 / 87 / 99 |
+| `io-import-added` | JavaScript, TypeScript, Python, C# | fails | — |
+| `class-cohesion` | JavaScript, TypeScript, Python | advice | `design.class_groups` 1 / 2 / 9 |
+| `flag-argument` | JavaScript, TypeScript, Python | advice | — |
+| `base-names-derived` | JavaScript, TypeScript, Python, C# | advice | — |
+| `export-growth` | JavaScript, TypeScript, Python, C# | advice | `change.exports_added` 5 / 7 / 7 |
+| `double-negative` | JavaScript, TypeScript, Python, C# | advice | — |
+| `env-read` | JavaScript, TypeScript, Python | advice | — |
+| `scoped-short-name` | JavaScript, TypeScript, Python, C# | advice | `names.short_name_span` 15 / 20 / 317 |
+| `query-name-writes` | JavaScript, TypeScript, Python, C# | fails | — |
+| `sleep-in-test` | JavaScript, TypeScript, Python, C# | fails | — |
+| `numbered-sibling-name` | JavaScript, TypeScript, Python, C# | advice | — |
+| `bare-error` | JavaScript, TypeScript, Python | fails | — |
+| `null-collection` | JavaScript, TypeScript, Python, C# | fails | — |
+| `dependency-spread` | JavaScript, TypeScript, Python | fails | `change.package_files` 3 / 4 / 4 |
+| `single-use-indirection` | JavaScript, TypeScript, Python, C# | advice | — |
+| `hotspot` | JavaScript, TypeScript, Python, C# | advice | `history.hot_percentile` 90 / 93 / 99 |
+| `co-change` | JavaScript, TypeScript, Python, C# | advice | `history.co_change_support` 3 / 4 / 5, `history.co_change_confidence_percent` 90 / 93 / 99 |
+| `uncovered-added-lines` | every language, with a coverage report | advice | — |
+
+`hotspot` and `co-change` read at most the last 1,000 commits. When the history is shallow or missing, the gate says in its warnings that they were skipped, and they fail nothing. `uncovered-added-lines` runs only when the project has an `lcov.info` or `coverage.xml`, and is silent otherwise. It looks for one at the project's root and in each folder above a changed file, directly or in a `coverage/` folder there, so a package of a monorepo is read from its own report.
+
+5.5.0 also widens checks that were there before: `log-only-catch` reads a C# catch that only logs, a C# `params` parameter is counted once, a new `#pragma warning disable` or `[SuppressMessage]` in C# and a new `@SuppressWarnings` or `# pylint: skip-file` count as suppressions, `unused-import` reads JavaScript and TypeScript, `unused-binding` reads Python and C#, and the `repo` report gives the risk profile of the codebase.
 
 Set your own under `quality` in your global file:
 

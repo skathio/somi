@@ -117,7 +117,8 @@ test('a file that crosses the line or function limits, or gains too many lines a
   r.write('src/a.js', Array.from({ length: 45 }, (_, i) => `export function f${i}(a) {\n  return a + ${i};\n}\n`).join(''));
   const result = await gate(r, { limits: { ...limitsFor('commit'), file: { ...DEFAULT_LIMITS.file, lines: 100, added_lines: 100 }, clones: { tokens: 1000 } } });
   assert.equal(result.ok, true);
-  assert.deepEqual(rules(result.warnings), ['file-added-lines:src/a.js', 'file-functions:src/a.js', 'file-lines:src/a.js']);
+  // Forty-five exports added at once are export-growth's advice as well.
+  assert.deepEqual(rules(result.warnings), ['export-growth:src/a.js', 'file-added-lines:src/a.js', 'file-functions:src/a.js', 'file-lines:src/a.js']);
 });
 
 test('the clone comparison says when it stopped short of the whole repository', async (t) => {

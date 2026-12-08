@@ -16,6 +16,9 @@ const env = { ...process.env, SOMI_GLOBAL_CONFIG: '' };
 const makeCtx = (dir, config = {}, layers = [config]) => ({ root: dir, env, config, configLayers: layers, host: 'claude', now: () => '2026-01-02T00:00:00Z' });
 const SMALL = { 'src/app.js': 'export const one = 2;\n' };
 const SINK = { 'src/app.js': 'import { exec } from "node:child_process";\nexport const run = (cmd) => exec(cmd);\n' };
+// A start whose module already imports what SINK calls, so a test of the pull request text is not failed by the quality gate's
+// io-import-added, which fails a module that gains its first I/O import.
+const SINK_BASE = { 'src/app.js': 'import { exec } from "node:child_process";\nexport const one = 1;\n', '.gitignore': '.somi\n' };
 const review = (agent, findings = [], verdict = findings.length ? 'request-changes' : 'approve') => ({ agent, verdict, tests_run: [], findings });
 const clean = [review('somi-reviewer'), review('somi-security-reviewer')];
 const blocker = { id: 'b1', severity: 'Blocker', file: 'src/app.js', line: 1, claim: 'It runs any command the caller sends.' };
@@ -222,7 +225,7 @@ test('only a Blocker or a confirmed boundary Major is blocking', () => {
 });
 
 test('somi pr refuses a change that needed a review and has none, and says how to go on', (t) => {
-  const dir = makeRepo(t);
+  const dir = makeRepo(t, SINK_BASE);
   branch(dir);
   writeFiles(dir, SINK);
   const r = somi(dir, ['pr']);
@@ -233,7 +236,7 @@ test('somi pr refuses a change that needed a review and has none, and says how t
 });
 
 test('going ahead unreviewed is labelled at the top of the text, where a reader cannot miss it', (t) => {
-  const dir = makeRepo(t);
+  const dir = makeRepo(t, SINK_BASE);
   branch(dir);
   writeFiles(dir, SINK);
   const r = somi(dir, ['pr', '--unreviewed']);
@@ -243,7 +246,7 @@ test('going ahead unreviewed is labelled at the top of the text, where a reader 
 });
 
 test('a recorded review clears the gate for that change', (t) => {
-  const dir = makeRepo(t);
+  const dir = makeRepo(t, SINK_BASE);
   branch(dir);
   writeFiles(dir, SINK);
   assert.equal(somi(dir, ['review', '--record'], { input: JSON.stringify(clean) }).json.verdict, 'clear');
@@ -254,7 +257,7 @@ test('a recorded review clears the gate for that change', (t) => {
 });
 
 test('a blocking finding stops the pull request until a later review clears it', (t) => {
-  const dir = makeRepo(t);
+  const dir = makeRepo(t, SINK_BASE);
   branch(dir);
   const ctx = makeCtx(dir);
   writeFiles(dir, SINK);
@@ -396,7 +399,7 @@ test('migrate imports open findings and decisions once, and changes no old file'
 });
 
 test('an unreviewed pull request from the tool is refused with the reason, and the user\'s go-ahead labels it', (t) => {
-  const dir = makeRepo(t);
+  const dir = makeRepo(t, SINK_BASE);
   branch(dir);
   writeFiles(dir, SINK);
   const ctx = makeCtx(dir);
@@ -497,7 +500,7 @@ test('words saved without a session move nothing, because the latest prompt outl
 });
 
 test('the pull request text marks a decision the user owns and shows the words it quotes', (t) => {
-  const dir = makeRepo(t);
+  const dir = makeRepo(t, SINK_BASE);
   branch(dir);
   const ctx = makeCtx(dir);
   savePrompt(dir, ASKED, env, { session: 's' });

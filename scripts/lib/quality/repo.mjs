@@ -2,13 +2,16 @@
 // things worse, this asks where the debt is: every function and file over a limit, every copy in product code, every suppression with
 // no reason, worst first. It is a report, not a gate on a change, so there is no before to compare with and no per-change limit.
 
-import { fileAt, listFiles } from '../git-tree.mjs';
+import { commitOf, fileAt, headSha, listFiles } from '../git-tree.mjs';
 import { findClones, tokensOf } from './clones.mjs';
 import { report } from './findings.mjs';
-import { METRICS, TOO_DEEP, familyOf, exemption, isTest, scoreComments, scoreCss, skipped, total, withTree } from './gate.mjs';
+import { hotspotsOf, readHistory, skippedWarning } from './history.mjs';
+import { METRICS, TOO_DEEP, familyOf, exemption, isTest, ruleOf, scoreComments, scoreCss, skipped, total, withTree } from './gate.mjs';
+import { limitsFor } from './limits.mjs';
 import { codeLines, topLevelCognitive, unitsOf } from './metrics.mjs';
 import { languageOf } from './parse.mjs';
 import { pythonFindings } from './python.mjs';
+import { riskProfile } from './risk-profile.mjs';
 
 const TOP = 20;
 const NEAR = 0.8;
@@ -18,11 +21,11 @@ const EVERY_LINE = [[1, Number.MAX_SAFE_INTEGER]];
 
 function unitFindings(ctx, { file, lines, unit }) {
   ctx.scored.functions += 1;
-  ctx.functions.push({ file, line: unit.start, name: unit.name, kind: unit.kind, cognitive: unit.cognitive });
+  ctx.functions.push({ file, line: unit.start, name: unit.name, kind: unit.kind, cognitive: unit.cognitive, lines: unit.lines });
   for (const metric of METRICS.filter((m) => unit[m] > ctx.limits[unit.kind][m])) {
-    const allowed = exemption(ctx, lines, unit, metric);
-    if (allowed) ctx.exemptions.push({ rule: metric, file, line: unit.start, name: unit.name, ...allowed });
-    else report(ctx, { rule: metric, file, line: unit.start, name: unit.name, kind: unit.kind, value: unit[metric], limit: ctx.limits[unit.kind][metric] });
+    const allowed = exemption(ctx, lines, unit, ruleOf(metric));
+    if (allowed) ctx.exemptions.push({ rule: ruleOf(metric), file, line: unit.start, name: unit.name, ...allowed });
+    else report(ctx, { rule: ruleOf(metric), file, line: unit.start, name: unit.name, kind: unit.kind, value: unit[metric], limit: ctx.limits[unit.kind][metric] });
   }
 }
 
@@ -33,6 +36,8 @@ function codeFindings(ctx, { file, lines, parsed }) {
   const readable = (u) => !parsed.errors.some(([a, b]) => a <= u.end && b >= u.start);
   for (const unit of units.filter(readable)) unitFindings(ctx, { file, lines, unit });
   const sums = { cognitive: total(units, topLevelCognitive(parsed.tree)), lines: codeLines(parsed.tree), functions: units.length };
+  if (!test) ctx.codeLines += sums.lines;
+  if (parsed.errors.length === 0) ctx.fileTotals.push({ file, cognitive: sums.cognitive });
   for (const measure of parsed.errors.length === 0 ? Object.keys(sums) : []) {
     if (sums[measure] > ctx.limits.file[measure]) report(ctx, { rule: `file-${measure}`, file, line: 1, value: sums[measure], limit: ctx.limits.file[measure] });
   }
@@ -58,6 +63,15 @@ function measured(ctx, file, run) {
   }
 }
 
+// The files over the file complexity limit that change most often, from the history up to `rev`, or to HEAD when `rev` is a tree, as
+// the working tree's snapshot is. With no full history there are none, and the warnings say why.
+function hotspots(ctx, root, rev) {
+  const history = readHistory(root, commitOf(root, rev) ? rev : headSha(root));
+  if (!history.skipped) return hotspotsOf(history, ctx.fileTotals, ctx.limits.file.cognitive).slice(0, TOP);
+  ctx.warnings.push(skippedWarning('hotspot', history.skipped));
+  return [];
+}
+
 function summary(ctx) {
   const byRule = {};
   const byFile = {};
@@ -70,19 +84,25 @@ function summary(ctx) {
     most_complex: ctx.functions.sort((a, b) => b.cognitive - a.cognitive).slice(0, TOP),
     // Functions just under the complexity limit. Code shaped to pass a number bunches here, so a reviewer may want to look.
     near_limit: ctx.functions.filter((f) => f.kind === 'function' && f.cognitive >= Math.ceil(ctx.limits.function.cognitive * NEAR) && f.cognitive <= ctx.limits.function.cognitive).length,
+    risk_profile: riskProfile(ctx.functions, { limit: ctx.limits.function.cognitive, far: limitsFor('repo', 'relaxed').function.cognitive, codeLines: ctx.codeLines, copiedLines: ctx.copiedLines }),
     most_findings: Object.entries(byFile).sort((a, b) => b[1] - a[1]).slice(0, TOP).map(([file, findings]) => ({ file, findings })),
+    hotspots: ctx.hotspots,
   };
 }
 
 /** The codebase at `rev`, measured against `limits`: { ok, violations, warnings, exemptions, unanalyzed, scored, summary }. */
 export async function repoQuality(root, { rev, limits, now = new Date().toISOString() }) {
-  const ctx = { limits, now, mode: 'project', violations: [], warnings: [], exemptions: [], unanalyzed: [], functions: [], cloneFiles: [], scored: { files: 0, functions: 0 } };
+  const ctx = { limits, now, mode: 'project', violations: [], warnings: [], exemptions: [], unanalyzed: [], functions: [], cloneFiles: [], fileTotals: [], scored: { files: 0, functions: 0 }, codeLines: 0, copiedLines: 0 };
   for (const file of listFiles(root, rev).filter((f) => languageOf(f))) {
     const text = fileAt(root, rev, file);
     if (text !== null && !skipped(file, text)) await withTree(file, text, (parsed) => measured(ctx, file, () => scoreParsed(ctx, { file, text, parsed })));
   }
   for (const family of new Set(ctx.cloneFiles.map((f) => f.family))) {
-    for (const c of findClones({ after: ctx.cloneFiles.filter((f) => f.family === family) })) ctx.violations.push({ rule: 'clone', file: c.file, line: c.line, value: c.lines, limit: 0, other: c.other, similarity: c.similarity });
+    for (const c of findClones({ after: ctx.cloneFiles.filter((f) => f.family === family) })) {
+      ctx.copiedLines += c.lines;
+      ctx.violations.push({ rule: 'clone', file: c.file, line: c.line, value: c.lines, limit: 0, other: c.other, similarity: c.similarity });
+    }
   }
+  ctx.hotspots = hotspots(ctx, root, rev);
   return { ok: ctx.violations.length === 0, violations: ctx.violations, warnings: ctx.warnings, exemptions: ctx.exemptions, unanalyzed: ctx.unanalyzed, scored: ctx.scored, summary: summary(ctx) };
 }
