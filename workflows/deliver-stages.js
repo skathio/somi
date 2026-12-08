@@ -82,15 +82,16 @@ async function runCheck(label, commands) {
 }
 // A rule file is copied aside by a check right after it is written, and later checks compare the file with the copy, so a build that
 // changed it fails whatever it reports. The copy is made and compared by commands whose exit codes decide: a model asked to report the
-// file's hash misreported it on a live run, and every build of the milestone failed.
-const shellQuote = (text) => `'${String(text).replace(/'/g, `'\\''`)}'`;
-// git names the place, because .git is a file in a linked worktree or a submodule, where a fixed .git/ path fails.
-const snapshotOf = (file) => `"$(git rev-parse --git-path ${shellQuote(`somi-rules-${String(file).replace(/[^A-Za-z0-9._-]/g, '_')}`)})"`;
-const unchanged = (rules) => (rules?.kept ? `cmp -s -- ${shellQuote(rules.file)} ${snapshotOf(rules.file)}` : null);
+// file's hash misreported it on a live run, and every build of the milestone failed. The CLI makes and compares the copy in Node, since
+// `cp` and `cmp` are not in PowerShell, and the path goes as hex, which no shell rewrites, so one command works in every shell.
+// unescape(encodeURIComponent()) gives the UTF-8 bytes with no runtime API, which a host's workflow sandbox might not have.
+const hexOf = (text) => [...unescape(encodeURIComponent(text))].map((c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
+const fileArg = (file) => `--hex ${hexOf(String(file))}`;
+const unchanged = (rules) => (rules?.kept ? `${cli} rules --same ${fileArg(rules.file)}` : null);
 // The guard holds only when the copy was made: a copy that failed would fail every later check, and burn every build of the milestone.
 async function keepRules(rules, tag) {
   if (!rules?.file) return rules;
-  const copied = await runCheck(`keep rules${tag}`, [`cp -- ${shellQuote(rules.file)} ${snapshotOf(rules.file)}`]);
+  const copied = await runCheck(`keep rules${tag}`, [`${cli} rules --keep ${fileArg(rules.file)}`]);
   return { ...rules, kept: copied.ok };
 }
 const milestoneChecks = (rules) => [`${cli} check --scope pr`, rules?.command, unchanged(rules), PAUSE_PROBE];

@@ -22,7 +22,8 @@
       "tests/doctor.test.mjs",
       "tests/launch.test.mjs",
       "tests/pause.test.mjs",
-      "tests/cli-help.test.mjs"
+      "tests/cli-help.test.mjs",
+      "tests/rules-snapshot.test.mjs"
     ],
     "scripts/somi-mcp.mjs": [
       "tests/mcp.test.mjs"
@@ -572,6 +573,9 @@
     ],
     "scripts/lib/quality/csharp-preprocess.mjs": [
       "tests/quality-csharp-preprocess.test.mjs"
+    ],
+    "scripts/lib/rules-snapshot.mjs": [
+      "tests/rules-snapshot.test.mjs"
     ]
   }
 }

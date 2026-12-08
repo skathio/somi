@@ -539,24 +539,30 @@ test('a check passes only on every command\'s exit code, and a rule file that ch
     return answers()(prompt, opts);
   };
   const { value, calls } = await load('deliver-stages').run({ request: 'Add a thing', models: MODELS }, short);
-  assert.match(calls.find((c) => c.label === 'keep rules').prompt, /1\. cp -- 'test\/rules\.test\.mjs' "\$\(git rev-parse --git-path 'somi-rules-test_rules\.test\.mjs'\)"/, 'git names the place, so a linked worktree works');
-  assert.match(calls.find((c) => c.label === 'check').prompt, /3\. cmp -s -- 'test\/rules\.test\.mjs' "\$\(git rev-parse --git-path 'somi-rules-test_rules\.test\.mjs'\)"/);
+  const hex = Buffer.from('test/rules.test.mjs', 'utf8').toString('hex');
+  assert.match(calls.find((c) => c.label === 'keep rules').prompt, new RegExp(`^1\\. somi rules --keep --hex ${hex}$`, 'm'));
+  assert.match(calls.find((c) => c.label === 'check').prompt, new RegExp(`^3\\. somi rules --same --hex ${hex}$`, 'm'));
+  assert.doesNotMatch(calls.map((c) => c.prompt).join('\n'), /\b(cp|cmp) -|\$\(/, 'no POSIX tool or command substitution, so PowerShell runs it too');
   assert.ok(labels(calls).indexOf('keep rules') < labels(calls).indexOf('build on medium'), 'the copy is taken before any build');
   assert.equal(value.status, 'needs-attention', 'a check that reported one exit code for three commands did not pass');
   assert.ok(checks >= 2);
 });
 
-test('a rule file name with a quote cannot break the check command', async () => {
-  const quoted = (prompt, opts) => (opts.label === 'rules' ? { file: "test/it's.test.mjs", command: 'node --test', rules: ['r'] } : answers()(prompt, opts));
-  const { calls } = await load('deliver-stages').run({ request: 'Add a thing', models: MODELS }, quoted);
-  assert.match(calls.find((c) => c.label === 'check').prompt, /cmp -s -- 'test\/it'\\''s\.test\.mjs' "\$\(git rev-parse --git-path 'somi-rules-test_it_s\.test\.mjs'\)"/);
+test('a rule file name with a quote, a space or non-ASCII cannot break the check command, in any shell', async () => {
+  for (const file of ["test/it's.test.mjs", 'test/my rules.test.mjs', 'test/$(rm -rf x)`.test.mjs', 'test/règles.test.mjs']) {
+    const quoted = (prompt, opts) => (opts.label === 'rules' ? { file, command: 'node --test', rules: ['r'] } : answers()(prompt, opts));
+    const { calls } = await load('deliver-stages').run({ request: 'Add a thing', models: MODELS }, quoted);
+    const hex = Buffer.from(file, 'utf8').toString('hex');
+    assert.match(calls.find((c) => c.label === 'keep rules').prompt, new RegExp(`^1\\. somi rules --keep --hex ${hex}$`, 'm'));
+    assert.match(calls.find((c) => c.label === 'check').prompt, new RegExp(`^3\\. somi rules --same --hex ${hex}$`, 'm'));
+  }
 });
 
 test('a rule file whose copy failed is not guarded, so a failed copy cannot fail every build', async () => {
   // In a linked worktree .git is a file: a copy into .git/ failed, and every later comparison would have failed every build.
   const failedCopy = (prompt, opts) => (opts.label === 'keep rules' ? { ran: [{ exit: 1, output: 'Not a directory' }] } : answers()(prompt, opts));
   const { value, calls } = await load('deliver-stages').run({ request: 'Add a thing', models: MODELS }, failedCopy);
-  assert.doesNotMatch(calls.find((c) => c.label === 'check').prompt, /cmp -s/);
+  assert.doesNotMatch(calls.find((c) => c.label === 'check').prompt, /rules --same/);
   assert.equal(value.status, 'done');
 });
 

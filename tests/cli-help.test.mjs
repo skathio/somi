@@ -17,7 +17,7 @@ const commandsNamedByRefusal = (stderr) => stderr.match(/somi takes (.+);/)[1].r
 test('--help and -h list every command the CLI takes, with the exit codes, outside a repository', (t) => {
   const dir = scratch(t);
   const names = commandsNamedByRefusal(somi(dir, ['nope']).stderr);
-  assert.equal(names.length, 17);
+  assert.equal(names.length, 18);
   for (const flag of ['--help', '-h', 'help']) {
     const r = somi(dir, [flag]);
     assert.equal(r.status, 0, r.stderr);
