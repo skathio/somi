@@ -89,6 +89,25 @@ test('the digest arrives once at session start, on each host', () => {
   assert.match(claude.out.additionalContext, /SoMi rules/, 'Copilot CLI reads the top-level field');
 });
 
+// Claude Code replaces a hook's context over this many characters with a short preview, so the model would lose the rules.
+const HOST_CONTEXT_CAP = 10000;
+
+test('the code-craft rules arrive at session start from a hook of their own, on each host, so unrouted work has them too', () => {
+  const craft = fs.readFileSync(path.join(REPO, 'library', 'skills', 'code-craft.md'), 'utf8').trim();
+  const out = runHook('session-start/inject-craft.mjs', { hook_event_name: 'SessionStart' }).out;
+  assert.equal(out.hookSpecificOutput.additionalContext, craft);
+  assert.equal(out.additionalContext, craft, 'Copilot CLI reads the top-level field');
+  const registered = JSON.parse(fs.readFileSync(path.join(REPO, 'hooks', 'hooks.json'), 'utf8')).hooks.SessionStart.flatMap((g) => g.hooks.map((h) => h.command));
+  assert.ok(registered.some((c) => c.includes('session-start/inject-craft.mjs')));
+});
+
+test('each session-start hook, without project state, uses at most 60% of the host cap on its context', () => {
+  for (const hook of ['session-start/inject-digest.mjs', 'session-start/inject-craft.mjs']) {
+    const context = runHook(hook, { hook_event_name: 'SessionStart' }).out.hookSpecificOutput.additionalContext;
+    assert.ok(context.length <= HOST_CONTEXT_CAP * 0.6, `${hook}: ${context.length} characters`);
+  }
+});
+
 test('session start says when SoMi is not the active agent, and only then', () => {
   const hook = 'session-start/inject-digest.mjs';
   const said = (payload) => /not the active agent/.test(runHook(hook, payload).out.hookSpecificOutput.additionalContext);

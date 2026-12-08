@@ -179,7 +179,7 @@
           "label": "5.5",
           "covers": ["5.5.0"],
           "title": "A stricter gate from the code quality research",
-          "body": "The quality gate gains 55 checks from research into SOLID, Clean Code and other code checkers, among them dead and commented-out code, swallowed and lost errors, nested ternaries, overrides that break their base, module state, hotspots and files that change together. Each was measured on 23 well-kept JavaScript, TypeScript, Python and C# projects: the 30 that fire on at most 5% of their code and recent commits fail a change, and the other 25, including class cohesion and flag arguments, are advice. A new code-craft skill gives the build, refactor, debug and review routes the rules the gate cannot check, each cited to the sources it was verified against."
+          "body": "The quality gate gains 55 checks from research into SOLID, Clean Code and other code checkers, among them dead and commented-out code, swallowed and lost errors, nested ternaries, overrides that break their base, module state, hotspots and files that change together. Each was measured on 23 well-kept JavaScript, TypeScript, Python and C# projects: the 30 that fire on at most 5% of their code and recent commits fail a change, and the other 25, including class cohesion and flag arguments, are advice. A new code-craft skill, loaded at the start of every session and handed to workers and reviewers, gives the rules the gate cannot check, each cited to the sources it was verified against. On the benchmark it met the strict standard on 38 draws against 5.4.2's 34, at 1.05 times the cost."
         }
       ]
     }

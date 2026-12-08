@@ -6,7 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ## [Unreleased]
 
-## [5.5.0] — 2026-12-06 — feat: 55 new quality gate checks from the code quality research, and a code-craft skill
+## [5.5.0] — 2026-12-08 — feat: 55 new quality gate checks from the code quality research, and a code-craft skill
 
 **Minor — additive.** The quality gate is stricter in an additive way, as in 5.4.0: 30 new checks fail a change and 25 are advice. Each reports only on what a change added or touched, so code that was already there is not failed on day one. No migration action required.
 
@@ -16,7 +16,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 - **Checks that were there reach more languages.** The design guardrails read C#, a new Python import loop is reported, `unused-import` reads JavaScript and TypeScript, `unused-binding` reads Python and C#, the test and catch advice reads Python and C#, `quality.forbid_imports` holds Python and C# imports, and the `repo` report gives the share of product code in each complexity band. Each was measured in its new language, and where its rate there was over 5% it is advice in that language: the C# class and interface limits and a Python import loop.
 
-- **A code-craft skill.** `library/skills/code-craft.md` lists the rules to follow while writing code that the gate cannot see: tests for each error path, no rerun-until-green, independent tests, one level per function, no speculative interfaces, state with one owner, comments kept true. Each rule cites the research entries it rests on, all verified or corrected against their sources. The build, refactor, debug and review routes name it, and it costs nothing until a route uses it. The digest is unchanged.
+- **A code-craft skill.** `library/skills/code-craft.md` lists the rules to follow while writing code that the gate cannot see: tests for each error path, no rerun-until-green, independent tests, one level per function, state with one owner, comments kept true. It never outranks the security floor: a defence at a trust boundary stays even when the task does not ask for it. Each rule cites the research entries it rests on, all verified or corrected against their sources. Nine ranked lines that pushed toward less code or were open to reading are left out, because on the benchmark they went with more copied code and fewer strict successes. A session-start hook of its own hands it to the model, so work done without a route follows it too, and the build, refactor, debug and review routes still hand it to the workers and reviewers they start. The digest itself is unchanged.
+
+- **The benchmark record behind it.** Against 5.4.2 on the benchmark's 21 tasks, 5.5.0 had 38 strict successes against 34 at 1.05 times the cost, and a blind review against the skill's rules found about half a broken rule fewer per draw. The gate's own findings per changed line were 1.36 times 5.4.2's, over the 0.8 the upgrade bar allows, mostly tests without an assertion, unused exports and copied code, so 5.5.0 ships at the maintainer's decision. The figures are in `benchmarks/records/quality-5.5.0-2026-12-08.md`.
 
 ### Fixed
 

@@ -29,7 +29,11 @@ const skillText = () => read(SKILL);
 const ruleLines = () => skillText().split('\n').filter((l) => /^\s*(?:[-*+]|\d+\.)\s+\S/.test(l));
 
 // The lead ID of each digest and lens line ranked in report section 6.3, with CH13-11 in place of CH13-12.
-const RANKED = ['CH7-2', 'CH13-11', 'CH9-10', 'CH8-3', 'OCP-8', 'T6', 'T7', 'CH13-10', 'CH13-3', 'ISP-3', 'C2', 'CH11-1', 'CH12-5', 'CH13-8', 'CH6-2', 'CH8-1', 'CH9-8', 'F2', 'G2', 'G22', 'G27', 'G31', 'G34', 'G35', 'J3', 'N7', 'C1', 'CH4-11', 'N1', 'SRP-7', 'LSP-1'];
+const RANKED = ['CH7-2', 'CH13-11', 'CH9-10', 'CH8-3', 'T6', 'T7', 'CH13-10', 'CH13-3', 'ISP-3', 'C2', 'CH13-8', 'CH9-8', 'F2', 'G2', 'G31', 'G34', 'G35', 'J3', 'N7', 'C1', 'CH4-11', 'LSP-1'];
+// Ranked lines left out of the skill. With the skill loaded in every session, the full set cost strict successes on the benchmark:
+// rules that push toward less code went with more copied code, and rules open to reading gave nothing a reviewer could check. Without
+// these lines the skill kept its gain on a rule-by-rule review and lost no strict success.
+const LEFT_OUT = ['OCP-8', 'CH12-5', 'CH6-2', 'G27', 'SRP-7', 'G22', 'CH11-1', 'CH8-1', 'N1'];
 
 test('code-craft.md exists in the library and has fewer than 100 lines', () => {
   assert.ok(fs.existsSync(path.join(REPO, SKILL)), SKILL);
@@ -49,9 +53,10 @@ test('every ID code-craft.md cites has the final status verified or corrected', 
   for (const id of cited) assert.ok(CHECKED.has(id), `${id} is not verified or corrected`);
 });
 
-test('code-craft.md holds every line ranked in section 6.3, with CH13-11 in place of CH13-12 and CH9-10 reworded', () => {
+test('code-craft.md holds every line ranked in section 6.3 except those left out, with CH13-11 in place of CH13-12 and CH9-10 reworded', () => {
   const cited = new Set(idsIn(skillText()));
   for (const id of RANKED) assert.ok(cited.has(id), `${id} is not cited`);
+  for (const id of LEFT_OUT) assert.equal(cited.has(id), false, `${id} was left out`);
   assert.equal(cited.has('CH13-12'), false, 'CH13-11 stands in place of CH13-12');
   for (const line of ruleLines().filter((l) => idsIn(l).includes('CH9-10'))) assert.doesNotMatch(line, /any order/i, 'no source says "in any order"');
 });
