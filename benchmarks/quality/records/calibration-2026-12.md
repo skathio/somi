@@ -357,6 +357,17 @@ Two bugs in the planting were fixed during the run:
 
   Both checks are advice either way. The relaxed values of `co_change_support` and `co_change_confidence_percent` were read again on the corrected window and did not move: the medians are 5 and 100.
 
+- **The spread of a package, split in two (2026-12-09).** The 23 projects are all libraries, and an application imports its framework or UI library from most of its files. Issue #87 reported the check failing a feature of several components on a project's own component library, and 5.5.1 made it advice. The check now splits its count by how many product files imported the package before the change. More than `change.package_files` of them is `established-dependency-spread`, advice: the project composes with the package directly. At most the limit is `dependency-spread`: the package is new, or the project kept it in a few files, and the change spreads it past that. A package that one of the repository's own `package.json` files names, outside a skipped folder such as a test fixture, is no longer counted as third-party, because the first run of the split found three of its four findings on packages of a monorepo's own workspace (`@excalidraw/history`, `@excalidraw/sloppy`, `@tanstack/solid-query`). The commits pass was run again on the 20 JavaScript, TypeScript and Python projects at the commits above, and on four applications at their default branch on 2026-12-09: outline@5666e92d0828, excalidraw@f50332d53b64 and hoppscotch@f690151d3f26 (TypeScript, React and Vue), and netbox@fe071ca244de (Python, Django). It used the same 30 and 40 recent commits. `calibrate-checks.mjs` names each spread finding again at the default limit, because under the probe the limit is 0 and every package imported anywhere before would count as established.
+
+  | Corpus | Commits | Reported, new package or past a boundary | Reported, established package | Reported, either |
+  |---|---|---|---|---|
+  | JavaScript/TypeScript libraries | 359 | 0 (0.0%) | 1 (0.3%) | 1 (0.3%) |
+  | JavaScript/TypeScript applications | 90 | 0 (0.0%) | 5 (5.6%) | 5 (5.6%) |
+  | Python libraries | 320 | 1 (0.3%) | 0 (0.0%) | 1 (0.3%) |
+  | Python application | 40 | 0 (0.0%) | 1 (2.5%) | 1 (2.5%) |
+
+  The one commit reported as a new package is requests@561e4b6889f5, which adds `typing_extensions` to four modules. Before the workspace packages were left out, the libraries gave 1 of 359 and 1 of 320 either way, the counts of the rows above, so the run reproduces them. `dependency-spread` is at most 0.3% on every corpus, so it fails a change again, as its rows above say. `established-dependency-spread` is over 5% on the applications, so it is advice. The HEAD pass was not run again: from the empty tree no package was imported before, so every finding there is `dependency-spread`, and leaving out workspace packages can only lower the 1.9% and 2.5% above. The commits pass was run twice more on later forms of the check, the last of which reads each `package.json` outside a skipped folder, by its name before the change (and in a project also after it), and counts moved files at their old place. Every project gave the same commits each time.
+
 - **Unit.** The first form of this record gave only the share of files, and said that share was the higher of the two. It is not always, as the results show. The share of units was then counted for every check on every corpus, in the same run as the history rows, and five checks moved from failing to advice on it.
 
 ## Not measured

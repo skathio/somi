@@ -65,7 +65,7 @@ In C# the interface and type-switch limits fail as they do elsewhere, while the 
 
 5.5.0 adds 55 checks from the 2026-12 code quality research. Each was measured on the gate's calibration projects, in [the calibration record](../benchmarks/quality/records/calibration-2026-12.md). A check **fails** a change only when it flagged at most 5% of what it checks there, counted in its own unit and in files, and of recent commits, on every corpus it applies to. Every other check is **advice**: always reported, never failing a change. Which is which is fixed in the code and is not configuration, so a project cannot turn a failing check into advice.
 
-`dependency-spread` measured under 5% and is still advice, since 5.5.1, because on real projects it failed features built from several components that use the project's own UI library, as if each import were new coupling.
+`dependency-spread` and `established-dependency-spread` share one limit and split one count by how the project used the package before the change. A change that makes more files than `change.package_files` import one third-party package is `established-dependency-spread`, advice, when more files than the limit already imported it: the project composes with that package directly, as an application does with its framework or UI library. Otherwise it is `dependency-spread`, which fails: the package is new, or the project kept it in a few files, such as an SDK behind an adapter, and the change spreads it past that boundary. A package that one of the repository's own `package.json` files names, such as a package of a monorepo's workspace, is the project's own code and is not counted. A `package.json` under a skipped folder, such as a test fixture, names nothing. One the change edits names what it named before, and in a project also its new name, so a renamed workspace package stays the project's own; one the change adds counts only when its folder holds code, as a package the change creates does. In a benchmark only names from before the change count, so a change cannot exempt a package by naming it. Measured on the calibration projects and four applications, `dependency-spread` reported on at most 0.3% of recent commits on any corpus, and `established-dependency-spread` on 5.6% of the applications' commits ([the calibration record](../benchmarks/quality/records/calibration-2026-12.md#measured-again)).
 
 A check with a threshold has one value per level, given as strict / standard / relaxed: strict is the calibrated value, standard is about a third looser, and relaxed is near the 99th percentile of the calibration projects. Like every limit, a project's config may only tighten it.
 
@@ -121,7 +121,8 @@ A check with a threshold has one value per level, given as strict / standard / r
 | `numbered-sibling-name` | JavaScript, TypeScript, Python, C# | advice | — |
 | `bare-error` | JavaScript, TypeScript, Python | fails | — |
 | `null-collection` | JavaScript, TypeScript, Python, C# | fails | — |
-| `dependency-spread` | JavaScript, TypeScript, Python | advice | `change.package_files` 3 / 4 / 4 |
+| `dependency-spread` | JavaScript, TypeScript, Python | fails | `change.package_files` 3 / 4 / 4 |
+| `established-dependency-spread` | JavaScript, TypeScript, Python | advice | `change.package_files` 3 / 4 / 4 |
 | `single-use-indirection` | JavaScript, TypeScript, Python, C# | advice | — |
 | `hotspot` | JavaScript, TypeScript, Python, C# | advice | `history.hot_percentile` 90 / 93 / 99 |
 | `co-change` | JavaScript, TypeScript, Python, C# | advice | `history.co_change_support` 3 / 4 / 5, `history.co_change_confidence_percent` 90 / 93 / 99 |

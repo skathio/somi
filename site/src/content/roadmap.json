@@ -180,6 +180,13 @@
           "covers": ["5.5.0", "5.5.1"],
           "title": "A stricter gate from the code quality research",
           "body": "The quality gate gains 55 checks from research into SOLID, Clean Code and other code checkers, among them dead and commented-out code, swallowed and lost errors, nested ternaries, overrides that break their base, module state, hotspots and files that change together. Each was measured on 23 well-kept JavaScript, TypeScript, Python and C# projects: the 30 that fire on at most 5% of their code and recent commits fail a change, and the other 25, including class cohesion and flag arguments, are advice. A new code-craft skill, loaded at the start of every session and handed to workers and reviewers, gives the rules the gate cannot check, each cited to the sources it was verified against. On the benchmark it met the strict standard on 38 draws against 5.4.2's 34, at 1.05 times the cost. 5.5.1 makes dependency-spread advice, so 29 checks fail and 26 advise, because it failed features built from several components on a project's own UI library, and lets the coverage check read a Windows working tree with CRLF line ends."
+        },
+        {
+          "version": "5.6.0",
+          "label": "5.6",
+          "covers": ["5.6.0"],
+          "title": "Composition is not coupling",
+          "body": "The quality gate's check on third-party packages tells an application composing with its own framework or UI library from coupling to a new package. A change that spreads a package more files than the limit already import is told of it as advice, in the new check established-dependency-spread; one that spreads a new package, or an SDK the project kept behind an adapter, past the limit fails again, as in 5.5.0. A package of the repository's own monorepo workspace is not third-party. Measured on the calibration projects and four applications, the failing check reported on at most 0.3% of recent commits on any of them."
         }
       ]
     }

@@ -4,6 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
 import { qualityGate } from '../scripts/lib/quality/gate.mjs';
 import { limitsFor } from '../scripts/lib/quality/limits.mjs';
 import { listFiles, snapshotTree } from '../scripts/lib/git-tree.mjs';
@@ -11,17 +13,19 @@ import { makeRepo, writeFiles } from './helpers.mjs';
 
 const CLOCK = '2031-01-01T00:00:00Z';
 
-// The gate's result on a repository whose first commit holds `start`, with `change` written over it, at pr scope.
-async function runGate(t, change, start = { 'README.md': 'fixture\n' }) {
+// The gate's result on a repository whose first commit holds `start`, with the files in `remove` deleted and `change` written over it,
+// at pr scope, in a project unless `mode` says otherwise.
+async function runGate(t, change, start = { 'README.md': 'fixture\n' }, { mode = 'project', remove = [] } = {}) {
   const dir = makeRepo(t, start);
   const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim();
+  for (const file of remove) fs.rmSync(path.join(dir, file));
   writeFiles(dir, change);
   const tree = snapshotTree(dir);
-  return qualityGate(dir, { from: head, to: tree, limits: limitsFor('pr'), mode: 'project', scope: 'pr', now: CLOCK, repoFiles: listFiles(dir, tree), forbid: [] });
+  return qualityGate(dir, { from: head, to: tree, limits: limitsFor('pr'), mode, scope: 'pr', now: CLOCK, repoFiles: listFiles(dir, tree), forbid: [] });
 }
 
-async function findingsOf(t, change, start) {
-  const result = await runGate(t, change, start);
+async function findingsOf(t, change, start, options) {
+  const result = await runGate(t, change, start, options);
   assert.deepEqual(result.unanalyzed, [], 'every fixture parses');
   return [...result.violations, ...result.warnings];
 }
@@ -311,22 +315,146 @@ test('dependency-spread counts only the files the change adds the import to', as
   assert.equal(await gives(t, 'dependency-spread', change, start), false);
 });
 
-// Four React components, each in its own file, that use the project's own component library, as a feature built on it does.
-const UI_LIBRARY = { 'src/Shell.tsx': "import { Box } from '@acme/ui';\n\nexport const Shell = () => <Box />;\n" };
-const components = (count) => Object.fromEntries(Array.from({ length: count }, (_, i) => [`src/Panel${i}.tsx`, `import { Card } from '@acme/ui';\n\nexport const Panel${i} = () => <Card id="${i}" />;\n`]));
+// React components, each in its own file, that use one component library, and the same library used by `count` files before the change.
+const components = (count, from = 'Panel') => Object.fromEntries(Array.from({ length: count }, (_, i) => [`src/${from}${i}.tsx`, `import { Card } from '@acme/ui';\n\nexport const ${from}${i} = () => <Card id="${i}" />;\n`]));
+const spreadOf = async (t, change, start, options) => {
+  const list = await findingsOf(t, change, start, options);
+  return { spread: byRule(list, 'dependency-spread'), established: byRule(list, 'established-dependency-spread') };
+};
+const STRIPE = "import Stripe from 'stripe';";
 
-test('components that use the project\'s own UI library are told of the spread as advice and do not fail the change', async (t) => {
-  const result = await runGate(t, components(4), UI_LIBRARY);
-  assert.deepEqual(byRule(result.violations, 'dependency-spread'), []);
-  assert.deepEqual(byRule(result.warnings, 'dependency-spread').map((f) => [f.name, f.value]), [['@acme/ui', 4]]);
+test('a change cannot exempt a package by adding a package.json that names it with no code beside it', async (t) => {
+  const { spread } = await spreadOf(t, { 'vendor/package.json': '{ "name": "stripe" }\n', ...importers(4, STRIPE) });
+  assert.deepEqual(spread.map((f) => f.name), ['stripe']);
 });
 
-test('a genuine spread of a new package is still reported, as advice, in each language', async (t) => {
+test('in a benchmark a change cannot exempt a package by renaming an existing package.json to its name', async (t) => {
+  const start = { 'packages/a/package.json': '{ "name": "@acme/a" }\n', 'packages/a/index.js': 'export const a = 1;\n' };
+  const change = { 'packages/a/package.json': '{ "name": "stripe" }\n', ...importers(4, STRIPE) };
+  const { spread } = await spreadOf(t, change, start, { mode: 'benchmark' });
+  assert.deepEqual(spread.map((f) => f.name), ['stripe']);
+});
+
+test('a workspace package the change creates with its code is the project\'s own in a project, and not in a benchmark', async (t) => {
+  const created = { 'packages/history/package.json': '{ "name": "@acme/history" }\n', 'packages/history/index.js': 'export const undo = () => null;\n', ...importers(4, "import { undo } from '@acme/history';") };
+  assert.deepEqual((await spreadOf(t, created)).spread, [], 'in a project');
+  const bench = await spreadOf(t, created, undefined, { mode: 'benchmark' });
+  assert.deepEqual(bench.spread.map((f) => f.name), ['@acme/history'], 'in a benchmark');
+});
+
+test('a workspace package the change renames is still the project\'s own in a project, and only its old name in a benchmark', async (t) => {
+  const start = { 'packages/ui/package.json': '{ "name": "@acme/ui" }\n', 'packages/ui/index.js': 'export const Card = 1;\n' };
+  const renamed = { 'packages/ui/package.json': '{ "name": "@acme/design" }\n', ...importers(5, "import { Card } from '@acme/design';") };
+  assert.deepEqual((await spreadOf(t, renamed, start)).spread, [], 'in a project');
+  const bench = await spreadOf(t, renamed, start, { mode: 'benchmark' });
+  assert.deepEqual(bench.spread.map((f) => f.name), ['@acme/design'], 'in a benchmark');
+});
+
+test('a package.json under a skipped folder, such as a test fixture, does not make a package the project\'s own', async (t) => {
+  const start = { 'tests/fixtures/app/package.json': '{ "name": "express" }\n', 'vendor/express/package.json': '{ "name": "express" }\n' };
+  const { spread } = await spreadOf(t, importers(4, "import express from 'express';"), start);
+  assert.deepEqual(spread.map((f) => f.name), ['express']);
+});
+
+test('files under a skipped folder do not count as importers before the change', async (t) => {
+  const examples = Object.fromEntries(Array.from({ length: 5 }, (_, i) => [`examples/demo${i}.js`, `${STRIPE}\n\nexport const d${i} = Stripe;\n`]));
+  const edited = Object.fromEntries(Object.keys(examples).map((f, i) => [f, `${STRIPE}\n\nexport const d${i} = Stripe;\nexport const e${i} = 1;\n`]));
+  const { spread, established } = await spreadOf(t, { ...edited, ...importers(4, STRIPE) }, examples);
+  assert.deepEqual([spread.map((f) => f.importers_before), established], [[0], []]);
+});
+
+test('files the change moves count as importers before it, at their old place', async (t) => {
+  const old = Object.fromEntries(Object.entries(components(4, 'Shell')).map(([f, text]) => [f.replace('src/', 'src/old/'), text]));
+  const moved = Object.fromEntries(Object.entries(old).map(([f, text]) => [f.replace('src/old/', 'src/new/'), text]));
+  const { spread, established } = await spreadOf(t, moved, old, { remove: Object.keys(old) });
+  assert.deepEqual(spread, []);
+  assert.deepEqual(established.map((f) => [f.value, f.importers_before]), [[4, 4]]);
+});
+
+test('components that use a UI library more than the limit of files already import are established-dependency-spread, not dependency-spread', async (t) => {
+  const { spread, established } = await spreadOf(t, components(4), components(4, 'Shell'));
+  assert.deepEqual(spread, []);
+  assert.deepEqual(established.map((f) => [f.name, f.value, f.importers_before]), [['@acme/ui', 4, 4]]);
+});
+
+test('a package at most the limit of files imported before the change is dependency-spread when the change spreads it past the limit', async (t) => {
+  const at = await spreadOf(t, components(4), components(3, 'Shell'));
+  assert.deepEqual(at.spread.map((f) => [f.name, f.importers_before]), [['@acme/ui', 3]], 'at the limit');
+  assert.deepEqual(at.established, []);
+  const past = await spreadOf(t, components(4), components(4, 'Shell'));
+  assert.equal(past.spread.length, 0, 'one past the limit');
+});
+
+test('an SDK kept behind one adapter file and spread by the change to four more is dependency-spread', async (t) => {
+  const adapter = { 'src/payments.js': "import Stripe from 'stripe';\n\nexport const pay = (n) => new Stripe('k').charge(n);\n" };
+  const { spread, established } = await spreadOf(t, importers(4, "import Stripe from 'stripe';"), adapter);
+  assert.deepEqual(spread.map((f) => [f.name, f.value, f.importers_before]), [['stripe', 4, 1]]);
+  assert.deepEqual(established, []);
+});
+
+test('a package new to the repository spread over more than the limit of files is dependency-spread, in each language', async (t) => {
   for (const change of [importers(4, LODASH), importers(4, "import { z } from 'zod';", 'ts'), pyImporters(4, 'import requests')]) {
-    const result = await runGate(t, change);
-    assert.deepEqual(byRule(result.violations, 'dependency-spread'), []);
-    assert.equal(byRule(result.warnings, 'dependency-spread').length, 1);
+    const { spread, established } = await spreadOf(t, change);
+    assert.deepEqual(spread.map((f) => f.importers_before), [0]);
+    assert.deepEqual(established, []);
   }
+});
+
+test('a package of the repository\'s own workspace is not a third-party package, and a package.json that does not parse is passed over', async (t) => {
+  const workspace = {
+    'packages/history/package.json': '{ "name": "@acme/history", "version": "1.0.0" }\n',
+    'packages/history/index.js': 'export const undo = () => null;\n',
+    'packages/broken/package.json': '{ "name": "@acme/broken", \n',
+    'packages/odd/package.json': '{ "name": 7 }\n',
+  };
+  const own = await spreadOf(t, importers(4, "import { undo } from '@acme/history';"), workspace);
+  assert.deepEqual([own.spread, own.established], [[], []]);
+  const broken = await spreadOf(t, importers(4, "import { x } from '@acme/broken';"), workspace);
+  assert.deepEqual(broken.spread.map((f) => f.name), ['@acme/broken'], 'a package.json that does not parse names nothing');
+  const odd = await spreadOf(t, importers(4, "import { x } from '7';"), workspace);
+  assert.deepEqual(odd.spread.map((f) => f.name), ['7'], 'a name that is not a string names nothing');
+});
+
+test('test files that import the package do not make it established', async (t) => {
+  const tests = Object.fromEntries(Array.from({ length: 5 }, (_, i) => [`test/ui${i}.test.tsx`, `import { Card } from '@acme/ui';\n\ntest('x${i}', () => Card);\n`]));
+  const { spread, established } = await spreadOf(t, components(4), tests);
+  assert.deepEqual(spread.map((f) => f.importers_before), [0]);
+  assert.deepEqual(established, []);
+});
+
+test('a file the change edits counts as it was before the change, not after', async (t) => {
+  const before = components(4, 'Shell');
+  // The change drops the import from the four files that had it, and adds it to four new ones: before the change it was established.
+  const dropped = Object.fromEntries(Object.keys(before).map((f, i) => [f, `export const Shell${i} = () => null;\n`]));
+  const moved = await spreadOf(t, { ...dropped, ...components(4) }, before);
+  assert.deepEqual(moved.established.map((f) => f.importers_before), [4]);
+  // Four files that did not import it before and gain it in the change are new importers, not ones from before.
+  const plain = Object.fromEntries(Array.from({ length: 4 }, (_, i) => [`src/Shell${i}.tsx`, `export const Shell${i} = () => null;\n`]));
+  const gained = Object.fromEntries(Object.keys(plain).map((f, i) => [f, `import { Card } from '@acme/ui';\n\nexport const Shell${i} = () => <Card />;\n`]));
+  const grown = await spreadOf(t, gained, plain);
+  assert.deepEqual(grown.spread.map((f) => [f.value, f.importers_before]), [[4, 0]]);
+});
+
+test('a Python package most of the project already imports is established, and one it does not is not', async (t) => {
+  const start = Object.fromEntries(Array.from({ length: 4 }, (_, i) => [`pkg/old${i}.py`, `import requests\n\nOLD${i} = requests.get\n`]));
+  const established = await spreadOf(t, pyImporters(4, 'import requests'), start);
+  assert.deepEqual([established.spread.length, established.established.map((f) => f.importers_before)], [0, [4]]);
+  const other = await spreadOf(t, pyImporters(4, 'import httpx'), start);
+  assert.deepEqual([other.spread.map((f) => f.importers_before), other.established.length], [[0], 0]);
+});
+
+test('dependency-spread fails the change: an SDK spread past the limit is a violation, in each language', async (t) => {
+  for (const change of [importers(4, "import Stripe from 'stripe';"), pyImporters(4, 'import boto3')]) {
+    const result = await runGate(t, change);
+    assert.equal(result.ok, false);
+    assert.equal(byRule(result.violations, 'dependency-spread').length, 1);
+  }
+});
+
+test('established-dependency-spread is advice: a change that only spreads an established package passes the gate', async (t) => {
+  const result = await runGate(t, components(4), components(4, 'Shell'));
+  assert.deepEqual(byRule(result.violations, 'established-dependency-spread'), []);
+  assert.equal(byRule(result.warnings, 'established-dependency-spread').length, 1);
 });
 
 // -------------------------------------------------------------------------------------------------- F-25 single-use-indirection

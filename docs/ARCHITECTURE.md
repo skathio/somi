@@ -178,7 +178,8 @@ Mutation testing is diff-scoped and covers security-relevant code only: `npm run
 | `numbered-sibling-name` | a name such as `name2` or `nameNew` declared beside `name` | JavaScript, TypeScript, Python, C# | advice |
 | `bare-error` | a new error thrown with no message, or a Python raise of the plain `Exception` | JavaScript, TypeScript, Python | fails |
 | `null-collection` | a function that returns a collection on one path and null on another | JavaScript, TypeScript, Python, C# | fails |
-| `dependency-spread` | a change that makes more product files than the limit import one new third-party package | JavaScript, TypeScript, Python | advice |
+| `dependency-spread` | a change that makes more product files than the limit import one third-party package that at most the limit's files imported before, such as a new package or an SDK kept behind an adapter; a package one of the repository's own package.json files names is not third-party | JavaScript, TypeScript, Python | fails |
+| `established-dependency-spread` | the same spread of a package that more product files than the limit already imported before the change, such as the project's UI library or framework: composition, not new coupling | JavaScript, TypeScript, Python | advice |
 | `single-use-indirection` | an added private function, class or interface with one reference and a body of one or two statements | JavaScript, TypeScript, Python, C# | advice |
 | `hotspot` | complexity added to a file that is both complex and among the most often changed | JavaScript, TypeScript, Python, C# | advice |
 | `co-change` | a change that touches a file without the partner it nearly always changes with | JavaScript, TypeScript, Python, C# | advice |
