@@ -41,6 +41,7 @@ const STRUCTURE = [
 const PER_CHANGE = [
   { rule: 'export-growth', key: 'exports_added', groups: ['change'], probe: 0 },
   { rule: 'dependency-spread', key: 'package_files', groups: ['change'], probe: 0 },
+  { rule: 'established-dependency-spread', key: 'package_files', groups: ['change'], probe: 0 },
   { rule: 'no-test-change', key: 'untested_lines', groups: ['change'], probe: 0 },
 ];
 
@@ -62,6 +63,14 @@ function historyAtHead(findings, files) {
   };
 }
 
+// A spread finding under the name it has at the defaults. Which of the two names a spread gets depends on how many files imported the
+// package before the change against the limit, and under the probe the limit is 0, so the name is set again from the default limit.
+const SPREAD = new Set(['dependency-spread', 'established-dependency-spread']);
+function namedAtDefault(finding) {
+  if (!SPREAD.has(finding.rule)) return finding;
+  return { ...finding, rule: finding.importers_before > DEFAULT_LIMITS.change.package_files ? 'established-dependency-spread' : 'dependency-spread' };
+}
+
 // Whether a finding made under probe limits would be reported at the defaults.
 function atDefault(finding, thresholds) {
   const t = thresholds.find((x) => x.rule === finding.rule);
@@ -79,9 +88,10 @@ const mine = (file) => file === '.' || languages.includes(languageOf(file));
 const head = git('rev-parse', 'HEAD');
 const cache = new Map();
 
-// The values each threshold's findings reached, by its key.
+// The values each threshold's findings reached, by its key. Two rules can share one limit, and then their findings are read together.
 function valuesOf(findings, thresholds) {
-  return Object.fromEntries(thresholds.map((t) => [t.key, findings.filter((f) => f.rule === t.rule && mine(f.file)).map((f) => f.value)]));
+  const rulesOf = (key) => new Set(thresholds.filter((t) => t.key === key).map((t) => t.rule));
+  return Object.fromEntries([...new Set(thresholds.map((t) => t.key))].map((key) => [key, findings.filter((f) => rulesOf(key).has(f.rule) && mine(f.file)).map((f) => f.value)]));
 }
 
 // The scored files by what a check can flag: product code, tests, TypeScript product code, and stylesheets.
@@ -118,7 +128,7 @@ async function scoreCommit(sha, parent) {
 // Adds one scored commit's rules at the defaults, and the values its per-change thresholds reached, to the tally.
 function tally(out, id, findings) {
   out.scored.push(id);
-  for (const rule of new Set(findings.filter((f) => mine(f.file)).filter((f) => atDefault(f, PER_CHANGE)).map((f) => f.rule))) (out.examples[rule] ??= []).push(id);
+  for (const rule of new Set(findings.map(namedAtDefault).filter((f) => mine(f.file)).filter((f) => atDefault(f, PER_CHANGE)).map((f) => f.rule))) (out.examples[rule] ??= []).push(id);
   for (const [key, list] of Object.entries(valuesOf(findings, PER_CHANGE))) out.values[key].push(...list);
 }
 
