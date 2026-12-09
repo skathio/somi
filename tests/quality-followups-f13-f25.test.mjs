@@ -328,9 +328,10 @@ test('a change cannot exempt a package by adding a package.json that names it wi
   assert.deepEqual(spread.map((f) => f.name), ['stripe']);
 });
 
-test('a change cannot exempt a package by renaming an existing package.json to its name: the name before the change is read', async (t) => {
+test('in a benchmark a change cannot exempt a package by renaming an existing package.json to its name', async (t) => {
   const start = { 'packages/a/package.json': '{ "name": "@acme/a" }\n', 'packages/a/index.js': 'export const a = 1;\n' };
-  const { spread } = await spreadOf(t, { 'packages/a/package.json': '{ "name": "stripe" }\n', ...importers(4, STRIPE) }, start);
+  const change = { 'packages/a/package.json': '{ "name": "stripe" }\n', ...importers(4, STRIPE) };
+  const { spread } = await spreadOf(t, change, start, { mode: 'benchmark' });
   assert.deepEqual(spread.map((f) => f.name), ['stripe']);
 });
 
@@ -339,6 +340,27 @@ test('a workspace package the change creates with its code is the project\'s own
   assert.deepEqual((await spreadOf(t, created)).spread, [], 'in a project');
   const bench = await spreadOf(t, created, undefined, { mode: 'benchmark' });
   assert.deepEqual(bench.spread.map((f) => f.name), ['@acme/history'], 'in a benchmark');
+});
+
+test('a workspace package the change renames is still the project\'s own in a project, and only its old name in a benchmark', async (t) => {
+  const start = { 'packages/ui/package.json': '{ "name": "@acme/ui" }\n', 'packages/ui/index.js': 'export const Card = 1;\n' };
+  const renamed = { 'packages/ui/package.json': '{ "name": "@acme/design" }\n', ...importers(5, "import { Card } from '@acme/design';") };
+  assert.deepEqual((await spreadOf(t, renamed, start)).spread, [], 'in a project');
+  const bench = await spreadOf(t, renamed, start, { mode: 'benchmark' });
+  assert.deepEqual(bench.spread.map((f) => f.name), ['@acme/design'], 'in a benchmark');
+});
+
+test('a package.json under a skipped folder, such as a test fixture, does not make a package the project\'s own', async (t) => {
+  const start = { 'tests/fixtures/app/package.json': '{ "name": "express" }\n', 'vendor/express/package.json': '{ "name": "express" }\n' };
+  const { spread } = await spreadOf(t, importers(4, "import express from 'express';"), start);
+  assert.deepEqual(spread.map((f) => f.name), ['express']);
+});
+
+test('files under a skipped folder do not count as importers before the change', async (t) => {
+  const examples = Object.fromEntries(Array.from({ length: 5 }, (_, i) => [`examples/demo${i}.js`, `${STRIPE}\n\nexport const d${i} = Stripe;\n`]));
+  const edited = Object.fromEntries(Object.keys(examples).map((f, i) => [f, `${STRIPE}\n\nexport const d${i} = Stripe;\nexport const e${i} = 1;\n`]));
+  const { spread, established } = await spreadOf(t, { ...edited, ...importers(4, STRIPE) }, examples);
+  assert.deepEqual([spread.map((f) => f.importers_before), established], [[0], []]);
 });
 
 test('files the change moves count as importers before it, at their old place', async (t) => {

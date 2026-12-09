@@ -265,7 +265,7 @@ export async function qualityGate(root, { from, to, limits, now = new Date().toI
   if (ctx.coupling.touched.length > 0) scoreCoupling(ctx, texts, renamedFiles(root, from, to), aliasesAt(ctx));
   if (ctx.pyCoupling.touched.length > 0) await scorePythonCoupling(ctx, texts);
   if (ctx.classes.length > 0) await scoreInheritance(ctx, texts, familyOf);
-  if (ctx.spread.length > 0) await scoreDependencySpread(ctx, aliasesAt(ctx), { texts, familyOf: (f) => familyOf(languageOf(f)) });
+  if (ctx.spread.length > 0) await scoreDependencySpread(ctx, aliasesAt(ctx), { texts, familyOf: (f) => familyOf(languageOf(f)), skipped: SKIPPED });
   await scoreShapes(ctx, texts, familyOf);
   const rest = ctx.cloneAfter.length > 0 ? await restOfRepo(ctx, touched, texts) : [];
   for (const family of new Set(ctx.cloneAfter.map((f) => f.family))) {
