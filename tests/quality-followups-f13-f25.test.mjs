@@ -311,6 +311,24 @@ test('dependency-spread counts only the files the change adds the import to', as
   assert.equal(await gives(t, 'dependency-spread', change, start), false);
 });
 
+// Four React components, each in its own file, that use the project's own component library, as a feature built on it does.
+const UI_LIBRARY = { 'src/Shell.tsx': "import { Box } from '@acme/ui';\n\nexport const Shell = () => <Box />;\n" };
+const components = (count) => Object.fromEntries(Array.from({ length: count }, (_, i) => [`src/Panel${i}.tsx`, `import { Card } from '@acme/ui';\n\nexport const Panel${i} = () => <Card id="${i}" />;\n`]));
+
+test('components that use the project\'s own UI library are told of the spread as advice and do not fail the change', async (t) => {
+  const result = await runGate(t, components(4), UI_LIBRARY);
+  assert.deepEqual(byRule(result.violations, 'dependency-spread'), []);
+  assert.deepEqual(byRule(result.warnings, 'dependency-spread').map((f) => [f.name, f.value]), [['@acme/ui', 4]]);
+});
+
+test('a genuine spread of a new package is still reported, as advice, in each language', async (t) => {
+  for (const change of [importers(4, LODASH), importers(4, "import { z } from 'zod';", 'ts'), pyImporters(4, 'import requests')]) {
+    const result = await runGate(t, change);
+    assert.deepEqual(byRule(result.violations, 'dependency-spread'), []);
+    assert.equal(byRule(result.warnings, 'dependency-spread').length, 1);
+  }
+});
+
 // -------------------------------------------------------------------------------------------------- F-25 single-use-indirection
 
 const jsHelper = ({ exported = '', calls = 1, body = 'return x * 2;' } = {}) => `${exported}function double(x) {\n  ${body}\n}\n\nexport function run(x) {\n  return ${Array(calls).fill('double(x)').join(' + ')};\n}\n`;

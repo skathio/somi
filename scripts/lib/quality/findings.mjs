@@ -2,19 +2,27 @@
 // yet, or whose false alarms on that code were too many to fail on, is advice: it is reported with the warnings and fails nothing.
 // Which is which is fixed here and is not configuration, so a project cannot turn a failing rule into advice.
 
+/**
+ * Checks within 5% on the calibration corpus that are advice anyway, because projects showed them failing sound code the corpus did
+ * not hold. dependency-spread counts every file a change makes import a package, so a feature of several components that use the
+ * project's own UI library fails as if each import were new coupling.
+ */
+export const FIELD_ADVISORY = Object.freeze(['dependency-spread']);
+
 const ADVISORY = Object.freeze(new Set([
   'options', 'unanalyzed',
   'empty-catch', 'log-only-catch', 'rethrow-catch', 'skipped-test', 'test-without-assertion', 'console', 'unused-binding', 'pass-through',
   'unused-export', 'unused-import', 'import-fan-out', 'cycle-grown', 'file-lines', 'file-functions', 'file-added-lines',
   // The checks 5.5.0 added whose share of units or of files flagged at HEAD, or of recent commits reported on, was over 5% on a corpus
-  // they apply to, in benchmarks/quality/records/calibration-2026-12.md. The others fail a change. A later release may move one only
-  // on a benchmark that shows it pays.
+  // they apply to, in benchmarks/quality/records/calibration-2026-12.md. The others fail a change, but for FIELD_ADVISORY's. A later
+  // release may move one only on a benchmark that shows it pays.
   'todo-added', 'empty-function', 'identical-branches', 'explicit-any', 'non-null-assertion', 'condition-complexity', 'concrete-override',
   'unused-interface-surface', 'class-cohesion', 'flag-argument', 'export-growth', 'double-negative', 'env-read', 'scoped-short-name',
   'numbered-sibling-name', 'single-use-indirection', 'hotspot', 'co-change', 'uncovered-added-lines', 'css-empty-block',
   // These five are over 5% only by their share of units: the catch clauses, raises in a handler, conditional expressions, abstract
   // classes and base classes they flag are few files and commits, and more than one in twenty of their kind.
   'broad-catch', 'lost-cause', 'nested-ternary', 'speculative-interface', 'base-names-derived',
+  ...FIELD_ADVISORY,
 ]));
 
 // Rules that fail in the languages they were calibrated on and are advice in a language the gate has only now extended them to, because

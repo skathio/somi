@@ -137,13 +137,14 @@ for (const doc of ['docs/configuration.md', 'docs/ARCHITECTURE.md']) {
   });
 }
 
-test('every version file says 5.5.0', () => {
-  assert.equal(read('VERSION').trim(), VERSION);
-  for (const f of ['package.json', '.claude-plugin/plugin.json', '.copilot-extension/extension.json']) assert.equal(json(f).version, VERSION, f);
-  assert.equal(json('package-lock.json').version, VERSION);
-  assert.equal(json('package-lock.json').packages[''].version, VERSION);
-  for (const p of json('.claude-plugin/marketplace.json').plugins) assert.equal(p.version, VERSION, 'plugin marketplace');
-  for (const p of json('.copilot-extension/marketplace.json').extensions) assert.equal(p.version, VERSION, 'extension marketplace');
+test('every version file says one 5.5 release', () => {
+  const current = read('VERSION').trim();
+  assert.match(current, /^5\.5\.\d+$/);
+  for (const f of ['package.json', '.claude-plugin/plugin.json', '.copilot-extension/extension.json']) assert.equal(json(f).version, current, f);
+  assert.equal(json('package-lock.json').version, current);
+  assert.equal(json('package-lock.json').packages[''].version, current);
+  for (const p of json('.claude-plugin/marketplace.json').plugins) assert.equal(p.version, current, 'plugin marketplace');
+  for (const p of json('.copilot-extension/marketplace.json').extensions) assert.equal(p.version, current, 'extension marketplace');
 });
 
 test('CHANGELOG.md has a dated 5.5.0 entry', () => {

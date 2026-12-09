@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { report } from '../scripts/lib/quality/findings.mjs';
+import { FIELD_ADVISORY, report } from '../scripts/lib/quality/findings.mjs';
 import { resolveLimits } from '../scripts/lib/quality/limits.mjs';
 import { REPO } from './helpers.mjs';
 
@@ -107,10 +107,18 @@ test('a new check over 5% on a corpus is advice in every language, and its findi
   }
 });
 
-test('a new check at most 5% on every corpus it applies to fails a change in its languages', () => {
-  const low = [...Map.groupBy(theRecord(), (r) => r.rule)].filter(([, mine]) => mine.every(atMost5)).map(([rule]) => rule);
+test('a new check at most 5% on every corpus it applies to fails a change in its languages, unless projects showed it failing sound code', () => {
+  const low = [...Map.groupBy(theRecord(), (r) => r.rule)].filter(([, mine]) => mine.every(atMost5)).map(([rule]) => rule)
+    .filter((rule) => !FIELD_ADVISORY.includes(rule));
   for (const rule of low) {
     for (const language of languagesOf(rule)) assert.equal(placeOf(rule, language), 'fails', `${rule} is at most 5% everywhere, in ${language}`);
+  }
+});
+
+test('a check made advice on field reports advises in every language it applies to, and only such checks are listed', () => {
+  assert.deepEqual([...FIELD_ADVISORY], ['dependency-spread']);
+  for (const rule of FIELD_ADVISORY) {
+    for (const language of languagesOf(rule)) assert.equal(placeOf(rule, language), 'advises', `${rule} in ${language}`);
   }
 });
 

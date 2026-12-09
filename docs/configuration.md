@@ -65,6 +65,8 @@ In C# the interface and type-switch limits fail as they do elsewhere, while the 
 
 5.5.0 adds 55 checks from the 2026-12 code quality research. Each was measured on the gate's calibration projects, in [the calibration record](../benchmarks/quality/records/calibration-2026-12.md). A check **fails** a change only when it flagged at most 5% of what it checks there, counted in its own unit and in files, and of recent commits, on every corpus it applies to. Every other check is **advice**: always reported, never failing a change. Which is which is fixed in the code and is not configuration, so a project cannot turn a failing check into advice.
 
+`dependency-spread` measured under 5% and is still advice, since 5.5.1, because on real projects it failed features built from several components that use the project's own UI library, as if each import were new coupling.
+
 A check with a threshold has one value per level, given as strict / standard / relaxed: strict is the calibrated value, standard is about a third looser, and relaxed is near the 99th percentile of the calibration projects. Like every limit, a project's config may only tighten it.
 
 | Check | Languages | Fails or advises | Limit, strict / standard / relaxed |
@@ -119,7 +121,7 @@ A check with a threshold has one value per level, given as strict / standard / r
 | `numbered-sibling-name` | JavaScript, TypeScript, Python, C# | advice | — |
 | `bare-error` | JavaScript, TypeScript, Python | fails | — |
 | `null-collection` | JavaScript, TypeScript, Python, C# | fails | — |
-| `dependency-spread` | JavaScript, TypeScript, Python | fails | `change.package_files` 3 / 4 / 4 |
+| `dependency-spread` | JavaScript, TypeScript, Python | advice | `change.package_files` 3 / 4 / 4 |
 | `single-use-indirection` | JavaScript, TypeScript, Python, C# | advice | — |
 | `hotspot` | JavaScript, TypeScript, Python, C# | advice | `history.hot_percentile` 90 / 93 / 99 |
 | `co-change` | JavaScript, TypeScript, Python, C# | advice | `history.co_change_support` 3 / 4 / 5, `history.co_change_confidence_percent` 90 / 93 / 99 |

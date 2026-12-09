@@ -10,6 +10,7 @@ import { MIN_QUOTE, SAYS_UNMET, decideAfterReview, isBlocking, markRequested, pa
 import { savePrompt } from '../scripts/lib/prompt.mjs';
 import { pullRequest } from '../scripts/lib/pr.mjs';
 import { prGate, readReviews, recordReviews, reviewPlan } from '../scripts/lib/reviews.mjs';
+import { statePaths } from '../scripts/lib/state.mjs';
 import { ASKED_SECURITY_REVIEW } from '../scripts/lib/workflows.mjs';
 
 const env = { ...process.env, SOMI_GLOBAL_CONFIG: '' };
@@ -511,6 +512,22 @@ test('the pull request text marks a decision the user owns and shows the words i
   const text = JSON.stringify(pr);
   assert.match(text, /Root is trusted by actor name alone\. \(the user's decision: they asked/);
   assert.match(text, /Only the actor root may run a tenants\.\* command/);
+});
+
+test('the pull request text lists only the findings of reviews of this change, not of earlier work on another base', (t) => {
+  const dir = makeRepo(t, SINK_BASE);
+  branch(dir);
+  const ctx = makeCtx(dir);
+  writeFiles(dir, SINK);
+  const earlier = { v: 1, at: '2026-01-01T00:00:00Z', base: 'f'.repeat(40), tree: 'e'.repeat(40), pass: 1, verdicts: [{ agent: 'somi-reviewer', verdict: 'approve-with-comments' }],
+    findings: [{ id: 'r1', agent: 'somi-reviewer', severity: 'Minor', boundary: false, file: 'old/thing.js', line: 1, claim: 'A finding of earlier work.', fingerprint: 'old0' }], blocking: [] };
+  fs.mkdirSync(statePaths(dir, env).dir, { recursive: true });
+  fs.writeFileSync(statePaths(dir, env).reviews, `${JSON.stringify(earlier)}\n`);
+  recordReviews(ctx, { reviews: [review('somi-security-reviewer', [{ id: 's1', severity: 'Minor', boundary: false, file: 'src/app.js', line: 2, claim: 'A finding of this change.', evidence: 'exec(cmd)' }])] });
+  const pr = pullRequest(ctx);
+  assert.equal(pr.ok, true, pr.why);
+  assert.match(pr.text, /A finding of this change\./);
+  assert.doesNotMatch(pr.text, /A finding of earlier work/);
 });
 
 test('the reviewer is pointed at the user\'s words only when SoMi kept some', (t) => {
