@@ -29,15 +29,26 @@ function scriptPackage(spec, { file, files, aliases, workspace }) {
   return NODE_BUILTINS.has(name) || workspace.has(name) ? null : name;
 }
 
-// The names the repository's package.json files give their packages, as they are after the change. At most `cap` files are read; one
-// that does not parse, or whose name is not a string, names nothing.
-function workspaceNames(ctx, cap) {
+const nameIn = (text) => { try { const name = JSON.parse(text)?.name; return typeof name === 'string' ? name : null; } catch { return null; } };
+const folderOf = (file) => (file.includes('/') ? file.slice(0, file.lastIndexOf('/') + 1) : '');
+
+// The names the repository's package.json files give their packages, so that a change cannot exempt a package by naming it. A manifest
+// is read as it was before the change. One the change adds counts only in a project, and only when its folder holds JavaScript or
+// TypeScript code, as a package the change creates or vendors does; in a benchmark it never counts. At most `cap` manifests are read,
+// and one that does not parse, or whose name is not a string, names nothing.
+function workspaceNames(ctx, { cap, familyOf }) {
   const manifests = ctx.repoFiles.filter((f) => f === 'package.json' || f.endsWith('/package.json')).slice(0, cap);
   if (manifests.length === 0) return new Set();
-  const names = [...filesAt(ctx.root, ctx.to, manifests).values()].map((text) => {
-    try { return JSON.parse(text)?.name; } catch { return null; }
+  const touched = manifests.filter((f) => ctx.changedFiles.has(f));
+  const before = touched.length ? filesAt(ctx.root, ctx.from, touched) : new Map();
+  const after = filesAt(ctx.root, ctx.to, manifests.filter((f) => !before.has(f)));
+  const holdsCode = (manifest) => ctx.repoFiles.some((f) => f.startsWith(folderOf(manifest)) && familyOf(f) === 'js');
+  const names = manifests.map((f) => {
+    if (before.has(f)) return nameIn(before.get(f));
+    const added = ctx.changedFiles.has(f);
+    return !added || (ctx.mode !== 'benchmark' && holdsCode(f)) ? nameIn(after.get(f) ?? '') : null;
   });
-  return new Set(names.filter((name) => typeof name === 'string'));
+  return new Set(names.filter(Boolean));
 }
 
 // The package a Python import names, or null for a relative import, the standard library, or a folder or module of the repository.
@@ -60,15 +71,15 @@ export function recordPackages(ctx, { file, family, tree, text }) {
 // The packages one product file imports, by its family's reader.
 const packagesIn = (family, file, text, env) => READERS[family].before({ file }, text, env);
 
-// How many product files imported the package before the change: each file the change left alone as it is, and each file it changed as
-// it was. A file whose text does not name the package is not read, so the count costs a parse only for files that may import it. The
-// files are those `texts` holds, so past its cap the count is low, and the finding errs towards dependency-spread.
+// How many product files imported the package before the change: each file the change left alone as it is, and each file it changed or
+// deleted as it was, so a file the change moves counts once, at its old place. A file whose text does not name the package is not read,
+// so the count costs a parse only for files that may import it. The files left alone are those `texts` holds, so past its cap the count
+// is low, and the finding errs towards dependency-spread.
 async function importersBefore(ctx, { family, name }, { texts, familyOf, env }) {
+  const unchanged = [...texts].filter(([file]) => !ctx.changedFiles.has(file));
   let count = 0;
-  for (const [file, now] of texts) {
-    if (ctx.isTest(file) || familyOf(file) !== family) continue;
-    const text = ctx.changedFiles.has(file) ? ctx.before.get(file) : now;
-    if (typeof text !== 'string' || !text.includes(name)) continue;
+  for (const [file, text] of [...unchanged, ...ctx.before]) {
+    if (ctx.isTest(file) || familyOf(file) !== family || !text.includes(name)) continue;
     if ((await packagesIn(family, file, text, { ...env, file })).includes(name)) count += 1;
   }
   return count;
@@ -82,7 +93,7 @@ async function importersBefore(ctx, { family, name }, { texts, familyOf, env }) 
 export async function scoreDependencySpread(ctx, aliases, { texts = new Map(), familyOf = () => null } = {}) {
   const files = new Set(ctx.repoFiles);
   const own = new Set(ctx.repoFiles.filter((f) => /\.py$/i.test(f)).flatMap((f) => dotted(f)));
-  const workspace = ctx.spread.some((r) => r.family === 'js') ? workspaceNames(ctx, ctx.maxGraphFiles) : new Set();
+  const workspace = ctx.spread.some((r) => r.family === 'js') ? workspaceNames(ctx, { cap: ctx.maxGraphFiles, familyOf }) : new Set();
   const users = new Map();
   const use = (family, name, file) => { const key = `${family}:${name}`; users.set(key, { family, name, files: [...(users.get(key)?.files ?? []), file] }); };
   for (const r of ctx.spread) {
