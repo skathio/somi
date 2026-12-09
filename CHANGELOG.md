@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ## [Unreleased]
 
+## [5.6.0] — 2026-12-09 — feat: dependency-spread tells composition from coupling, and fails again
+
+**Minor — additive.** The gate fails a change again for a third-party package spread past a boundary the project kept, and tells of a spread of a package the project already composes with as advice, in the new check `established-dependency-spread`. A change that 5.5.1 passed can fail on 5.6.0 when it spreads a new package, or an SDK kept behind an adapter, over more files than `change.package_files`. No migration action required.
+
 ### Changed
 
 - **`dependency-spread` tells composition from coupling, and fails again.** A change that makes more files than `change.package_files` import one third-party package is now split by how the project used that package before. If more files than the limit already imported it, the project composes with it directly, as an application does with its framework or UI library, and the finding is `established-dependency-spread`, advice. Otherwise the package is new, or was kept in a few files such as an SDK behind an adapter, and the finding is `dependency-spread`, which fails a change again as it did in 5.5.0. A package that one of the repository's own `package.json` files names, such as a package of a monorepo's workspace, is the project's own code and is not counted: a `package.json` as it was before the change, or one the change adds with code in its folder, and in a benchmark only the first, so a change cannot exempt a package by naming it. Files the change moves count as importers from before it, at their old place. Measured again on the 20 JavaScript, TypeScript and Python calibration projects and on four applications (outline, excalidraw, hoppscotch, netbox): `dependency-spread` reported on at most 0.3% of recent commits on any corpus, and `established-dependency-spread` on 5.6% of the applications'. The record is in `benchmarks/quality/records/calibration-2026-12.md`. Closes the rest of #87.
