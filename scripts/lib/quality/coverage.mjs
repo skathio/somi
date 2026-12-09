@@ -33,14 +33,18 @@ function readReport(ctx, found) {
   }
 }
 
+// A file's text with each CRLF line end read as LF. Git may hold a file with LF and check it out with CRLF (eol=crlf, core.autocrlf), and
+// the two number their lines alike, so a report of either is of the other. A lone CR is left as it is.
+const lf = (text) => (typeof text === 'string' ? text.replace(/\r\n/g, '\n') : text);
+
 // The report is of the working tree, so it says nothing of a change whose files the working tree does not hold as the change has them.
-// Only a plain file is read, so a committed link cannot point the read anywhere else.
+// Line ends alone do not count as a difference. Only a plain file is read, so a committed link cannot point the read anywhere else.
 function notOfChange(ctx, files) {
   const missing = files.filter((file) => !ctx.after.has(file));
   const after = new Map([...ctx.after, ...(missing.length ? filesAt(ctx.root, ctx.to, missing) : [])]);
   return files.some((file) => {
     const full = path.join(ctx.root, file);
-    try { return !fs.lstatSync(full).isFile() || fs.readFileSync(full, 'utf8') !== after.get(file); } catch { return true; }
+    try { return !fs.lstatSync(full).isFile() || lf(fs.readFileSync(full, 'utf8')) !== lf(after.get(file)); } catch { return true; }
   });
 }
 

@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ## [Unreleased]
 
+## [5.5.1] — 2026-12-09 — fix: dependency-spread advises, and coverage reads a CRLF working tree
+
+**Patch — fixes only.** No migration action required.
+
+### Fixed
+
+- **`dependency-spread` is advice, no longer a failing check.** It counts every file a change makes import a package, so a feature built from several components that each use the project's own UI library failed the gate as if each import were new coupling, and the only ways through were pass-through wrappers or merged files. It is still reported in the warnings, for a JavaScript, TypeScript or Python change that makes more than `change.package_files` files import one package. It stays advice until a check that tells composition with an established library from new coupling is built and measured. Which checks fail is still fixed in the code, not configuration.
+
+- **`uncovered-added-lines` reads a report of a CRLF working tree.** Where git holds a file with LF line ends and checks it out with CRLF (`eol=crlf` or `core.autocrlf`), as on Windows, the check compared the two texts as they were and skipped a fresh report as of other files. Line ends alone no longer count as a difference. A working tree that differs in its text, a lone CR included, and a report older than its files are still skipped.
+
 ## [5.5.0] — 2026-12-08 — feat: 55 new quality gate checks from the code quality research, and a code-craft skill
 
 **Minor — additive.** The quality gate is stricter in an additive way, as in 5.4.0: 30 new checks fail a change and 25 are advice. Each reports only on what a change added or touched, so code that was already there is not failed on day one. No migration action required.

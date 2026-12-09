@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { report } from '../scripts/lib/quality/findings.mjs';
+import { FIELD_ADVISORY, report } from '../scripts/lib/quality/findings.mjs';
 import { qualityGate } from '../scripts/lib/quality/gate.mjs';
 import { limitsFor } from '../scripts/lib/quality/limits.mjs';
 import { parseSource } from '../scripts/lib/quality/parse.mjs';
@@ -273,7 +273,8 @@ test('a new check fails a change only when its units, its files and its commits 
   for (const [rule, rows] of checks) {
     const verdict = rows.every((r) => r.highest <= 5 && r.commits <= 5) ? 'fails' : 'advice';
     assert.deepEqual(rows.map((r) => r.verdict), rows.map(() => verdict), `${rule} in the record`);
-    assert.equal(placeOf(rule, null), verdict, `${rule} in the gate`);
+    // A check projects showed failing sound code is advice whatever its calibration said, and the record keeps what was measured.
+    assert.equal(placeOf(rule, null), FIELD_ADVISORY.includes(rule) ? 'advice' : verdict, `${rule} in the gate`);
   }
 });
 

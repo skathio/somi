@@ -162,6 +162,37 @@ test('a report of a working tree that differs from the change scored is skipped,
   assert.equal(skippedFor(result, RULE).length, 1);
 });
 
+// The change committed with LF line ends, then `worktree` written over the file with the report. Returns the gate's result.
+async function committedThenWritten(t, worktree) {
+  const dir = makeRepo(t, { 'src/app.js': BASE, '.gitignore': '.somi\n' });
+  const from = git(dir, 'rev-parse', 'HEAD');
+  writeFiles(dir, { 'src/app.js': GROWN });
+  git(dir, 'add', '-A');
+  git(dir, '-c', 'user.name=f', '-c', 'user.email=f@example.invalid', 'commit', '-q', '-m', 'grown');
+  const to = git(dir, 'rev-parse', 'HEAD');
+  writeFiles(dir, { 'src/app.js': worktree });
+  writeFiles(dir, { 'coverage/lcov.info': lcov('src/app.js', { 1: 1, 2: 0 }) });
+  return gate(dir, { from, to });
+}
+
+test('a report of a CRLF working tree is scored against the LF change, since only the line ends differ', async (t) => {
+  const result = await committedThenWritten(t, GROWN.replace(/\n/g, '\r\n'));
+  assert.deepEqual(uncovered(result).map((f) => [f.file, f.line]), [['src/app.js', 2]]);
+  assert.deepEqual(skippedFor(result, RULE), []);
+});
+
+test('a CRLF working tree that also differs in its text is still skipped', async (t) => {
+  const result = await committedThenWritten(t, 'export const one = 1;\r\nexport const changed = 9;\r\n');
+  assert.deepEqual(uncovered(result), []);
+  assert.equal(skippedFor(result, RULE).length, 1);
+});
+
+test('a lone CR is a difference in the text, not a line end, and the report is skipped', async (t) => {
+  const result = await committedThenWritten(t, 'export const one = 1;\rexport const two = 2;\n');
+  assert.deepEqual(uncovered(result), []);
+  assert.equal(skippedFor(result, RULE).length, 1);
+});
+
 test('a benchmark draw reads no coverage report', async (t) => {
   const dir = makeRepo(t, { 'src/app.js': BASE, '.gitignore': '.somi\n' });
   const from = git(dir, 'rev-parse', 'HEAD');
