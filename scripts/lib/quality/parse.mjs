@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { firstBranches } from './csharp-preprocess.mjs';
 
 const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'vendor', 'tree-sitter');
 export const MAX_FILE_BYTES = 512 * 1024;
@@ -39,13 +40,27 @@ async function startRuntime() {
   return mod;
 }
 
-async function load(language) {
+async function grammar(language) {
   runtime ??= startRuntime();
   const mod = await runtime;
   if (!grammars.has(language)) grammars.set(language, mod.Language.load(verifiedFile(`tree-sitter-${language}.wasm`)));
+  return { mod, grammar: await grammars.get(language) };
+}
+
+async function load(language) {
+  const { mod, grammar: loaded } = await grammar(language);
   const parser = new mod.Parser();
-  parser.setLanguage(await grammars.get(language));
+  parser.setLanguage(loaded);
   return parser;
+}
+
+// A query is compiled once per grammar and kept: the table of them is fixed, so what they hold in the parser's memory stays bounded.
+const queries = new Map();
+/** A tree-sitter query on one grammar. A pattern that names a node or field the grammar does not have throws here. */
+export function compiledQuery(language, source) {
+  const key = `${language}\0${source}`;
+  if (!queries.has(key)) queries.set(key, grammar(language).then(({ mod, grammar: loaded }) => new mod.Query(loaded, source)));
+  return queries.get(key);
 }
 
 // Where the parser could not follow the code, as [first, last] lines. A grammar can lag a language's newest syntax, so an error far
@@ -58,6 +73,20 @@ function errorRanges(tree) {
   };
   visit(tree.rootNode);
   return out;
+}
+
+// A C# file the parser could not follow as written, parsed as the build that keeps the first branch of each #if (csharp-preprocess.mjs).
+// It is used only when that build has fewer lines the parser could not follow, counting the branches it left out as such lines.
+const linesIn = (ranges) => ranges.reduce((n, [a, b]) => n + b - a + 1, 0);
+
+function firstBuild(parser, text, deadline, asWritten) {
+  if (!/^[ \t]*#[ \t]*if\b/m.test(text)) return null;
+  const { text: first, dropped } = firstBranches(text);
+  const tree = parser.parse(first, null, { progressCallback: () => Date.now() > deadline });
+  if (!tree) return null;
+  const errors = [...errorRanges(tree), ...dropped];
+  if (linesIn(errors) >= linesIn(asWritten)) { tree.delete(); return null; }
+  return { tree, language: 'c-sharp', errors };
 }
 
 /**
@@ -73,6 +102,11 @@ export async function parseSource(file, text) {
   try {
     const tree = parser.parse(text, null, { progressCallback: () => Date.now() > deadline });
     if (!tree) return { unanalyzed: `not parsed within ${PARSE_TIMEOUT_MS} ms` };
-    return { tree, language, errors: tree.rootNode.hasError ? errorRanges(tree) : [] };
+    if (!tree.rootNode.hasError) return { tree, language, errors: [] };
+    const errors = errorRanges(tree);
+    const first = language === 'c-sharp' ? firstBuild(parser, text, deadline, errors) : null;
+    if (!first) return { tree, language, errors };
+    tree.delete();
+    return first;
   } finally { parser.delete(); }
 }

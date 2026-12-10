@@ -4,6 +4,8 @@
 // reads it as Sonar parity: a function nested in another is scored as its own unit, starting at the control-flow nesting around the
 // point where it is defined. Sonar folds it into the outer function, which would score a test file's describe block as one function.
 
+import { conditionCount } from './conditions.mjs';
+
 // The C# and Python grammars' node types sit beside the JavaScript ones. An else-if in C# is an if_statement held directly as the
 // alternative. Python holds every elif and the else as alternatives of the one if, catches with except, and branches with match.
 const FUNCTIONS = new Set(['function_declaration', 'function_expression', 'function', 'arrow_function', 'method_definition', 'generator_function_declaration', 'generator_function',
@@ -44,9 +46,12 @@ function paramCount(node) {
   if (!params) return 0;
   // A Python method's self or cls is how the language passes the object, not an argument a caller gives.
   const receiver = (c, i) => i === 0 && node.type === 'function_definition' && c.type === 'identifier' && (c.text === 'self' || c.text === 'cls');
-  const given = params.namedChildren.filter((c, i) => !NOT_A_PARAMETER.has(c.type) && !receiver(c, i));
+  // A C# params array is the keyword, its type and its name held directly in the list: one parameter, counted once after the rest.
+  const spread = params.children.findIndex((c) => c.type === 'params');
+  const listed = spread < 0 ? params.namedChildren : params.children.slice(0, spread).filter((c) => c.isNamed);
+  const given = listed.filter((c, i) => !NOT_A_PARAMETER.has(c.type) && !receiver(c, i));
   const required = given.filter((c) => !OPTIONAL_PARAMETER.has(c.type)).length;
-  return required + (required < given.length ? 1 : 0);
+  return required + (required < given.length ? 1 : 0) + (spread < 0 ? 0 : 1);
 }
 
 // Names a function takes through destructured parameters: `function f({ a, b, c })` takes three, though it has one parameter. A
@@ -171,6 +176,9 @@ function maxDepth(unit) {
   return max;
 }
 
+// What condition-complexity's count needs from the grammars: where a unit ends, and a binary expression's operator.
+const CONDITION_GRAMMAR = Object.freeze({ isFunction: (n) => FUNCTIONS.has(n.type), operator });
+
 // The control-flow nesting around a node, counted up to the unit that holds it.
 function nestingAt(node) {
   let n = 0;
@@ -181,7 +189,7 @@ function nestingAt(node) {
   return n;
 }
 
-/** Every function in the tree with its metrics: name, kind, lines, cognitive, depth, params and options, oldest-first by position. */
+/** Every function in the tree with its metrics: name, kind, lines, cognitive, depth, params, options and conditions, oldest-first by position. */
 export function unitsOf(tree, { file = '', isTest = false } = {}) {
   const units = [];
   const visit = (node, inherited) => {
@@ -200,6 +208,7 @@ export function unitsOf(tree, { file = '', isTest = false } = {}) {
         // A pytest test names the fixtures it wants as parameters. Nobody passes them, so they are not arguments to count.
         params: isTest && node.type === 'function_definition' ? 0 : paramCount(node),
         options: optionCount(node),
+        conditions: conditionCount(node, CONDITION_GRAMMAR),
         // C# overloads, and a constructor beside its destructor, share a name: the gate tells them apart by this.
         signature: `${node.type}(${(field(node, 'parameters') ?? field(node, 'parameter'))?.text.replace(/\s+/g, ' ') ?? ''})`,
       });
