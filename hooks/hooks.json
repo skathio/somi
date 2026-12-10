@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-hooks.json",
-  "description": "SoMi tripwires: dangerous shell commands, dependency installs, secret and protected-path writes, an audit log, the rules digest, and a copy of the latest prompt for routing. Also applies routed model tiers.",
+  "description": "SoMi tripwires: dangerous shell commands, dependency installs, secret and protected-path writes, an audit log, the rules digest and the code-craft rules, and a copy of the latest prompt for routing. Also applies routed model tiers.",
   "hooks": {
     "SessionStart": [
       {
@@ -8,6 +8,10 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start/inject-digest.mjs\""
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start/inject-craft.mjs\""
           }
         ]
       }

@@ -15,9 +15,9 @@ import { fileURLToPath } from 'node:url';
 // code, and shipped functions far over the quality limits, and the fixes cost more than the low tier saved. The low tier is kept for
 // gathering information and running commands.
 export const WORKFLOWS = Object.freeze({
-  build: { kind: 'code', role: 'build', tier: 'medium', skills: ['testing-checklist'] },
-  debug: { kind: 'code', role: 'debug', tier: 'medium', skills: ['testing-checklist'] },
-  refactor: { kind: 'code', role: 'refactor', tier: 'medium', skills: ['testing-checklist'] },
+  build: { kind: 'code', role: 'build', tier: 'medium', skills: ['testing-checklist', 'code-craft'] },
+  debug: { kind: 'code', role: 'debug', tier: 'medium', skills: ['testing-checklist', 'code-craft'] },
+  refactor: { kind: 'code', role: 'refactor', tier: 'medium', skills: ['testing-checklist', 'code-craft'] },
   upgrade: { kind: 'code', role: 'upgrade', tier: 'medium', skills: ['ci-infra-gotchas'] },
   migrate: { kind: 'code', role: 'migrate', tier: 'medium', skills: ['ci-infra-gotchas'], alwaysReview: true },
   perf: { kind: 'code', role: 'perf', tier: 'medium', skills: ['perf-method'] },
@@ -29,7 +29,7 @@ export const WORKFLOWS = Object.freeze({
   discover: { kind: 'report', role: 'discover', tier: 'medium', skills: [] },
   atlas: { kind: 'report', role: 'atlas', tier: 'medium', skills: [] },
   answer: { kind: 'report', role: 'answer', tier: 'low', skills: [] },
-  review: { kind: 'report', role: 'review', agent: 'somi:somi-reviewer', tier: 'medium', skills: ['testing-checklist'] },
+  review: { kind: 'report', role: 'review', agent: 'somi:somi-reviewer', tier: 'medium', skills: ['testing-checklist', 'code-craft'] },
   'security-review': { kind: 'report', role: 'security-review', agent: 'somi:somi-security-reviewer', tier: 'high', skills: ['secure-coding', 'threat-modeling'] },
   ship: { kind: 'command', tier: 'low' },
   status: { kind: 'direct' },

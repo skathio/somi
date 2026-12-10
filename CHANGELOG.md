@@ -6,6 +6,54 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ## [Unreleased]
 
+## [5.6.0] — 2026-12-09 — feat: dependency-spread tells composition from coupling, and fails again
+
+**Minor — additive.** The gate fails a change again for a third-party package spread past a boundary the project kept, and tells of a spread of a package the project already composes with as advice, in the new check `established-dependency-spread`. A change that 5.5.1 passed can fail on 5.6.0 when it spreads a new package, or an SDK kept behind an adapter, over more files than `change.package_files`. No migration action required.
+
+### Changed
+
+- **`dependency-spread` tells composition from coupling, and fails again.** A change that makes more files than `change.package_files` import one third-party package is now split by how the project used that package before. If more files than the limit already imported it, the project composes with it directly, as an application does with its framework or UI library, and the finding is `established-dependency-spread`, advice. Otherwise the package is new, or was kept in a few files such as an SDK behind an adapter, and the finding is `dependency-spread`, which fails a change again as it did in 5.5.0. A package that one of the repository's own `package.json` files names, such as a package of a monorepo's workspace, is the project's own code and is not counted: a `package.json` outside a skipped folder such as a test fixture, by the name it had before the change, or in a project also by its new name or as one the change adds with code in its folder. In a benchmark only names from before the change count, so a change cannot exempt a package by naming it. Files the change moves count as importers from before it, at their old place. Measured again on the 20 JavaScript, TypeScript and Python calibration projects and on four applications (outline, excalidraw, hoppscotch, netbox): `dependency-spread` reported on at most 0.3% of recent commits on any corpus, and `established-dependency-spread` on 5.6% of the applications'. The record is in `benchmarks/quality/records/calibration-2026-12.md`. Closes the rest of #87.
+
+## [5.5.1] — 2026-12-09 — fix: dependency-spread advises, coverage reads a CRLF working tree, and PR text lists only its own findings
+
+**Patch — fixes only.** No migration action required.
+
+### Fixed
+
+- **`dependency-spread` is advice, no longer a failing check.** It counts every file a change makes import a package, so a feature built from several components that each use the project's own UI library failed the gate as if each import were new coupling, and the only ways through were pass-through wrappers or merged files. It is still reported in the warnings, for a JavaScript, TypeScript or Python change that makes more than `change.package_files` files import one package. It stays advice until a check that tells composition with an established library from new coupling is built and measured. Which checks fail is still fixed in the code, not configuration.
+
+- **`uncovered-added-lines` reads a report of a CRLF working tree.** Where git holds a file with LF line ends and checks it out with CRLF (`eol=crlf` or `core.autocrlf`), as on Windows, the check compared the two texts as they were and skipped a fresh report as of other files. Line ends alone no longer count as a difference. A working tree that differs in its text, a lone CR included, and a report older than its files are still skipped.
+
+- **The pull request text lists only this change's findings.** `somi pr` and `somi_pr` listed every non-blocking finding in the project's review record under Open findings, so each pull request repeated findings from every earlier piece of work. They now list only the reviews of the branch's own base, the same reviews a later review pass counts as its earlier ones.
+
+## [5.5.0] — 2026-12-08 — feat: 55 new quality gate checks from the code quality research, and a code-craft skill
+
+**Minor — additive.** The quality gate is stricter in an additive way, as in 5.4.0: 30 new checks fail a change and 25 are advice. Each reports only on what a change added or touched, so code that was already there is not failed on day one. No migration action required.
+
+### Added
+
+- **55 quality gate checks from the 2026-12 code quality research.** They cover leftover and hasty code (`commented-out-code`, `todo-added`, `empty-function`, `unreachable-code`, `trivial-comment`), errors (`throw-literal`, `broad-catch`, `rethrow-loses-stack`, `lost-cause`, `bare-error`, `async-void`), copies (`identical-branches`, `identical-functions`, `repeated-short-copy`), types and expressions (`explicit-any`, `non-null-assertion`, `condition-complexity`, `nested-ternary`, `magic-number`, `mutable-default`, `null-collection`), names (`scoped-short-name`, `numbered-sibling-name`, `double-negative`, `query-name-writes`), tests (`trivial-assertion`, `sleep-in-test`, `no-test-change`, `uncovered-added-lines`), design (`inheritance-depth`, `degenerate-override`, `interface-widened`, `speculative-interface`, `contract-changed`, `override-arity`, `concrete-override`, `repeated-type-switch`, `module-state`, `shared-code-changed`, `unused-interface-surface`, `unused-private-member`, `base-names-derived`, `export-growth`, `single-use-indirection`, `env-read`, `dependency-spread`), history (`hotspot`, `co-change`) and stylesheets (`css-duplicate-property`, `css-duplicate-selector`, `css-empty-block`, `css-shorthand-override`). The three design checks 5.4.0 left out come back: `class-cohesion` (LCOM4) and `flag-argument` as advice, and dependency direction as `io-import-added`, a module with no I/O import gaining one, which fails a change. Each check was measured on the gate's 12 JavaScript and TypeScript, 8 Python and 3 C# calibration projects, in `benchmarks/quality/records/calibration-2026-12.md`. A check fails a change only when it flagged at most 5% of what it checks at HEAD, counted in its own unit (a catch clause, a function, an override) and in files, and of recent commits, on every corpus it applies to; every other check is advice, always reported and never failing. Which is which is fixed in the code, not configuration. Every check with a threshold has one value per level, strict the calibrated one, standard a third looser and relaxed near the 99th percentile of the calibration projects, and a project's config can only tighten it. The checks that read history read at most the last 1,000 commits, merges counted, and, on a shallow or missing history, say in the warnings that they were skipped and fail nothing. `uncovered-added-lines` runs only when the project has an `lcov.info` or `coverage.xml`, at its root or in a folder above a changed file, as a package of a monorepo writes it. The docs list every check with its languages and whether it fails or advises.
+
+- **Checks that were there reach more languages.** The design guardrails read C#, a new Python import loop is reported, `unused-import` reads JavaScript and TypeScript, `unused-binding` reads Python and C#, the test and catch advice reads Python and C#, `quality.forbid_imports` holds Python and C# imports, and the `repo` report gives the share of product code in each complexity band. Each was measured in its new language, and where its rate there was over 5% it is advice in that language: the C# class and interface limits and a Python import loop.
+
+- **A code-craft skill.** `library/skills/code-craft.md` lists the rules to follow while writing code that the gate cannot see: tests for each error path, no rerun-until-green, independent tests, one level per function, state with one owner, comments kept true. It never outranks the security floor: a defence at a trust boundary stays even when the task does not ask for it. Each rule cites the research entries it rests on, all verified or corrected against their sources. Nine ranked lines that pushed toward less code or were open to reading are left out, because on the benchmark they went with more copied code and fewer strict successes. A session-start hook of its own hands it to the model, so work done without a route follows it too, and the build, refactor, debug and review routes still hand it to the workers and reviewers they start. The digest itself is unchanged.
+
+- **The benchmark record behind it.** Against 5.4.2 on the benchmark's 21 tasks, 5.5.0 had 38 strict successes against 34 at 1.05 times the cost, and a blind review against the skill's rules found about half a broken rule fewer per draw. The gate's own findings per changed line were 1.36 times 5.4.2's, over the 0.8 the upgrade bar allows, mostly tests without an assertion, unused exports and copied code, so 5.5.0 ships at the maintainer's decision. The figures are in `benchmarks/records/quality-5.5.0-2026-12-08.md`.
+
+### Fixed
+
+- **`log-only-catch` fires on C#.** A C# catch whose only statement logs, through `_logger.LogError(...)`, `Log.Error(...)` or `Console.WriteLine(...)`, with the logger name matched in any letter case, is reported as it is in JavaScript. C# calls are a different node, so the rule never saw them.
+
+- **A C# `params` parameter is counted once.**
+
+- **Suppressions the gate missed.** A new C# `#pragma warning disable`, `[SuppressMessage]` or `[UnconditionalSuppressMessage]` that gives no reason, a new `@SuppressWarnings`, and a new `# pylint: skip-file` each count as a suppression.
+
+- **C# code split by `#if` is read.** The C# grammar cannot follow an `#if` that splits a declaration or an expression, such as an `out` kept under `#if` in a type parameter list, or one of two calls chosen by `#if` inside a `return`. Such a file was not analyzed at all wherever a change touched the unreadable lines, and Newtonsoft.Json has 37 of them among its 243 product files. The gate now also reads the build that keeps the first branch of every conditional, with every line where it was, and uses it when it leaves fewer lines unread. A change to a branch it leaves out is still reported as not analyzed. On Newtonsoft.Json at HEAD, 26 files stay unanalyzed, 17 of them only for their left-out branches.
+
+- **The gate no longer slows down on long runs of spaces, stars or one repeated character.** Several new patterns took quadratic or worse time on such input, so one committed file or coverage report could run the gate to its timeout and fail every change. They now read their input once.
+
+- **A deleted test is not a test the change touched.** `no-test-change` counted a test file the change deletes, so a large change that removed a test passed the rule. Only tests the change adds or edits count now.
+
 ## [5.4.3] — 2026-12-07 — fix: staged delivery guards its rule tests on Windows
 
 **Patch — fixes only.** No migration action required.
