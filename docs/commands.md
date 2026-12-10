@@ -24,7 +24,7 @@ On Claude Code each one also answers to its namespaced name, such as `/somi:somi
 
 | Command | Options | What it does |
 |---|---|---|
-| `/somi doctor` | `--host claude` or `--host copilot`, `--profile` | Checks SoMi's setup: the hooks, the sandbox, the tier models and the host. `--profile` prints the recommended sandbox settings. See [Sandbox and trust](sandbox.md) |
+| `/somi doctor` | `--host claude` or `--host copilot`, `--profile` | Checks SoMi's setup: the hooks, the sandbox, the tier models and the host. On Claude Code it reports the advisor (`advisorModel`) and suggests `/advisor` with the high-tier model when none is set. `--profile` prints the recommended sandbox settings. See [Sandbox and trust](sandbox.md) |
 | `/somi check` | `--full` | Runs the quality gate and the project's tests on this change. `--full` checks the whole branch and runs the full suite |
 | `/somi status` | None | Shows the open plan, decisions and findings |
 | `/somi quality` | `--scope commit`, `--scope pr` or `--scope repo` | Scores code against the quality limits: the branch, one commit, or the whole codebase. The agent calls `somi_quality` for it |

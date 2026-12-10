@@ -106,3 +106,20 @@ test('the extension points at a module that exists and exports the entry', async
   assert.equal(typeof lib.registerCopilotWorkflows, 'function');
   assert.match(copilotExtension(REPO), /from '@github\/copilot-sdk\/extension'/);
 });
+
+test('on claude the advisor is reported, the last settings file that sets it wins, and with none the high model is suggested', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'somi-doctor-advisor-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const none = doctor(results(blocked, blocked));
+  assert.equal(none.advisor, null);
+  assert.equal(none.warnings.filter((w) => w.includes('/advisor opus')).length, 1);
+  assert.equal(none.verdict, 'PASS', 'the advisor is advice only');
+  fs.mkdirSync(path.join(dir, '.claude'));
+  fs.writeFileSync(path.join(dir, '.claude', 'settings.json'), JSON.stringify({ advisorModel: 'sonnet' }));
+  fs.writeFileSync(path.join(dir, '.claude', 'settings.local.json'), JSON.stringify({ advisorModel: 'opus' }));
+  const set = doctor(results(blocked, blocked), { root: dir });
+  assert.equal(set.advisor, 'opus');
+  assert.ok(!set.warnings.some((w) => w.includes('/advisor')));
+  assert.equal(doctor(results(blocked, blocked), { root: dir, env: { CLAUDE_CODE_DISABLE_ADVISOR_TOOL: '1' } }).advisor, 'disabled');
+  assert.equal(Object.hasOwn(doctor(results(blocked, blocked), { host: 'copilot' }), 'advisor'), false);
+});

@@ -6,6 +6,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ## [Unreleased]
 
+### Changed
+
+- **The close-open build in `/somi-deliver` runs only when the trace's own tests fail.** The trace now returns `tests_command`, the command that runs only its test file. When it leaves a line open, a low-tier check, `check open lines`, runs that command once, and `close open lines` on the tier above runs only on a non-zero exit, a command that cannot run included. With no command, or with the tests passing, the lines stay open, the run ends `needs-attention` as before, and `trace.close_open_skipped` says why. In the 5.4.0 stage-spend record that build ran in 17 of 20 draws with strict successes unchanged.
+- **Relay stages run at low effort.** Every check, the rule-file copy, `check repro`, each review plan and the shard runs pass `effort: 'low'`, which Copilot receives as `reasoningEffort`. Every stage that judges or writes, the reviewers included, runs at the session's effort.
+
+### Added
+
+- **`somi doctor` reports Claude Code's advisor.** On Claude Code the report has an `advisor` field: `advisorModel` from the user, project and local settings, the later file winning, or `disabled` under `CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1`. With none set and a high-tier model above the session's, a warning suggests `/advisor` with that model. It never changes the verdict.
+- **Deliver's post-build stages each get a leave-one-out test at every new model pin**, described in `docs/ARCHITECTURE.md` and `docs/BENCHMARK.md`. A security-facing stage is removed only on a record that shows no loss on the security tasks.
+
 ## [5.6.0] — 2026-12-09 — feat: dependency-spread tells composition from coupling, and fails again
 
 **Minor — additive.** The gate fails a change again for a third-party package spread past a boundary the project kept, and tells of a spread of a package the project already composes with as advice, in the new check `established-dependency-spread`. A change that 5.5.1 passed can fail on 5.6.0 when it spreads a new package, or an SDK kept behind an adapter, over more files than `change.package_files`. No migration action required.

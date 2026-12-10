@@ -34,7 +34,7 @@ const SCOUTED = { files: ['src/a.js'], test_command: 'node --test', repro_test: 
 const RULES = { file: 'test/rules.test.mjs', command: 'node --test test/rules.test.mjs', rules: ['another organisation\'s document is not_found'] };
 const SEATS = { needed: true, tree: 't', reviewers: [{ agent: 'somi:somi-security-reviewer', model: 'strong', brief: 'Review this diff.' }] };
 // Each stage is answered by the first entry whose label prefix matches; a reviewer, dispatched by its agent name, falls through.
-const answers = ({ paused = () => 0, gateOk = [true], reproFails = true, needed = false, reviewer, plan, built = () => DONE, hardened = { items: [] }, enumerated = { rows: [{ where: 'src/a.js:3', what: 'the name a caller sends looks up a record' }] }, verdicts = { verdicts: [] }, safeVerdicts = { verdicts: [] }, traced = { gaps: [], fixed: [], open: [] } } = {}) => {
+const answers = ({ paused = () => 0, gateOk = [true], reproFails = true, needed = false, reviewer, plan, built = () => DONE, hardened = { items: [] }, enumerated = { rows: [{ where: 'src/a.js:3', what: 'the name a caller sends looks up a record' }] }, verdicts = { verdicts: [] }, safeVerdicts = { verdicts: [] }, traced = { gaps: [], fixed: [], open: [] }, openExit = 1 } = {}) => {
   let gates = 0;
   let builds = 0;
   let probes = 0;
@@ -56,6 +56,8 @@ const answers = ({ paused = () => 0, gateOk = [true], reproFails = true, needed 
     ['build on', (prompt) => built(builds++, prompt)],
     ['repair on', (prompt) => built(builds++, prompt)],
     ['build after trace', (prompt) => built(builds++, prompt)],
+    // The trace's own tests, run before a close-open build: by default they fail, so the build runs.
+    ['check open lines', (prompt) => ({ ran: (prompt.match(/^\d+\. /gm) ?? []).map(() => ({ exit: openExit })) })],
     ['keep rules', (prompt) => ({ ran: (prompt.match(/^\d+\. /gm) ?? []).map(() => ({ exit: 0 })) })],
     // A check reports one exit code per numbered command, and the workflow decides from them.
     // The pause probe, the command after a milestone's checks, exits with what paused gives for the nth probe: 3 is a pause.
@@ -621,13 +623,13 @@ test('once every milestone is built, a fresh medium-tier agent checks the code a
   assert.match(trace.prompt, /add a test that fails, in one new test file, then fix the code until it passes\. Change no behaviour the request states, no existing test, and none of the rule tests in test\/rules\.test\.mjs/);
   assert.match(trace.prompt, /call every command or function this work adds or changes once with each input it takes left out, and once with each of the wrong type, and see that every answer is the one the request or the project's conventions below give\. Do these ordinary cases first/);
   assert.match(trace.prompt, /The request's lines, numbered:\n1: Add an export\.\n2: An export starts with a header row\./);
-  assert.deepEqual(value.trace, { ...traced, unchecked: false, closed_open: [], rules_wrong: [], rebuilt: null });
+  assert.deepEqual(value.trace, { ...traced, unchecked: false, closed_open: [], close_open_skipped: null, rules_wrong: [], rebuilt: null });
   assert.equal(value.status, 'done');
   assert.ok(!labels(calls).includes('build after trace'), 'nothing named wrong, nothing rebuilt');
 });
 
 test('a line the trace could not meet gets one build on the tier above, and the work is done only when that build met it', async () => {
-  const traced = { gaps: ['g'], fixed: [], open: ['the export ignores state'] };
+  const traced = { gaps: ['g'], fixed: [], open: ['the export ignores state'], tests_command: 'node --test test/trace.test.mjs' };
   const closed = await load('deliver-stages').run({ request: 'Add an export', models: MODELS }, answers({ traced }));
   const close = closed.calls.find((c) => c.label === 'close open lines on high');
   assert.equal(close.model, 'strong');
@@ -642,7 +644,7 @@ test('a line the trace could not meet gets one build on the tier above, and the 
 
 test('a line still unmet after the close means the work is not done, and a run that stopped is not traced', async () => {
   const leftOpen = (n, prompt) => (/could not meet these lines/.test(prompt) ? { status: 'done', summary: 's', left: ['state needs a decision'] } : DONE);
-  const unmet = await load('deliver-stages').run({ request: 'Add an export', models: MODELS }, answers({ traced: { gaps: ['g'], fixed: [], open: ['the export ignores state'] }, built: leftOpen }));
+  const unmet = await load('deliver-stages').run({ request: 'Add an export', models: MODELS }, answers({ traced: { gaps: ['g'], fixed: [], open: ['the export ignores state'], tests_command: 'node --test test/trace.test.mjs' }, built: leftOpen }));
   assert.deepEqual(unmet.value.trace.open, ['the export ignores state', 'state needs a decision']);
   assert.equal(unmet.value.status, 'needs-attention');
   assert.equal(unmet.value.stopped, 'a line of the request is still unmet');
@@ -654,6 +656,22 @@ test('a line still unmet after the close means the work is not done, and a run t
   const stopped = await load('deliver-stages').run({ request: 'Add an export', models: MODELS }, answers({ gateOk: [false] }));
   assert.ok(!labels(stopped.calls).includes('trace'));
   assert.equal(stopped.value.trace, null);
+});
+
+test('an open line gets the close-open build only when the trace\'s own tests fail when run, and the result says why it was skipped', async () => {
+  const run = (traced, extra) => load('deliver-stages').run({ request: 'Add an export', models: MODELS }, answers({ traced: { gaps: ['g'], fixed: [], open: ['the export ignores state'], ...traced }, ...extra }));
+  const failing = await run({ tests_command: 'node --test test/trace.test.mjs' });
+  const check = failing.calls.find((c) => c.label === 'check open lines');
+  assert.equal(check.model, 'cheap');
+  assert.match(check.prompt, /1\. node --test test\/trace\.test\.mjs/);
+  assert.ok(labels(failing.calls).includes('close open lines on high'));
+  const passing = await run({ tests_command: 'node --test test/trace.test.mjs' }, { openExit: 0 });
+  assert.ok(!labels(passing.calls).includes('close open lines on high'));
+  assert.equal(passing.value.trace.close_open_skipped, 'the trace\'s tests pass, so no open line is shown unmet');
+  assert.equal(passing.value.stopped, 'a line of the request is still unmet');
+  const none = await run({});
+  assert.ok(!labels(none.calls).includes('check open lines'));
+  assert.equal(none.value.trace.close_open_skipped, 'the trace gave no test command for its open lines');
 });
 
 test('the rule tests hold each rule about a list, a count, a limit or a range at its ends', async () => {
