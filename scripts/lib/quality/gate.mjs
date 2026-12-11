@@ -30,7 +30,7 @@ import { findShortCopies, windowsOf } from './short-copies.mjs';
 import { newShapes, recordShapes, scoreShapes, surfaceOf } from './shapes.mjs';
 import { scoreSlop } from './slop.mjs';
 import { scoreComments, scoreLines } from './suppressions.mjs';
-import { keyOf, scoreTestChange, scoreTotals } from './totals.mjs';
+import { keyOf, recordAdded, scoreTestChange, scoreTestWeight, scoreTotals } from './totals.mjs';
 
 export { exemption, METRICS, MAX_EXEMPTION_DAYS, ruleOf } from './functions.mjs';
 export { scoreComments } from './suppressions.mjs';
@@ -190,6 +190,7 @@ async function scoreParsed(ctx, { file, status, added, hunks, lines, parsed }) {
     return;
   }
   ctx.scored.files += 1;
+  recordAdded(ctx, { file, status, added, lines });
   await scoreCommentRules(ctx, { file, tree: parsed.tree, added, language: parsed.language, test: isTest(file) });
   if (parsed.language === 'css') scoreCss(ctx, file, parsed.tree, added);
   else await scoreCode(ctx, { file, status, added, hunks, lines, ...parsed });
@@ -245,7 +246,7 @@ function aliasesAt(ctx) {
  * Each violation is { rule, file, line, name?, value, limit, before? }.
  */
 export async function qualityGate(root, { from, to, limits, now = new Date().toISOString(), mode = 'project', repoFiles = [], cache = null, maxRepoFiles = MAX_REPO_FILES, maxGraphFiles = MAX_GRAPH_FILES, forbid = [] }) {
-  const ctx = { root, from, to, limits, now, mode, repoFiles, cache, maxRepoFiles, maxGraphFiles, forbid, isTest, coupling: { touched: [], deleted: [], exports: [], removed: [], edited: [], renames: new Map() }, shapes: newShapes(), pyCoupling: { touched: [], deleted: [] }, spread: [], classes: [], productFunctions: 0, productLines: 0, violations: [], warnings: [], exemptions: [], unanalyzed: [], skipped: [], uncovered: [], scored: { files: 0, functions: 0 }, cloneAfter: [], cloneBefore: [], totals: [], moves: { before: [], after: [] }, pyExports: [] };
+  const ctx = { root, from, to, limits, now, mode, repoFiles, cache, maxRepoFiles, maxGraphFiles, forbid, isTest, coupling: { touched: [], deleted: [], exports: [], removed: [], edited: [], renames: new Map() }, shapes: newShapes(), pyCoupling: { touched: [], deleted: [] }, spread: [], classes: [], productFunctions: 0, productLines: 0, added: { product: 0, test: 0, testFiles: 0 }, violations: [], warnings: [], exemptions: [], unanalyzed: [], skipped: [], uncovered: [], scored: { files: 0, functions: 0 }, cloneAfter: [], cloneBefore: [], totals: [], moves: { before: [], after: [] }, pyExports: [] };
   const changed = addedRanges(root, from, to);
   ctx.changedFiles = new Set(changed.keys());
   // The changed code is read up front, a batch at a time. One git process per file was most of the gate's time on a large branch.
@@ -256,6 +257,7 @@ export async function qualityGate(root, { from, to, limits, now = new Date().toI
   scoreTotals(ctx);
   // A test the change deletes is not a test it touched: deleting one is no reason to let untested code through.
   scoreTestChange(ctx, [...changed].filter(([, c]) => !c.status.startsWith('D')).map(([file]) => file));
+  scoreTestWeight(ctx);
   scoreHistory(ctx, changed);
   scoreCoverage(ctx, changed);
   await scoreUnusedExports(ctx, { skipped: SKIPPED, maxFiles: ctx.maxRepoFiles });

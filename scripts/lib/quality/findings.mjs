@@ -18,6 +18,9 @@ const ADVISORY = Object.freeze(new Set([
   // A spread of a package the project already imports in more files than the limit: over 5% of an application's commits, in the
   // record's measurement of the two spread checks, and composition with its framework rather than coupling. See dependency-spread.mjs.
   'established-dependency-spread',
+  // The test-size checks of calibration-2026-12-deliver.md: each reported on over 5% of the JavaScript and TypeScript corpus's recent
+  // commits. Its two disguise checks were at 0% everywhere and fail.
+  'test-heavy-change', 'test-files-added',
 ]));
 
 // Rules that fail in the languages they were calibrated on and are advice in a language the gate has only now extended them to, because

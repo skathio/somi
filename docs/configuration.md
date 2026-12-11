@@ -92,6 +92,10 @@ A check with a threshold has one value per level, given as strict / standard / r
 | `async-void` | C# | fails | — |
 | `inheritance-depth` | JavaScript, TypeScript, Python, C# | fails | `design.inheritance_depth` 5 / 7 / 7 |
 | `no-test-change` | JavaScript, TypeScript, Python, C# | fails | `change.untested_lines` 300 / 400 / 400 |
+| `test-heavy-change` | JavaScript, TypeScript, Python, C# | advice | `change.test_ratio` 3 / 4 / 6 |
+| `test-files-added` | JavaScript, TypeScript, Python, C# | advice | `change.test_files_added` 2 / 3 / 5 |
+| `disguised-condition` | JavaScript, TypeScript | fails | — |
+| `single-item-chain` | JavaScript, TypeScript | fails | — |
 | `css-duplicate-property` | CSS | fails | — |
 | `css-duplicate-selector` | CSS | fails | — |
 | `css-empty-block` | CSS | advice | — |

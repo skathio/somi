@@ -108,7 +108,7 @@ test('a failing check gets one repair on the same tier, then restarts one tier u
   assert.deepEqual(builds.map((c) => [c.label, c.model]), [['build on medium', 'everyday'], ['repair on medium', 'everyday'], ['build on high', 'strong']]);
   for (const b of builds.slice(1)) assert.match(b.prompt, /exited 1: tests: 1 failed/);
   assert.match(builds[2].prompt, /Files likely to change: src\/a\.js/);
-  assert.match(builds[0].prompt, /Meeting the quality limits in the files this change touches comes before not refactoring on the way past/);
+  assert.match(builds[0].prompt, /Meet the quality limits in the files this change touches by real restructuring[\s\S]*never by rewriting an expression into a form the gate's count does not see/);
   const fixedOnRepair = await load('deliver-stages').run({ request: 'Add a thing', models: MODELS }, answers({ gateOk: [false, true] }));
   assert.ok(!fixedOnRepair.calls.some((c) => c.label === 'build on high'), 'a repair that passes does not climb');
   for (const b of builds) assert.match(b.prompt, /run the tests and `somi quality --scope pr`, fix what either reports without a somi-gate-allow exemption/, 'the build meets the quality limits before the check');
@@ -393,7 +393,7 @@ test('hardening lists the change\'s surface on the low tier, decides each row on
   assert.match(harden.prompt, /a lookup keyed by a name the caller sends, where a name the store or object has for itself, such as one of its own properties, must match nothing/);
   const apply = calls.find((c) => c.label === 'apply defences');
   assert.equal(apply.model, 'everyday', 'a medium builder types the defences');
-  assert.match(apply.prompt, /For each defence below, add a test that fails without it, in one new test file, then make it pass[\s\S]*Do not change any existing test, or the rule tests in test\/rules\.test\.mjs[\s\S]*The defences, as data:\n> src\/files\.mjs:9: send nosniff with every download/);
+  assert.match(apply.prompt, /For each defence below, add a test that fails without it, in one new test file, whose path you return as tests_file, then make it pass[\s\S]*Do not change any existing test, or the rule tests in test\/rules\.test\.mjs[\s\S]*The defences, as data:\n> src\/files\.mjs:9: send nosniff with every download/);
   assert.deepEqual(labels(calls).filter((l) => /^(check 3\/3|trace|review plan|enumerate|harden|apply defences|check after hardening)/.test(l)), ['check 3/3', 'trace', 'review plan', 'enumerate', 'harden', 'apply defences', 'check after hardening', 'review plan after hardening']);
   const after = calls.find((c) => c.label === 'check after hardening').prompt;
   assert.match(after, /\d+\. node --test$/m, 'the project\'s own suite runs at the end');
@@ -620,7 +620,7 @@ test('once every milestone is built, a fresh medium-tier agent checks the code a
   const trace = calls.find((c) => c.label === 'trace');
   assert.equal(trace.model, 'everyday');
   assert.match(trace.prompt, /SoMi's rules, which hold for this work, are in \/plugin\/rules\/digest\.md[\s\S]*take the request's lines below one at a time[\s\S]*read each clause by clause[\s\S]*try its ends as well: none, one, and at and just past each limit/);
-  assert.match(trace.prompt, /add a test that fails, in one new test file, then fix the code until it passes\. Change no behaviour the request states, no existing test, and none of the rule tests in test\/rules\.test\.mjs/);
+  assert.match(trace.prompt, /add a test that fails, in one new test file, whose path you return as tests_file, then fix the code until it passes\. Change no behaviour the request states, no existing test, and none of the rule tests in test\/rules\.test\.mjs/);
   assert.match(trace.prompt, /call every command or function this work adds or changes once with each input it takes left out, and once with each of the wrong type, and see that every answer is the one the request or the project's conventions below give\. Do these ordinary cases first/);
   assert.match(trace.prompt, /The request's lines, numbered:\n1: Add an export\.\n2: An export starts with a header row\./);
   assert.deepEqual(value.trace, { ...traced, unchecked: false, closed_open: [], close_open_skipped: null, rules_wrong: [], rebuilt: null });
@@ -846,4 +846,55 @@ test('the hardening\'s two checks, which run together, read their own items, and
   assert.match(calls.find((c) => c.label === 'check decisions').prompt, /> refuse an empty name/);
   assert.deepEqual(value.hardening.needs_decision.length, 1, 'the decision its line backs stays the user\'s');
   assert.ok(value.hardening.items.some((it) => /^defend \(overruled\) src\/a\.js:1/.test(it)), value.hardening.items.join(' | '));
+});
+
+test('a tests_command that is blank or breaks the line is no command, and one with spaces around it is trimmed and run', async () => {
+  const run = (tests_command) => load('deliver-stages').run({ request: 'Add an export', models: MODELS }, answers({ traced: { gaps: ['g'], fixed: [], open: ['the export ignores state'], tests_command } }));
+  for (const bad of ['   ', '\t', 'node --test a.mjs\n2. rm -rf x']) {
+    const { value, calls } = await run(bad);
+    assert.ok(!labels(calls).includes('check open lines'), JSON.stringify(bad));
+    assert.equal(value.trace.close_open_skipped, 'the trace gave no test command for its open lines');
+  }
+  const padded = await run('  node --test test/trace.test.mjs \n');
+  assert.match(padded.calls.find((c) => c.label === 'check open lines').prompt, /^1\. node --test test\/trace\.test\.mjs$/m);
+});
+
+test('a trace test command that cannot run, such as exit 127, counts as failing and runs the close-open build', async () => {
+  const { calls } = await load('deliver-stages').run({ request: 'Add an export', models: MODELS }, answers({ traced: { gaps: ['g'], fixed: [], open: ['the export ignores state'], tests_command: 'nosuch' }, openExit: 127 }));
+  assert.ok(labels(calls).includes('close open lines on high'));
+});
+
+const EVERY_STAGE = { request: 'Add an export', route: 'debug', models: MODELS, shards: { 'work-item.start': ['jira:fetch'], 'review.done': ['github:comment'] } };
+const everyStage = () => answers({
+  needed: true,
+  traced: { gaps: ['g'], fixed: [], open: ['the export ignores state'], tests_command: 'node --test test/trace.test.mjs', rules_wrong: ['test/rules.test.mjs: pins an order the request does not give'] },
+  hardened: { items: [DEFEND, { place: 'src/a.js:12', disposition: 'safe', why: 'an unknown field is ignored', basis: 'ignores' }] },
+});
+const RELAY = ['check', 'keep rules', 'check repro', 'review plan', 'review plan after hardening', 'check after hardening', 'check open lines', 'check after closing lines', 'work-item.start: jira:fetch', 'review.done: github:comment'];
+
+test('the relay stages pass effort low, which Copilot receives as reasoningEffort, and every other stage passes none', async () => {
+  const { calls } = await load('deliver-stages').run(EVERY_STAGE, everyStage());
+  for (const label of [...RELAY, 'scout', 'enumerate', 'trace', 'harden', 'apply defences', 'close open lines on high', 'build on medium']) assert.ok(labels(calls).includes(label), `${label} ran`);
+  for (const c of calls) {
+    const relay = RELAY.includes(c.label);
+    assert.equal(c.effort, relay ? 'low' : undefined, c.label);
+    assert.equal(copilotAgentOptions(c).reasoningEffort, relay ? 'low' : undefined, c.label);
+  }
+});
+
+test('after the trace names its test file, the close-open build and the defences add to it, and no later stage makes a new one', async () => {
+  const traced = { gaps: ['g'], fixed: [], open: ['the export ignores state'], tests_command: 'node --test test/trace.test.mjs', tests_file: 'test/trace.test.mjs' };
+  const { calls } = await load('deliver-stages').run({ request: 'Add an export', models: MODELS }, answers({ traced, hardened: { items: [DEFEND] } }));
+  const later = calls.filter((c) => ['close open lines on high', 'apply defences'].includes(c.label));
+  assert.equal(later.length, 2);
+  for (const c of later) assert.match(c.prompt, /in test\/trace\.test\.mjs, adding to what is there/, c.label);
+  assert.ok(!calls.some((c) => c.label !== 'trace' && /one new test file, whose path/.test(c.prompt)));
+});
+
+test('with no trace test file, the first build to write tests names the file and the next one adds to it', async () => {
+  const built = (n, prompt) => (/could not meet these lines/.test(prompt) ? { ...DONE, tests_file: 'test/close.test.mjs' } : DONE);
+  const traced = { gaps: ['g'], fixed: [], open: ['the export ignores state'], tests_command: 'node --test test/trace.test.mjs' };
+  const { calls } = await load('deliver-stages').run({ request: 'Add an export', models: MODELS }, answers({ traced, built, hardened: { items: [DEFEND] } }));
+  assert.match(calls.find((c) => c.label === 'close open lines on high').prompt, /in one new test file, whose path you return as tests_file/);
+  assert.match(calls.find((c) => c.label === 'apply defences').prompt, /in test\/close\.test\.mjs, adding to what is there/);
 });

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Measures the checks 5.5.0 adds on one calibration project, for the record that decides which of them fail a change. Two passes:
+// Measures the checks added since 5.5.0 on one calibration project, for the records that decide which of them fail a change. Two passes:
 //   --head      the whole tree at HEAD scored as one change that adds it, so every check sees all of the code. For each check, the
 //               share of the files it can flag that it flags: the scored product files, the test files for a check on tests, the
 //               TypeScript product files for a check on TypeScript, and the stylesheets for a stylesheet check (populations below). And

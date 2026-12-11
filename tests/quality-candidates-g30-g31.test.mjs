@@ -93,3 +93,35 @@ test('no-test-change does not count a test the change deletes as a test it touch
   const edited = await qualityGate(dir, { from, to: snapshotTree(dir), limits: limitsFor('pr'), now: '2031-01-01T00:00:00Z', repoFiles: listFiles(dir, snapshotTree(dir)) });
   assert.deepEqual(edited.violations.filter((w) => w.rule === 'no-test-change'), [], 'editing another test passes');
 });
+
+const testLines = (n) => Array.from({ length: n }, (_, i) => `assert.equal(f${i % 7}(1), ${i});`).join('\n') + '\n';
+const productLines = (n) => Array.from({ length: n }, (_, i) => `export const c${i} = ${i};`).join('\n') + '\n';
+const weight = (found) => [...found.violations, ...found.warnings].filter((w) => w.rule === 'test-heavy-change').map((w) => [w.value, w.product, w.limit]);
+
+test('test-heavy-change fires when added test lines pass the ratio times the added product lines, and not at it', async (t) => {
+  assert.deepEqual(weight(await gateOn(t, { 'src/a.js': productLines(20), 'tests/a.test.mjs': testLines(60) })), [], '60 is 3 times 20');
+  assert.deepEqual(weight(await gateOn(t, { 'src/a.js': productLines(20), 'tests/a.test.mjs': testLines(61) })), [[61, 20, 60]]);
+});
+
+test('test-heavy-change waits for 20 added product lines, so a small fix with a thorough test passes', async (t) => {
+  assert.deepEqual(weight(await gateOn(t, { 'src/a.js': productLines(19), 'tests/a.test.mjs': testLines(200) })), []);
+});
+
+test('test-heavy-change is looser at the standard level', async (t) => {
+  const dir = makeRepo(t, { 'README.md': 'fixture\n' });
+  const from = head(dir);
+  writeFiles(dir, { 'src/a.js': productLines(20), 'tests/a.test.mjs': testLines(81) });
+  const to = snapshotTree(dir);
+  const found = await qualityGate(dir, { from, to, limits: limitsFor('pr', 'standard'), now: '2031-01-01T00:00:00Z', repoFiles: listFiles(dir, to) });
+  assert.deepEqual(weight(found), [[81, 20, 80]]);
+});
+
+test('test-files-added fires on a third new test file and not on a second', async (t) => {
+  const files = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`tests/t${i}.test.mjs`, testLines(2)]));
+  const made = async (n) => {
+    const found = await gateOn(t, files(n));
+    return [...found.violations, ...found.warnings].filter((w) => w.rule === 'test-files-added').map((w) => [w.value, w.limit]);
+  };
+  assert.deepEqual(await made(2), []);
+  assert.deepEqual(await made(3), [[3, 2]]);
+});
