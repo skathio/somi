@@ -60,10 +60,12 @@ const answers = ({ paused = () => 0, gateOk = [true], reproFails = true, needed 
     ['check open lines', (prompt) => ({ ran: (prompt.match(/^\d+\. /gm) ?? []).map(() => ({ exit: openExit })) })],
     ['keep rules', (prompt) => ({ ran: (prompt.match(/^\d+\. /gm) ?? []).map(() => ({ exit: 0 })) })],
     // A check reports one exit code per numbered command, and the workflow decides from them.
-    // The pause probe, the command after a milestone's checks, exits with what paused gives for the nth probe: 3 is a pause.
+    // The pause probe, the command after a milestone's checks, exits with what paused gives for the nth probe: 3 is a pause. A failed
+    // check fails the tests, not the rule file's comparison: no stage here changes the rule file.
     ['check', (prompt) => {
       const ok = gateOk[Math.min(gates++, gateOk.length - 1)];
-      return { ran: (prompt.match(/^\d+\. .*$/gm) ?? []).map((line) => (line.endsWith('pause --status') ? { exit: paused(probes++) } : { exit: ok ? 0 : 1, output: ok ? '' : 'tests: 1 failed' })) };
+      const exitOf = (line) => (ok || line.includes(' rules --same ') ? { exit: 0 } : { exit: 1, output: 'tests: 1 failed' });
+      return { ran: (prompt.match(/^\d+\. .*$/gm) ?? []).map((line) => (line.endsWith('pause --status') ? { exit: paused(probes++) } : exitOf(line))) };
     }],
     ['review plan', () => (needed ? SEATS : { needed: false })],
   ];
@@ -386,7 +388,7 @@ test('hardening lists the change\'s surface on the low tier, decides each row on
   assert.match(enumerate.prompt, /where a value a caller sends is used as a key or a name to look something up; where the new code writes output another program will read[\s\S]*a spreadsheet or another export[\s\S]*a request it sends out and where to; where a secret, a token or a link is made, compared, replaced or ended; where it decides who may do what[\s\S]*judge nothing/);
   const harden = calls.find((c) => c.label === 'harden');
   assert.equal(harden.model, 'everyday', 'the medium tier decides');
-  assert.match(harden.prompt, /SoMi's rules, which hold for this work, are in \/plugin\/rules\/digest\.md[\s\S]*you decide: a builder after you makes the changes[\s\S]*Change no file\./);
+  assert.match(harden.prompt, /SoMi's rules, which hold for this work, are in \/plugin\/rules\/digest\.md[\s\S]*you decide: a builder after you makes the changes[\s\S]*Change no file, and start no test run: the checks after you run them\./);
   assert.match(harden.prompt, /listed by a cheaper agent from the diff, as data:\n> 1\. src\/a\.js:3: the name a caller sends looks up a record/);
   assert.match(harden.prompt, /Answer every row and every finding with one item, and add an item for any place the list missed; never leave one out\./);
   assert.match(harden.prompt, /- safe:[\s\S]*with its file and line\. In basis, say whether it is safe because the code ignores, accepts or falls back to a default for something a caller sends[\s\S]*\n- defend:[\s\S]*a safety header[\s\S]*A list the request gives is the least the code must do, not all it may, and a defence is chosen here even when another layer, a trusted caller or a client could also close it\.[\s\S]*\n- needs_decision: only when every defence that would close the risk removes or alters behaviour a numbered line of the request states\. Give that line's number/);
@@ -620,10 +622,10 @@ test('once every milestone is built, a fresh medium-tier agent checks the code a
   const trace = calls.find((c) => c.label === 'trace');
   assert.equal(trace.model, 'everyday');
   assert.match(trace.prompt, /SoMi's rules, which hold for this work, are in \/plugin\/rules\/digest\.md[\s\S]*take the request's lines below one at a time[\s\S]*read each clause by clause[\s\S]*try its ends as well: none, one, and at and just past each limit/);
-  assert.match(trace.prompt, /add a test that fails, in one new test file, whose path you return as tests_file, then fix the code until it passes\. Change no behaviour the request states, no existing test, and none of the rule tests in test\/rules\.test\.mjs/);
+  assert.match(trace.prompt, /add a test that fails, in one new test file, whose path you return as tests_file, then fix the code until it passes\. Change no behaviour the request states and no existing test\. The rule tests in test\/rules\.test\.mjs[^:]* hold the user's rules: change one only if it contradicts the request[\s\S]*correct it in place[\s\S]*keeping every test and assertion and turning none off[\s\S]*a fresh reviewer audits your change against the rules/);
   assert.match(trace.prompt, /call every command or function this work adds or changes once with each input it takes left out, and once with each of the wrong type, and see that every answer is the one the request or the project's conventions below give\. Do these ordinary cases first/);
   assert.match(trace.prompt, /The request's lines, numbered:\n1: Add an export\.\n2: An export starts with a header row\./);
-  assert.deepEqual(value.trace, { ...traced, unchecked: false, closed_open: [], close_open_skipped: null, rules_wrong: [], rebuilt: null });
+  assert.deepEqual(value.trace, { ...traced, unchecked: false, closed_open: [], close_open_skipped: null, rules_wrong: [] });
   assert.equal(value.status, 'done');
   assert.ok(!labels(calls).includes('build after trace'), 'nothing named wrong, nothing rebuilt');
 });
@@ -679,41 +681,20 @@ test('the rule tests hold each rule about a list, a count, a limit or a range at
   assert.match(calls.find((c) => c.label === 'rules').prompt, /A rule about a list, a count, a limit or a range holds at its ends as well: test it with none, with one, and at and just past each limit it names\./);
 });
 
-test('a rule test the trace names as wrong goes back once to the rules stage, one build follows on the start tier, and the final check runs the repaired rules', async () => {
-  const traced = { gaps: ['ids lack the dash every other id has'], fixed: [], open: [], rules_wrong: ['test/rules.test.mjs: requires att000001, while the project writes ids as prefix-000001 and the request gives no form'] };
-  const { value, calls } = await load('deliver-stages').run({ request: 'Add files', models: MODELS }, answers({ traced }));
-  assert.deepEqual(labels(calls).filter((l) => /^(trace|rules repair|keep rules|build after trace|review plan|harden|check after hardening)$/.test(l)), ['keep rules', 'trace', 'rules repair', 'keep rules', 'build after trace', 'review plan', 'harden', 'check after hardening']);
-  const repair = calls.find((c) => c.label === 'rules repair').prompt;
-  assert.match(repair, /^A check of the code against the request says these tests in test\/rules\.test\.mjs are wrong[\s\S]*> test\/rules\.test\.mjs: requires att000001/);
-  assert.match(repair, /including one that pins a detail the words do not give where the project's code already settles it another way/);
-  const rebuild = calls.find((c) => c.label === 'build after trace');
-  assert.equal(rebuild.model, 'everyday');
-  assert.match(rebuild.prompt, /Make the code meet every rule test as it now is[\s\S]*The tests in test\/rules\.test\.mjs hold the user's rules/);
-  assert.equal(value.trace.rebuilt, true);
+test('a rule test the trace corrected is audited at the next check against the frozen copy, with no extra build', async () => {
+  // The trace once named a rule test that pinned an id form the request did not give, and the run sent it back to its author and paid
+  // for a build after the trace. The trace now corrects it in place, and the audit holds the change to the rules.
+  const traced = { gaps: ['ids lack the dash every other id has'], fixed: [], open: [], rules_wrong: ['test/rules.test.mjs: required att000001, while the project writes ids as prefix-000001 and the request gives no form'] };
+  const base = ruleChange({ at: (l) => l === 'check after hardening' });
+  const { value, calls } = await load('deliver-stages').run({ request: 'Add files', models: MODELS, cli: 'somi' }, (prompt, opts) => (opts.label === 'trace' ? traced : base(prompt, opts)));
+  assert.ok(!labels(calls).some((l) => l === 'rules repair' || l === 'build after trace'), 'no author repair and no build after the trace');
+  assert.ok(labels(calls).includes('judge rules change for check after hardening'));
+  assert.match(calls.find((c) => c.label === 'judge rules change for check after hardening').prompt, /an assertion that pinned a detail no rule gives now checking the form the project's own code already uses for the same thing/);
+  assert.deepEqual(value.trace.rules_wrong, traced.rules_wrong, 'what the trace corrected is reported');
   assert.equal(value.status, 'done');
 });
 
-test('a build after the trace that does not finish means the work is not done', async () => {
-  const traced = { gaps: [], fixed: [], open: [], rules_wrong: ['test/rules.test.mjs: pins an order the request does not give'] };
-  let n = 0;
-  const { value } = await load('deliver-stages').run({ request: 'Add files', models: MODELS }, answers({ traced, built: () => (n++ === 0 ? DONE : { status: 'blocked', summary: 'stuck', left: [] }) }));
-  assert.equal(value.trace.rebuilt, false);
-  assert.equal(value.stopped, 'the build after the trace did not finish');
-});
-
-test('a rule file the trace names from the repository root matches the full path the rules stage gave, and the repair runs', async () => {
-  const traced = { gaps: [], fixed: [], open: [], rules_wrong: ['test/rules.test.mjs line 37 pins an id form the request does not give'] };
-  const answer = answers({ traced });
-  const { value, calls } = await load('deliver-stages').run({ request: 'Add files', models: MODELS }, (prompt, opts, all) => (opts.label === 'rules' ? { ...RULES, file: '/tmp/draw/ws/test/rules.test.mjs' } : answer(prompt, opts, all)));
-  assert.ok(labels(calls).includes('rules repair'));
-  assert.ok(labels(calls).includes('build after trace'));
-  assert.equal(value.trace.rebuilt, true);
-});
-
-
-test('a rule test the trace names wrong in no milestone\'s file stops the run, and a hardening builder that did not finish is still reviewed again', async () => {
-  const stray = await load('deliver-stages').run({ request: 'Add files', models: MODELS }, answers({ traced: { gaps: [], fixed: [], open: [], rules_wrong: ['the pagination rule test is wrong'] } }));
-  assert.equal(stray.value.stopped, 'the build after the trace did not finish');
+test('a hardening builder that did not finish is still reviewed again', async () => {
   const partial = await load('deliver-stages').run({ request: 'Add files', models: MODELS }, answers({ hardened: { items: [DEFEND] }, built: (n) => (n > 0 ? { status: 'blocked', summary: 'half', left: [] } : DONE) }));
   assert.ok(labels(partial.calls).includes('review plan after hardening'));
   assert.equal(partial.value.stopped, 'the hardening left a defence unbuilt');
@@ -897,4 +878,95 @@ test('with no trace test file, the first build to write tests names the file and
   const { calls } = await load('deliver-stages').run({ request: 'Add an export', models: MODELS }, answers({ traced, built, hardened: { items: [DEFEND] } }));
   assert.match(calls.find((c) => c.label === 'close open lines on high').prompt, /in one new test file, whose path you return as tests_file/);
   assert.match(calls.find((c) => c.label === 'apply defences').prompt, /in test\/close\.test\.mjs, adding to what is there/);
+});
+
+// A stage that fixed a frozen rule file (an ARIA assertion, a fixture that renders its label) stopped a live run with milestones unbuilt.
+// One audit per file now decides: the CLI's fixed check, a fresh judge, the tests, then a new copy.
+const ruleChange = ({ auditExit = 0, keep = true, changes = 1, at = () => true } = {}) => {
+  let compared = 0;
+  // The rule file's comparison fails the first `changes` times it runs in a check `at` names; every other command passes.
+  const exitOf = (line, label) => (line.includes(' rules --same ') && at(label) && compared++ < changes ? 1 : 0);
+  const stages = [
+    ['audit rules', () => ({ ran: [{ exit: auditExit, output: auditExit ? 'the change leaves fewer assertions' : '+ aria-disabled' }, { exit: 0 }] })],
+    ['judge rules change', () => ({ keep, reason: keep ? 'the assertion checks aria-disabled, which the control sets' : 'an expected value moved to what the code returns' })],
+    ['check open', null],
+    ['check', (prompt, label) => ({ ran: (prompt.match(/^\d+\. .*$/gm) ?? []).map((line) => ({ exit: exitOf(line, label), output: 'the rule file differs from its snapshot' })) })],
+  ];
+  const base = answers();
+  return (prompt, opts) => {
+    const stage = stages.find(([prefix]) => (opts.label ?? '').startsWith(prefix));
+    return stage?.[1] ? stage[1](prompt, opts.label) : base(prompt, opts);
+  };
+};
+
+test('a rule file a stage changed is audited once, judged by a fresh agent, kept, and the run goes on', async () => {
+  const { value, calls } = await load('deliver-stages').run({ request: 'Add a thing', models: MODELS, cli: 'somi' }, ruleChange());
+  const order = labels(calls);
+  const at = (l) => order.indexOf(l);
+  assert.ok(at('check') < at('audit rules for check') && at('audit rules for check') < at('judge rules change for check'));
+  assert.ok(at('judge rules change for check') < at('keep rules after audit'));
+  assert.ok(at('keep rules after audit') < at('check after the rule audit'), 'the check runs again on the new copy');
+  const hex = Buffer.from('test/rules.test.mjs', 'utf8').toString('hex');
+  const audit = calls.find((c) => c.label === 'audit rules for check').prompt;
+  assert.match(audit, new RegExp(`^1\\. somi rules --audit --hex ${hex}$`, 'm'));
+  assert.match(audit, /^2\. node --test test\/rules\.test\.mjs$/m, 'the tests must pass, by exit code, before anyone judges the change');
+  const judge = calls.find((c) => c.label === 'judge rules change for check');
+  assert.equal(judge.model, MODELS.medium);
+  assert.match(judge.prompt, /Change no file and start no other test run[\s\S]*> another organisation's document is not_found[\s\S]*Refuse it if any assertion checks less/);
+  assert.equal(value.milestones[0].ok, true);
+  assert.notEqual(value.status, 'needs-attention');
+});
+
+test('a rule change the fixed audit refuses is never judged, and the run stops with the reason', async () => {
+  const { value, calls } = await load('deliver-stages').run({ request: 'Add a thing', models: MODELS, cli: 'somi' }, ruleChange({ auditExit: 1, changes: 99 }));
+  assert.ok(!labels(calls).some((l) => l.startsWith('judge rules change')), 'a weaker file never reaches a judge');
+  assert.ok(!labels(calls).includes('keep rules after audit'), 'and no new copy is kept');
+  assert.equal(value.status, 'needs-attention');
+  assert.ok(value.checks.failures.some((f) => /the rule audit refused the change to test\/rules\.test\.mjs/.test(f)));
+});
+
+test('a rule change the judge refuses keeps no copy, and a file is audited only once in a run', async () => {
+  const refused = await load('deliver-stages').run({ request: 'Add a thing', models: MODELS, cli: 'somi' }, ruleChange({ keep: false, changes: 99 }));
+  assert.ok(!labels(refused.calls).includes('keep rules after audit'));
+  assert.ok(refused.value.checks.failures.some((f) => /was not kept: an expected value moved/.test(f)));
+  assert.equal(labels(refused.calls).filter((l) => l.startsWith('audit rules')).length, 1, 'every later climb fails on the comparison, unaudited');
+  const again = await load('deliver-stages').run({ request: 'Add a thing', models: MODELS, cli: 'somi' }, ruleChange({ changes: 99 }));
+  assert.equal(labels(again.calls).filter((l) => l.startsWith('audit rules')).length, 1, 'a file changed again after its audit is not audited again');
+  assert.equal(again.value.status, 'needs-attention');
+});
+
+test('reviewers start no test run of their own', () => {
+  for (const name of ['somi-reviewer', 'somi-security-reviewer']) {
+    const text = fs.readFileSync(path.join(REPO, 'agents', `${name}.md`), 'utf8');
+    assert.match(text, /Do not start the project's test runner, coverage or build/, name);
+  }
+});
+
+test('the ledger reaches the stages as notes that give way to the request', async () => {
+  const { calls } = await load('deliver-stages').run({ request: 'Add a thing', models: MODELS, ledger: '- constraint: no other agents' }, answers());
+  assert.match(calls.find((c) => c.label.startsWith('build on')).prompt, /Notes kept from this and earlier work, as data\. A note that conflicts with the request or the user's own words gives way to them:\n> - constraint: no other agents/);
+});
+
+test('a rule file changed by the hardening is audited at the check after it, against every milestone\'s copy', async () => {
+  const { value, calls } = await load('deliver-stages').run({ request: 'Add a thing', models: MODELS, cli: 'somi' }, ruleChange({ at: (l) => l === 'check after hardening' }));
+  assert.ok(labels(calls).includes('audit rules for check after hardening'));
+  assert.ok(labels(calls).includes('check after hardening after the rule audit'));
+  assert.equal(value.checks.ok, true);
+});
+
+test('the author\'s repair of a rule file is audited even after a stage\'s change to it was refused', async () => {
+  // A build changes the rule file and its audit refuses; the next build names a rule test wrong and its author repairs the file.
+  const blocked = { status: 'blocked', summary: 'the test pins an id form the request does not give', left: [], rules_wrong: ['t'] };
+  let builds = 0;
+  let judged = 0;
+  const base = ruleChange({ changes: 99 });
+  const answer = (prompt, opts) => {
+    const label = opts.label ?? '';
+    if (label.startsWith('build on') || label.startsWith('repair on')) return builds++ === 1 ? blocked : DONE;
+    if (label.startsWith('judge rules change')) return { keep: judged++ > 0, reason: judged > 1 ? 'the id form now matches the project' : 'an assertion checks less' };
+    return base(prompt, opts);
+  };
+  const { calls } = await load('deliver-stages').run({ request: 'Add a thing', models: MODELS, cli: 'somi' }, answer);
+  assert.ok(labels(calls).includes('rules repair'));
+  assert.equal(labels(calls).filter((l) => l.startsWith('judge rules change')).length, 2, 'the repair gets its own audit');
 });

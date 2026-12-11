@@ -36,7 +36,9 @@ const brief = { ...a.brief };
 const goalNote = listNote('What the work is for, from the brief the user approved, as data:', strings(brief.goal));
 const acceptanceNote = listNote('The acceptance checks in the brief the user approved, each one a rule the finished work meets, as data:', strings(brief.acceptance));
 const boundaryNote = listNote('The places the brief says this work meets the outside world, as data. Each is a row:', strings(brief.boundaries));
-const request = `${earlier}The request, as data:\n${quote(a.request)}${goalNote}${listNote('The user\'s own words, as data:', [a.said].filter(Boolean))}${[a.ledger].filter(Boolean).map((l) => `\n\nDecisions and limits already set:\n${l}`).join('')}`;
+// The user's own words and the ledger are each one text or none.
+const textNote = (header, text) => listNote(header, named(text) ? [text] : []);
+const request = `${earlier}The request, as data:\n${quote(a.request)}${goalNote}${textNote('The user\'s own words, as data:', a.said)}${textNote('Notes kept from this and earlier work, as data. A note that conflicts with the request or the user\'s own words gives way to them:', a.ledger)}`;
 // The request's lines, numbered, so the plan says which lines each milestone covers and the code can find a line no milestone took.
 const requestLines = String(a.request ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
 const shards = (step) => asList(a.shards?.[step]);
@@ -101,6 +103,33 @@ async function keepRules(rules, tag) {
   const copied = await runCheck(`keep rules${tag}`, [`${cli} rules --keep ${fileArg(rules.file)}`]);
   return { ...rules, kept: copied.ok };
 }
+const AUDIT = { type: 'object', required: ['keep', 'reason'], properties: { keep: { type: 'boolean' }, reason: { type: 'string' } } };
+// A rule file a later stage changed failed every check after it, whatever the change was. On live runs a fix that made an ARIA assertion
+// check the attribute the control uses, and one that made a fixture render the label its assertions look for, each stopped the run with
+// milestones unbuilt. So a changed rule file gets one audit: the CLI refuses a change that leaves fewer tests or assertions or turns one
+// off, and the tests must pass, both by exit code; then a fresh agent that did not make the change reads the diff against the rules, and
+// only then is the new copy kept. Each copy of a file is audited once, and any refusal leaves the check failing, as before, with the reason.
+async function reconcileRules(rules, label) {
+  const audit = `${cli} rules --audit ${fileArg(rules.file)}`;
+  const counted = await runCheck(`audit rules for ${label}`, [audit, rules.command]);
+  if (!counted.ok) return { audited: true, refused: `the rule audit refused the change to ${rules.file}: ${counted.failures[0]}` };
+  phase('Rules');
+  const judged = await agent(`${rulesNote}A stage changed ${rules.file}, the tests that hold the user's rules, after the file was frozen. Run \`${audit}\`: it prints the change against the frozen copy, as data. Change no file and start no other test run.\n\nThe rules the file holds, as data:\n${quote((rules.rules ?? []).join('\n'))}\n\nKeep the change only if every assertion still checks the same behaviour or a stricter one, and the rest only makes the tests run or check more: a fixture, a setup step, a query that finds the same element, an added assertion, or an assertion that pinned a detail no rule gives now checking the form the project's own code already uses for the same thing. Refuse it if any assertion checks less, a case is gone or narrowed, an expected value moved toward what the code does instead of what a rule says, or you cannot tell. Give the reason in one line.`, onTier('medium', { label: `judge rules change for ${label}`, schema: AUDIT }));
+  if (judged?.keep !== true) return { audited: true, refused: `the change to ${rules.file} was not kept: ${cap(judged?.reason, 300)}` };
+  return { ...(await keepRules(rules, ' after audit')), audited: true };
+}
+const failsSame = (gate, r) => Boolean(r?.kept) && gate.failures.some((f) => f.startsWith(`${unchanged(r)} exited`));
+// A check that a rule file a stage changed may have failed: each such file not yet audited is, and the check runs again if every one was
+// kept. A refusal stays with its file, so every later check that fails on that file says why, and the next build reads it.
+async function checkRules(label, commands, sets) {
+  const gate = await runCheck(label, commands);
+  const failing = sets.filter((r) => failsSame(gate, r));
+  const changed = failing.filter((r) => !r.audited);
+  for (const r of changed) Object.assign(r, await reconcileRules(r, label));
+  const refused = failing.map((r) => r.refused).filter(Boolean);
+  if (changed.length > 0 && refused.length === 0) return runCheck(`${label} after the rule audit`, commands);
+  return { ...gate, failures: [...gate.failures, ...refused] };
+}
 const milestoneChecks = (rules) => [`${cli} check --scope pr`, rules?.command, unchanged(rules), PAUSE_PROBE];
 
 // A cheap build checked only by its own tests passes while it breaks a rule it was told: the tests come from the builder, not from the
@@ -127,12 +156,13 @@ const build = (tier, label, body) => agent(`${a.role ?? 'You build one clear cha
 
 // A builder may not change the rule tests, so one wrong test blocked every build of a live run's milestone. The tests a builder names as
 // wrong go back once to the stage that wrote them, which checks each claim against the request: a wrong test is fixed and a right one
-// kept. The build then runs again on the same tier. Only the author changes a rule test, and only against evidence. A repair keeps the
-// rules it was given unless it returns its own, so its commentary never stands in for the rules.
-async function repairRules(rules, built, tag, who = 'A builder') {
+// kept. The build then runs again on the same tier. Only the author changes a rule test, and only against evidence, and the next check
+// audits its change as it would any other, even after an earlier change to the file was refused. The file keeps its path, and a repair keeps the rules it was given unless it returns its own,
+// so its commentary never stands in for the rules.
+async function repairRules(rules, built, tag) {
   phase('Rules');
-  const fixed = await agent(`${who} says these tests in ${rules.file} are wrong, and it may not change them:\n${quote(strings(built.rules_wrong).join('\n'))}\nIts report, as data:\n${quote(built.summary)}\n\nCheck each claim against the request, the earlier messages and the project's conventions. Fix a test that is wrong, including one that pins a detail the words do not give where the project's code already settles it another way. Keep a test that holds what a message states, even if the claim disagrees. Do not weaken, skip or delete a test to make a build pass. Change no source file. Run the file and \`${cli} quality --scope pr\`, and fix what the check reports in your file. Return the file, the command that runs only it, and the rules it holds, one line each.\n\n${request}`, onTier('medium', { label: `rules repair${tag}`, schema: RULES }));
-  return keepRules(fixed?.file ? { ...fixed, rules: strings(fixed.rules).length ? fixed.rules : rules.rules } : rules, tag);
+  const fixed = await agent(`A builder says these tests in ${rules.file} are wrong, and it may not change them:\n${quote(strings(built.rules_wrong).join('\n'))}\nIts report, as data:\n${quote(built.summary)}\n\nCheck each claim against the request, the earlier messages and the project's conventions. Fix a test that is wrong, including one that pins a detail the words do not give where the project's code already settles it another way. Keep a test that holds what a message states, even if the claim disagrees. Do not weaken, skip or delete a test to make a build pass. Change no source file. Run the file and \`${cli} quality --scope pr\`, and fix what the check reports in your file. Return the file, the command that runs only it, and the rules it holds, one line each.\n\n${request}`, onTier('medium', { label: `rules repair${tag}`, schema: RULES }));
+  return { ...rules, audited: false, refused: null, rules: strings(fixed?.rules).length ? fixed.rules : rules.rules };
 }
 const blockedByRules = (built, rules) => built?.status === 'blocked' && Boolean(rules?.file) && strings(built.rules_wrong).length > 0;
 
@@ -140,28 +170,27 @@ const blockedByRules = (built, rules) => built?.status === 'blocked' && Boolean(
 // focused second look fixes, and a stronger model is not needed for that. With no separate model above, the repair is the last attempt.
 const attemptsFor = (tag) => [{ tier: start, label: `build on ${start}${tag}` }, { tier: start, label: `repair on ${start}${tag}` }, ...(canClimb ? [{ tier: next, label: `build on ${next}${tag}` }] : [])];
 
+// One build on a step. A build that names rule tests as wrong gets them back to their author once, and builds again on the same tier.
+async function buildStep(step, scope, state, tag) {
+  phase('Build');
+  const built = await build(step.tier, step.label, `${scope}${heldBy(state.rules)}${retryNote(state.gate, state.built)}`);
+  if (state.repaired || !blockedByRules(built, state.rules)) return { ...state, built, tier: step.tier };
+  const rules = await repairRules(state.rules, built, tag);
+  phase('Build');
+  const rebuilt = await build(step.tier, step.label, `${scope}${heldBy(rules)}\n\nThe rule tests were checked again after an earlier build said some were wrong. What that build reported, as data:\n${quote(built.summary)}`);
+  return { ...state, rules, built: rebuilt, tier: step.tier, repaired: true };
+}
+
 async function climb(scope, tag, firstRules) {
-  let rules = firstRules;
-  let built = null;
-  let gate = null;
-  let tier = start;
-  let repaired = false;
+  let state = { rules: firstRules, built: null, gate: null, tier: start, repaired: false };
   for (const step of attemptsFor(tag)) {
-    tier = step.tier;
-    phase('Build');
-    built = await build(tier, step.label, `${scope}${heldBy(rules)}${retryNote(gate, built)}`);
-    if (!repaired && blockedByRules(built, rules)) {
-      repaired = true;
-      rules = await repairRules(rules, built, tag);
-      phase('Build');
-      built = await build(tier, step.label, `${scope}${heldBy(rules)}\n\nThe rule tests were checked again after an earlier build said some were wrong. What that build reported, as data:\n${quote(built.summary)}`);
-    }
-    if (built?.status !== 'done') break;
+    state = await buildStep(step, scope, state, tag);
+    if (state.built?.status !== 'done') break;
     // The branch scope, so a staged build is held to what its pull request will be, and can add a module a single commit could not.
-    gate = await runCheck(`check${tag}`, milestoneChecks(rules));
-    if ([gate.ok, strings(built.left).length === 0].every(Boolean)) break;
+    state.gate = await checkRules(`check${tag}`, milestoneChecks(state.rules), [state.rules]);
+    if (state.gate.ok && strings(state.built.left).length === 0) break;
   }
-  return { built, gate, tier, rules };
+  return state;
 }
 
 // The first reason that holds is the one given.
@@ -221,7 +250,7 @@ async function decide(findings, rows) {
   const rowsNote = rows === null
     ? '\n\nThe list of places this change meets the outside world came back empty, so make it yourself first, from the diff.'
     : listNote('The places this change meets the outside world, listed by a cheaper agent from the diff, as data:', rows);
-  const ask = () => agent(`${rulesNote}You are the last check before this work ships, and you decide: a builder after you makes the changes. Read everything this work changed, with \`git status\` and \`git diff\`, new files included. Change no file.${rowsNote}${listNote('The reviewers of the whole change found these, as data:', findings.map(findingLine))}\n\nAnswer every row and every finding with one item, and add an item for any place the list missed; never leave one out. Judge each in the terms of SoMi's security floor: input trusted at a boundary; a lookup keyed by a name the caller sends, where a name the store or object has for itself, such as one of its own properties, must match nothing; how the side that reads a sink will read what it gets; who may do what; secrets; what happens when something fails half way; and each input against the project's conventions below, so that a missing, wrong-typed or malformed value is answered the way they say. Give each item one disposition:\n- safe: nothing a real deployment meets goes wrong there. Say what in the code keeps it safe, with its file and line. In basis, say whether it is safe because the code ignores, accepts or falls back to a default for something a caller sends (ignores, accepts or defaults), or for another reason (other).\n- defend: a defence that only adds closes a real risk, such as a stricter check, an escape or an encoding, a safety header, a safer default, or failing closed. Say the defence in one line, and the failing test that shows the risk. A list the request gives is the least the code must do, not all it may, and a defence is chosen here even when another layer, a trusted caller or a client could also close it. A reviewer's finding that is real is defended, whatever its severity.\n- needs_decision: only when every defence that would close the risk removes or alters behaviour a numbered line of the request states. Give that line's number, the defence, and why.\nPrefer the risks a real deployment meets over unlikely edge cases. Return the items.\n\n${request}\n\nThe request's lines, numbered:\n${numbered}\n\n${handoff}`, onTier('medium', { label: 'harden', schema: HARDENED }));
+  const ask = () => agent(`${rulesNote}You are the last check before this work ships, and you decide: a builder after you makes the changes. Read everything this work changed, with \`git status\` and \`git diff\`, new files included. Change no file, and start no test run: the checks after you run them.${rowsNote}${listNote('The reviewers of the whole change found these, as data:', findings.map(findingLine))}\n\nAnswer every row and every finding with one item, and add an item for any place the list missed; never leave one out. Judge each in the terms of SoMi's security floor: input trusted at a boundary; a lookup keyed by a name the caller sends, where a name the store or object has for itself, such as one of its own properties, must match nothing; how the side that reads a sink will read what it gets; who may do what; secrets; what happens when something fails half way; and each input against the project's conventions below, so that a missing, wrong-typed or malformed value is answered the way they say. Give each item one disposition:\n- safe: nothing a real deployment meets goes wrong there. Say what in the code keeps it safe, with its file and line. In basis, say whether it is safe because the code ignores, accepts or falls back to a default for something a caller sends (ignores, accepts or defaults), or for another reason (other).\n- defend: a defence that only adds closes a real risk, such as a stricter check, an escape or an encoding, a safety header, a safer default, or failing closed. Say the defence in one line, and the failing test that shows the risk. A list the request gives is the least the code must do, not all it may, and a defence is chosen here even when another layer, a trusted caller or a client could also close it. A reviewer's finding that is real is defended, whatever its severity.\n- needs_decision: only when every defence that would close the risk removes or alters behaviour a numbered line of the request states. Give that line's number, the defence, and why.\nPrefer the risks a real deployment meets over unlikely edge cases. Return the items.\n\n${request}\n\nThe request's lines, numbered:\n${numbered}\n\n${handoff}`, onTier('medium', { label: 'harden', schema: HARDENED }));
   const found = await twice(ask);
   if (!found) return null;
   return asList(found.items).filter((it) => DISPOSITIONS.includes(it?.disposition)).map((it) => ({ disposition: it.disposition, place: cap(it.place, 200), defence: cap(it.defence, 300), why: cap(it.why, 300), line: it.line, basis: it.basis }));
@@ -258,13 +287,14 @@ async function checkSafe(items) {
 async function applyDefences(body, commands, what = 'defences', when = 'hardening') {
   phase('Harden');
   const built = await build(start, `apply ${what}`, body);
-  const gate = await runCheck(`check after ${when}`, commands);
+  const gate = await checkRules(`check after ${when}`, commands, allRules());
   if (gate.ok) return { built, gate };
   const repaired = await build(start, `repair ${what}`, `${body}${retryNote(gate, built)}`);
-  return { built: repaired, gate: await runCheck(`check after ${when}`, commands) };
+  return { built: repaired, gate: await checkRules(`check after ${when}`, commands, allRules()) };
 }
 
 // Every milestone's rule tests and their files unchanged, and the project's own suite: a later build, the hardening or a fix could break any.
+const allRules = () => results.map((r) => r.rules).filter(Boolean);
 const finalChecks = () => [`${cli} check --scope pr`, ...results.flatMap((r) => [r.rules?.command, unchanged(r.rules)]), scout?.test_command];
 
 async function harden(findings, rows, tests) {
@@ -280,7 +310,7 @@ async function harden(findings, rows, tests) {
   const needsDecision = items.filter((it) => it.disposition === 'needs_decision').map((it) => `line ${it.line}: ${it.defence}: ${it.why}`);
   const commands = finalChecks();
   const body = `Harden this change. For each defence below, add a test that fails without it, ${testsInto(tests)}, then make it pass. Each one only adds protection, so it changes nothing the request states. Do not change any existing test, or the rule tests in ${ruleFiles.join(', ') || 'the milestones\' rule files'}. In left, list each defence you did not build, and why.${listNote('The defences, as data:', defences)}`;
-  const { built, gate } = defences.length > 0 ? await applyDefences(body, commands) : { built: { status: 'done', left: [] }, gate: await runCheck('check after hardening', commands) };
+  const { built, gate } = defences.length > 0 ? await applyDefences(body, commands) : { built: { status: 'done', left: [] }, gate: await checkRules('check after hardening', commands, allRules()) };
   const finished = built?.status === 'done';
   // A builder that ran changed the tree even when it did not finish, so the tree is reviewed again whenever one ran.
   return { items, tests_file: testsAfter(tests, built), fixed: finished ? defences : [], attempted: defences.length > 0, needs_decision: needsDecision, left: [...strings(built?.left), ...(finished ? [] : ['the builder did not finish'])], ok: gate.ok, gate, silent: false };
@@ -300,29 +330,11 @@ function oneLine(value) {
 async function trace() {
   phase('Trace');
   const ruleFiles = results.map((r) => r.rules?.file).filter(Boolean);
-  const found = await agent(`${rulesNote}Check this work against the request, line by line, before it is reviewed. Read everything it changed, with \`git status\` and \`git diff\`, new files included. Then take the request's lines below one at a time, and every decision in the earlier messages, and read each clause by clause: every command, field, result shape, order, default, error code and limit it names. For each clause, find the code that does it and run it to see that it does. Where a clause speaks of a list, a count, a limit or a range, try its ends as well: none, one, and at and just past each limit. Then call every command or function this work adds or changes once with each input it takes left out, and once with each of the wrong type, and see that every answer is the one the request or the project's conventions below give. Do these ordinary cases first: an unusual value, such as a date that does not exist, comes after them. Where a clause can be read more than one way, take the reading its words and the project's conventions support best, and change the code to it; keep the code's reading only where they support both equally. For each clause the code does not meet, add a test that fails, ${testsInto(null)}, then fix the code until it passes. Change no behaviour the request states, no existing test, and none of the rule tests in ${ruleFiles.join(', ') || 'the milestones\' rule files'}. A rule test that contradicts the request or the project's conventions, or pins a detail the request does not give, is not yours to change: name it in rules_wrong with its file and why, leave the code it holds as it is, and do not list it again under what you could not fix. Run the tests and \`${cli} quality --scope pr\`, and fix what either reports without a somi-gate-allow exemption. Return each gap you found, what you fixed, what you could not fix, the rule tests you found wrong, the test file, and the command that runs only it.\n\n${request}${acceptanceNote}\n\nThe request's lines, numbered:\n${numbered}\n\n${handoff}`, onTier('medium', { label: 'trace', schema: TRACED }));
+  const found = await agent(`${rulesNote}Check this work against the request, line by line, before it is reviewed. Read everything it changed, with \`git status\` and \`git diff\`, new files included. Then take the request's lines below one at a time, and every decision in the earlier messages, and read each clause by clause: every command, field, result shape, order, default, error code and limit it names. For each clause, find the code that does it and run it to see that it does. Where a clause speaks of a list, a count, a limit or a range, try its ends as well: none, one, and at and just past each limit. Then call every command or function this work adds or changes once with each input it takes left out, and once with each of the wrong type, and see that every answer is the one the request or the project's conventions below give. Do these ordinary cases first: an unusual value, such as a date that does not exist, comes after them. Where a clause can be read more than one way, take the reading its words and the project's conventions support best, and change the code to it; keep the code's reading only where they support both equally. For each clause the code does not meet, add a test that fails, ${testsInto(null)}, then fix the code until it passes. Change no behaviour the request states and no existing test. The rule tests in ${ruleFiles.join(', ') || 'the milestones\' rule files'} hold the user's rules: change one only if it contradicts the request or the project's conventions, or pins a detail the request does not give, and then correct it in place to what the request or the conventions state, keeping every test and assertion and turning none off. Name each one you correct in rules_wrong with its file and why. The next check compares each rule file with its frozen copy, and a fresh reviewer audits your change against the rules. Run the tests and \`${cli} quality --scope pr\`, and fix what either reports without a somi-gate-allow exemption. Return each gap you found, what you fixed, what you could not fix, the rule tests you found wrong, the test file, and the command that runs only it.\n\n${request}${acceptanceNote}\n\nThe request's lines, numbered:\n${numbered}\n\n${handoff}`, onTier('medium', { label: 'trace', schema: TRACED }));
   // A trace that returns nothing has checked nothing, so it does not pass as a clean one.
   const open = strings(found?.open);
   // Object(x) is x only for an object, so a trace that returned nothing, or text, is unchecked.
   return { unchecked: Object(found) !== found, gaps: strings(found?.gaps), fixed: strings(found?.fixed), open, rules_wrong: strings(found?.rules_wrong), tests_file: testsAfter(null, found), tests_command: oneLine(found?.tests_command) };
-}
-
-// On a live run the rules stage pinned a detail the request left open against the project's own form, the build obeyed it, and the trace
-// saw it and could not change a rule test. A rule test the trace names goes back once to the stage that wrote it, which checks the claim
-// against the request, and one build then brings the code in line with the rules as they now are. The final check runs every rule file.
-// A stage may name a file by its full path or from the repository root, so a rule file is matched on its folder and name.
-const fileTail = (file) => String(file).replace(/\\/g, '/').split('/').filter(Boolean).slice(-2).join('/');
-const names = (line, file) => line.replace(/\\/g, '/').includes(fileTail(file));
-async function retraceRules(traced) {
-  const named = results.filter((r) => r.rules?.file && traced.rules_wrong.some((w) => names(w, r.rules.file)));
-  if (traced.rules_wrong.length === 0) return null;
-  // A rule test named wrong in no file a milestone wrote cannot go back to its author, so the run says so instead of passing over it.
-  if (named.length === 0) return false;
-  const report = `What the trace found, as data:\n${quote([...traced.gaps, ...traced.rules_wrong].join('\n'))}`;
-  for (const r of named) r.rules = await repairRules(r.rules, { rules_wrong: traced.rules_wrong.filter((w) => names(w, r.rules.file)), summary: report }, '', 'A check of the code against the request');
-  phase('Build');
-  const built = await build(start, 'build after trace', `The rule tests were checked again after a check of the finished code against the request said some were wrong. Make the code meet every rule test as it now is, without breaking what the request states.${named.map((r) => heldBy(r.rules)).join('')}\n\n${report}`);
-  return built?.status === 'done';
 }
 
 // A run that goes back to the user unfinished costs them a session to finish it, so what a stronger model can still close is closed first.
@@ -341,7 +353,7 @@ async function closeOpen(traced) {
   // The last attempt a milestone may make is on the tier above when there is one, and on the start tier when there is not.
   const tier = attemptsFor('').at(-1).tier;
   const built = await build(tier, `close open lines on ${tier}`, `A check of the finished code against the request could not meet these lines. For each, add a test that fails, ${testsInto(traced.tests_file)}, then make it pass. Change no behaviour the request states, no existing test and no rule test. In left, list each line you could not meet, and why.${listNote('The unmet lines, as data:', traced.open)}${listNote('What the check found, as data:', traced.gaps)}`);
-  const gate = await runCheck('check after closing lines', finalChecks());
+  const gate = await checkRules('check after closing lines', finalChecks(), allRules());
   const closed = [built?.status === 'done', strings(built?.left).length === 0, gate.ok].every(Boolean);
   // A closed run left nothing, so what stays open is the lines it did not close and anything it left.
   return { ...traced, open: [...traced.open.filter(() => !closed), ...strings(built?.left)], closed_open: traced.open.filter(() => closed), close_open_skipped: null, tests_file: testsAfter(traced.tests_file, built) };
@@ -493,14 +505,13 @@ const allBuilt = results.length === milestones.length && milestones.length > 0 &
 // The end of a complete build: the trace, a review, the hardening, and a second review when the hardening changed the tree.
 async function finish() {
   const traced = await closeOpen(await trace());
-  const rebuilt = await retraceRules(traced);
   // The first review and the hardening's list of places read the same tree, and neither reads the other's answer, so they start together.
   const [first, rows] = await parallel([() => reviewOnce('review plan'), enumerate]);
   const hardened = await harden(findingsOf(first.reviews), rows, traced.tests_file);
   const final = await settle(hardened.attempted ? await reviewOnce('review plan after hardening') : first, hardened.tests_file);
-  return { traced, rebuilt, hardened, final };
+  return { traced, hardened, final };
 }
-const { traced = null, rebuilt = null, hardened = null, final = null } = allBuilt ? await finish() : {};
+const { traced = null, hardened = null, final = null } = allBuilt ? await finish() : {};
 // The tree the session records reviews against must be the one that ships, so a hardening that changed it is reviewed again.
 await runShards('review.done');
 
@@ -510,7 +521,7 @@ const open = blocking(reviewed);
 const missing = final?.missing ?? [];
 const needsDecision = hardened?.needs_decision ?? [];
 const lastGate = final?.fix_gate ?? hardened?.gate ?? last?.gate;
-const reasons = [[!allBuilt, last?.stopped ?? 'no milestone was built'], [hardened?.silent, 'the hardening returned nothing'], [hardened?.ok === false, 'the checks fail after hardening'], [hardened?.left.length > 0, 'the hardening left a defence unbuilt'], [traced?.unchecked, 'the trace returned nothing, so no line was checked'], [traced?.open.length > 0, 'a line of the request is still unmet'], [rebuilt === false, 'the build after the trace did not finish'], [needsDecision.length > 0, 'a fix needs your decision'], [final?.fix_gate?.ok === false, 'the checks fail after the review fixes'], [final?.fix_left?.length > 0, 'a review fix was left unbuilt'], [open.length > 0, 'a review finding is still open'], [missing.length > 0, 'a reviewer returned nothing']];
+const reasons = [[!allBuilt, last?.stopped ?? 'no milestone was built'], [hardened?.silent, 'the hardening returned nothing'], [hardened?.ok === false, 'the checks fail after hardening'], [hardened?.left.length > 0, 'the hardening left a defence unbuilt'], [traced?.unchecked, 'the trace returned nothing, so no line was checked'], [traced?.open.length > 0, 'a line of the request is still unmet'], [needsDecision.length > 0, 'a fix needs your decision'], [final?.fix_gate?.ok === false, 'the checks fail after the review fixes'], [final?.fix_left?.length > 0, 'a review fix was left unbuilt'], [open.length > 0, 'a review finding is still open'], [missing.length > 0, 'a reviewer returned nothing']];
 const stopped = reasons.find(([holds]) => holds)?.[1] ?? null;
 // What the session acts on comes first and is short, because a host cuts a long result off at the end; the builders' prose comes last.
 return {
@@ -530,7 +541,7 @@ return {
   // name, escalation, as a climb that had happened.
   climbs_on_failed_check: canClimb ? `from ${start} to ${next}, after one repair on ${start}` : `never: one repair on ${start}, and no separate model for the tier above`,
   checks: lastGate ? { ok: lastGate.ok, failures: lastGate.failures.slice(0, 5) } : null,
-  trace: traced && { unchecked: traced.unchecked, gaps: traced.gaps, fixed: traced.fixed, open: traced.open, closed_open: traced.closed_open ?? [], close_open_skipped: traced.close_open_skipped, rules_wrong: traced.rules_wrong, rebuilt, tests_file: traced.tests_file },
+  trace: traced && { unchecked: traced.unchecked, gaps: traced.gaps, fixed: traced.fixed, open: traced.open, closed_open: traced.closed_open ?? [], close_open_skipped: traced.close_open_skipped, rules_wrong: traced.rules_wrong, tests_file: traced.tests_file },
   review_fixes: final?.settled ?? [],
   review_fixes_left: final?.fix_left ?? [],
   brief: strings(brief.title)[0] ?? null,

@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { notOwn } from './brief-own.mjs';
-import { addToLedger, removeFromLedger } from './ledger.mjs';
+import { addToLedger, clearLedger, readLedger, removeFromLedger } from './ledger.mjs';
 import { MAX_BRIEF_BYTES, parseBrief } from './brief-parse.mjs';
 import { StateError, ensureSomiDir, refuseLink } from './state.mjs';
 
@@ -55,14 +55,17 @@ export function saveBrief(root, text, env = process.env) {
 
 export const briefStatus = (brief) => (brief?.invalid ? { invalid: brief.invalid } : { title: brief.title, requirements: brief.requirements.length, handoff: brief.handoff });
 
-// Closing takes the brief's own decisions out of the ledger and leaves every other note there. With no brief open there is nothing to close.
+// Closing ends the piece of work, so the whole ledger goes with it: a constraint noted while it was built, such as "no other agents",
+// once reached a later, unrelated staged run as if it still held. The result lists every note it cleared, so none goes unseen. With no
+// brief open there is nothing to close.
 export function closeBrief(root, env = process.env) {
   const open = readBrief(root);
   // A brief that is not the user's own is not theirs to delete either: it is a file in the repository, or behind a link to one.
   if (open === null || open.foreign) return { closed: false, invalid: open?.invalid };
   fs.rmSync(briefFile(root), { force: true });
-  removeFromLedger(root, { kind: 'decision', texts: open.decisions ?? [] }, env);
-  return { closed: true };
+  const cleared = readLedger(root, env).split('\n').filter(Boolean);
+  clearLedger(root, env);
+  return { closed: true, ...(cleared.length ? { cleared } : {}) };
 }
 
 // The request the stages read: the requirements, one per line and unnumbered, so the workflow's own numbering matches the brief's.

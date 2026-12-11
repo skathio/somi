@@ -3,6 +3,7 @@
 // fails the comparison: the guard fails closed.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { StateError } from './state.mjs';
 
@@ -23,33 +24,87 @@ function snapshotPath(cwd, file) {
   return path.resolve(cwd, out);
 }
 
+const readOrNull = (file) => { try { return fs.readFileSync(file); } catch { return null; } };
+// A rule file is read only as a regular file. A link would let the audit count one text while the diff showed another, its target's
+// name, so a link, a folder or a missing file reads as nothing, and every check on it fails closed.
+const readRegular = (file) => { try { return fs.lstatSync(file).isFile() ? fs.readFileSync(file) : null; } catch { return null; } };
+
+// The copy holds the bytes read, so what is kept is what was read, never what a link points at.
 function keepSnapshot(cwd, file) {
+  const bytes = readRegular(path.resolve(cwd, file));
+  if (!bytes) return { kept: false, file, reason: 'the rule file is missing or not a regular file' };
   const to = snapshotPath(cwd, file);
-  fs.copyFileSync(path.resolve(cwd, file), to);
+  fs.writeFileSync(to, bytes);
   return { kept: true, file, snapshot: to };
 }
-
-const readOrNull = (file) => { try { return fs.readFileSync(file); } catch { return null; } };
 
 function compareSnapshot(cwd, file) {
   const to = snapshotPath(cwd, file);
   const copy = readOrNull(to);
   if (!copy) return { same: false, file, reason: 'the snapshot is missing or unreadable' };
-  const now = readOrNull(path.resolve(cwd, file));
-  if (!now) return { same: false, file, reason: 'the rule file is missing or unreadable' };
+  const now = readRegular(path.resolve(cwd, file));
+  if (!now) return { same: false, file, reason: 'the rule file is missing, unreadable or not a regular file' };
   return copy.equals(now) ? { same: true, file } : { same: false, file, reason: 'the rule file differs from its snapshot' };
 }
 
-// What `somi rules` prints and its exit code. Anything that keeps the comparison from proving the file unchanged exits 1: a missing copy,
-// an unreadable file, no repository. A malformed call is refused.
-export function rulesSnapshot(cwd, { keep, same, hex, positionals }) {
-  const file = fileFromArgs({ hex, positionals });
-  if (Boolean(keep) === Boolean(same) || file === null) throw new StateError('rules takes --keep or --same, and one file, after -- or as --hex');
+// What a rule file holds, counted in its text in any of the languages SoMi reads: its test cases, its assertions, and the marks that
+// turn a test off. Counting text, not a parse, means a count can be off by a comment; the audit only asks that none of them move the
+// wrong way, and a fresh reviewer reads the change after it.
+const COUNTS = {
+  tests: /\b(?:it|test)(?:\.each\([^)]*\))?\s*\(|^\s*(?:async\s+)?def\s+test_\w*\s*\(|\[(?:Fact|Theory|Test|TestMethod|TestCase)\b/gm,
+  assertions: /\bexpect(?:\.\w+)?\s*\(|\bassert(?:\.\w+)*\s*[.(]|^\s*assert\s|\bAssert\.\w+\s*\(|\bpytest\.raises\s*\(|\bshould\b/gm,
+  skips: /\.(?:skip|skipIf|only|todo|fixme)\b|['"]?\b(?:skip|todo)['"]?\s*:|\b(?:xit|xdescribe|xtest|fit|fdescribe)\s*\(|@pytest\.mark\.(?:skip|xfail)|@unittest\.(?:skip|expectedFailure)|\bSkip\s*=|\[Ignore\b|\bpytest\.skip\s*\(|\.skipTest\s*\(/gm,
+};
+const countsOf = (text) => Object.fromEntries(Object.entries(COUNTS).map(([k, re]) => [k, (text.match(re) ?? []).length]));
+const MAX_DIFF = 20000;
+
+// The diff of the very bytes the audit counted, written to two files of its own, so git never reads a path a stage could have changed
+// under it, and no local diff driver or text conversion changes what the reviewer reads.
+function diffOf(before, after) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'somi-rules-'));
   try {
-    if (keep) return { value: keepSnapshot(cwd, file), ok: true };
-    const value = compareSnapshot(cwd, file);
-    return { value, ok: value.same };
+    fs.writeFileSync(path.join(dir, 'frozen'), before);
+    fs.writeFileSync(path.join(dir, 'changed'), after);
+    execFileSync('git', ['-c', 'core.fsmonitor=false', 'diff', '--no-index', '--no-color', '--no-ext-diff', '--no-textconv', '--text', '--', 'frozen', 'changed'], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    return '';
+  } catch (e) { if (e.status === 1) return String(e.stdout); throw e; } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
+// The fixed half of reconciling a changed rule file: it refuses a change that leaves fewer test cases or assertions, or more marks that
+// turn a test off, or that is too large to print whole, and prints the change for the reviewer who judges the rest. The counts, the diff
+// and the copy --keep makes all come from one read of a regular file.
+function auditSnapshot(cwd, file) {
+  const to = snapshotPath(cwd, file);
+  const copy = readOrNull(to);
+  const now = readRegular(path.resolve(cwd, file));
+  if (!copy || !now) return { kept: false, file, reason: copy ? 'the rule file is missing, unreadable or not a regular file' : 'the snapshot is missing or unreadable' };
+  const before = countsOf(copy.toString('utf8'));
+  const after = countsOf(now.toString('utf8'));
+  const weaker = [['tests', 'fewer test cases'], ['assertions', 'fewer assertions']].filter(([k]) => after[k] < before[k]).map(([, why]) => why);
+  if (after.skips > before.skips) weaker.push('more tests turned off');
+  // git shows a file holding a NUL byte as binary, with no changed line to judge, so such a file is refused outright.
+  if (now.includes(0)) weaker.push('a NUL byte, which hides the change from the diff');
+  const diff = diffOf(copy, now);
+  // A reviewer judges only what it reads, so a change too large to show whole is refused, not shown in part.
+  if (diff.length > MAX_DIFF) weaker.push(`a change of more than ${MAX_DIFF} characters, too large to show whole`);
+  return { kept: weaker.length === 0, file, before, after, ...(weaker.length ? { reason: `the change leaves ${weaker.join(', ')}` } : {}), diff: diff.slice(0, MAX_DIFF) };
+}
+
+// What `somi rules` prints and its exit code. Anything that keeps the comparison from proving the file unchanged exits 1: a missing
+// copy, an unreadable file, no repository. --audit exits 1 on a change that weakens the file, as well. A malformed call is refused.
+const ACTIONS = { keep: keepSnapshot, same: compareSnapshot, audit: auditSnapshot };
+const okOf = { keep: (v) => v.kept, same: (v) => v.same, audit: (v) => v.kept };
+const failedKey = { keep: 'kept', same: 'same', audit: 'kept' };
+
+export function rulesSnapshot(cwd, { keep, same, audit, hex, positionals }) {
+  const file = fileFromArgs({ hex, positionals });
+  const chosen = Object.entries({ keep, same, audit }).filter(([, on]) => on).map(([name]) => name);
+  if (chosen.length !== 1 || file === null) throw new StateError('rules takes one of --keep, --same or --audit, and one file, after -- or as --hex');
+  const [action] = chosen;
+  try {
+    const value = ACTIONS[action](cwd, file);
+    return { value, ok: okOf[action](value) };
   } catch (e) {
-    return { value: { [keep ? 'kept' : 'same']: false, file, reason: String(e.message ?? e).split('\n')[0] }, ok: false };
+    return { value: { [failedKey[action]]: false, file, reason: String(e.message ?? e).split('\n')[0] }, ok: false };
   }
 }

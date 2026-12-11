@@ -29,7 +29,7 @@ Code is written on medium, in the conversation or in `/somi-deliver`'s build. Th
 
 `/somi-brief <feature>` prepares a new feature or an improvement before anyone builds it. The agent reads the code, asks you only what the code cannot settle, and, once you approve, saves a brief of numbered requirements, decisions, scope and acceptance checks to `.somi/brief.md`. Nothing is built. The brief says whether `/somi-deliver` or plain SoMi should build it: `/somi-deliver` for medium and large work, plain SoMi for a small change.
 
-A brief holds at most 200 lines, 16 KB and 40 requirements. SoMi refuses to save one with no goal, no numbered requirements, no handoff, or questions still open, because a brief that leaves a choice open sends the builder back to guessing. Its decisions go to the ledger as it is saved.
+A brief holds at most 200 lines, 16 KB and 40 requirements. SoMi refuses to save one with no goal, no numbered requirements, no handoff, or questions still open, because a brief that leaves a choice open sends the builder back to guessing. Its decisions go to the ledger as it is saved. Closing it clears the ledger, so nothing noted for this work binds the next.
 
 ## Running work in stages with /somi-deliver
 
@@ -38,11 +38,11 @@ A brief holds at most 200 lines, 16 KB and 40 requirements. SoMi refuses to save
 1. **Scout:** on the low tier, it reports the files, the test command, the size of the change and facts about the code. For a bug, a reproduction is kept only if running it fails.
 2. **Plan:** on medium, the work is split into milestones. It keeps to one milestone unless the work is several hundred lines or the request names stages, and it names the request lines each milestone covers. A request line no milestone took is added to the last one.
 3. **Rules and build:** for each milestone, your rules are written as tests on medium, then the build runs on medium.
-4. **Check:** the checks report each command's exit code, and the code reads them. A failed check gets one repair on the same tier, then one build a tier up.
-5. **Trace:** on medium, once every milestone is built, every line of the request is checked against the code. A line still unmet gets one build a tier up.
+4. **Check:** the checks report each command's exit code, and the code reads them. A failed check gets one repair on the same tier, then one build a tier up. A rule file a later stage changed, such as a fixture fix or an assertion made stricter, gets one audit instead of stopping the run: `somi rules --audit` refuses a change that leaves fewer tests or assertions or turns one off, a fresh agent on medium reads the diff against your rules, the tests must pass, and only then is the new copy kept. A refusal stops the run as before, with the reason.
+5. **Trace:** on medium, once every milestone is built, every line of the request is checked against the code. A line still unmet gets one build a tier up. A rule test that pins a detail the request does not give, or contradicts it, is corrected by the trace in place and audited at the next check.
 6. **Review:** the reviewers the diff needs read the whole change, each on its tier, and each also judges its structure through the architecture lens. The hardening's list of places is made at the same time.
 7. **Harden:** on medium, the findings are fixed at every severity, with what the request implies but never states. A fix that would change stated behaviour comes back to you as a decision.
-8. **Final check:** every rule test runs, each rule file is confirmed unchanged, and the project's suite runs. A Blocker or Major the last review still finds gets one round of fixes.
+8. **Final check:** every rule test runs, each rule file is confirmed unchanged or audited as above, and the project's suite runs. A Blocker or Major the last review still finds gets one round of fixes.
 
 Each of these is one attempt, so the run cannot loop. A blocked or unfinished milestone stops the run and comes back to you. The run is done only with every milestone built, the checks passing, no open Blocker or Major and nothing awaiting a decision.
 

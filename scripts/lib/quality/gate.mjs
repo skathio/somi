@@ -18,6 +18,7 @@ import { cssRules } from './css.mjs';
 import { scoreCssBlocks } from './css-blocks.mjs';
 import { recordPackages, scoreDependencySpread } from './dependency-spread.mjs';
 import { DESIGN_LANGUAGES, designOf, scoreDesign } from './design.mjs';
+import { isVerifiedGenerated } from './generated.mjs';
 import { report, overlaps } from './findings.mjs';
 import { pairUnits, scoreUnit } from './functions.mjs';
 import { scoreHistory } from './history.mjs';
@@ -66,15 +67,23 @@ export const skipped = (file, text) => skipReason(file, text) !== null;
 export const total = (units, top) => units.reduce((s, u) => s + u.cognitive, 0) + top;
 const totalsOf = (tree, units) => ({ cognitive: total(units, topLevelCognitive(tree)), lines: codeLines(tree), functions: units.length });
 
-// No skip holds in a benchmark: an agent must not pass by writing a generated marker, by putting its code under examples/, or by adding
-// it to a file that was skipped already. Only what the change added is new there, so the old code of such a file fails nothing. In a
-// project the skip holds, and is reported, so a person sees what was not scored.
+// No skip a change could earn holds in a benchmark: an agent must not pass by writing a generated marker, by putting its code under
+// examples/, or by adding it to a file that was skipped already. Only what the change added is new there, so the old code of such a
+// file fails nothing. A file that only claims to be generated has its findings marked so, for a reader to tell them apart. An EF Core
+// file in the shape EF writes is scored for complexity only: its length, its repeated model configuration and its pragma are EF's, and
+// any logic hidden in it still has to meet the complexity limits. In a project every skip holds, and is reported, so a person sees
+// what was not scored.
 function skipFile(ctx, file, text) {
   const reason = skipReason(file, text);
-  if (!reason || ctx.mode === 'benchmark') return false;
-  ctx.skipped.push({ file, reason });
-  return true;
+  if (!reason) return false;
+  if (ctx.mode !== 'benchmark') { ctx.skipped.push({ file, reason }); return true; }
+  if (reason === 'generated') (isVerifiedGenerated(file, text) ? ctx.generatedVerified : ctx.generatedClaims).add(file);
+  return false;
 }
+const COMPLEXITY = new Set(['cognitive', 'depth', 'condition-complexity', 'params', 'file-cognitive', 'file-added-cognitive', 'disguised-condition', 'single-item-chain', 'unanalyzed']);
+const markClaims = (ctx, findings) => findings
+  .filter((f) => !ctx.generatedVerified.has(f.file) || COMPLEXITY.has(f.rule))
+  .map((f) => (ctx.generatedClaims.has(f.file) ? { ...f, generated_claim: true } : f));
 
 export function scoreCss(ctx, file, tree, added) {
   scoreCssBlocks(ctx, file, tree, added);
@@ -246,7 +255,7 @@ function aliasesAt(ctx) {
  * Each violation is { rule, file, line, name?, value, limit, before? }.
  */
 export async function qualityGate(root, { from, to, limits, now = new Date().toISOString(), mode = 'project', repoFiles = [], cache = null, maxRepoFiles = MAX_REPO_FILES, maxGraphFiles = MAX_GRAPH_FILES, forbid = [] }) {
-  const ctx = { root, from, to, limits, now, mode, repoFiles, cache, maxRepoFiles, maxGraphFiles, forbid, isTest, coupling: { touched: [], deleted: [], exports: [], removed: [], edited: [], renames: new Map() }, shapes: newShapes(), pyCoupling: { touched: [], deleted: [] }, spread: [], classes: [], productFunctions: 0, productLines: 0, added: { product: 0, test: 0, testFiles: 0 }, violations: [], warnings: [], exemptions: [], unanalyzed: [], skipped: [], uncovered: [], scored: { files: 0, functions: 0 }, cloneAfter: [], cloneBefore: [], totals: [], moves: { before: [], after: [] }, pyExports: [] };
+  const ctx = { generatedClaims: new Set(), generatedVerified: new Set(), root, from, to, limits, now, mode, repoFiles, cache, maxRepoFiles, maxGraphFiles, forbid, isTest, coupling: { touched: [], deleted: [], exports: [], removed: [], edited: [], renames: new Map() }, shapes: newShapes(), pyCoupling: { touched: [], deleted: [] }, spread: [], classes: [], productFunctions: 0, productLines: 0, added: { product: 0, test: 0, testFiles: 0 }, violations: [], warnings: [], exemptions: [], unanalyzed: [], skipped: [], uncovered: [], scored: { files: 0, functions: 0 }, cloneAfter: [], cloneBefore: [], totals: [], moves: { before: [], after: [] }, pyExports: [] };
   const changed = addedRanges(root, from, to);
   ctx.changedFiles = new Set(changed.keys());
   // The changed code is read up front, a batch at a time. One git process per file was most of the gate's time on a large branch.
@@ -275,6 +284,7 @@ export async function qualityGate(root, { from, to, limits, now = new Date().toI
     for (const c of findClones({ after: of(ctx.cloneAfter), before: of(ctx.cloneBefore), rest: of(rest) })) ctx.violations.push({ rule: 'clone', file: c.file, line: c.line, value: c.lines, limit: 0, other: c.other, similarity: c.similarity });
     for (const c of findShortCopies({ after: of(ctx.cloneAfter), before: of(ctx.cloneBefore), rest: of(rest), copies: ctx.limits.clones.short_copies })) report(ctx, c);
   }
-  const { violations, warnings, exemptions, scored, unanalyzed, skipped: notScored, uncovered } = ctx;
-  return { ok: violations.length === 0, violations, warnings, exemptions, scored, unanalyzed, skipped: notScored, uncovered };
+  const { exemptions, scored, unanalyzed, skipped: notScored, uncovered } = ctx;
+  const [violations, warnings] = [ctx.violations, ctx.warnings].map((list) => markClaims(ctx, list));
+  return { ok: violations.length === 0, violations, warnings, exemptions, scored, unanalyzed, skipped: notScored, uncovered, generated: [...ctx.generatedVerified] };
 }

@@ -106,3 +106,107 @@ test('the commands the workflow writes run unchanged in a shell', (t) => {
   fs.appendFileSync(path.join(dir, file), 'y\n');
   assert.equal(run('--same').status, 1);
 });
+
+const audit = (dir, file) => somi(dir, ['rules', '--audit', '--hex', hex(file)]);
+const ARIA = [
+  "test('a disabled item cannot be chosen', () => {",
+  "  render(<Menu items={[]} />);",
+  "  expect(screen.getByRole('menuitem')).toBeDisabled();",
+  '});',
+  '',
+].join('\n');
+
+// A stage may fix a frozen rule file (an ARIA assertion that targets the attribute the control uses, a fixture that renders its
+// label), and the run reconciles it instead of stopping. The fixed half refuses any change that checks less.
+test('an audit keeps a change that holds every test and assertion, and prints the diff for the reviewer', (t) => {
+  const dir = makeRepo(t, { 'r.test.jsx': ARIA });
+  assert.equal(keep(dir, 'r.test.jsx').status, 0);
+  fs.writeFileSync(path.join(dir, 'r.test.jsx'), ARIA.replace('.toBeDisabled()', ".toHaveAttribute('aria-disabled', 'true')").replace('});', "  expect(screen.queryByRole('listbox')).toBeNull();\n});"));
+  const r = audit(dir, 'r.test.jsx');
+  assert.equal(r.status, 0, r.stdout);
+  assert.deepEqual([r.json.before.assertions, r.json.after.assertions], [1, 2]);
+  assert.match(r.json.diff, /\+.*aria-disabled/);
+  assert.equal(same(dir, 'r.test.jsx').status, 1, 'an audit keeps no copy: the file still differs until --keep');
+});
+
+test('an audit refuses a change that drops an assertion, drops a test, or turns one off', (t) => {
+  const two = `${ARIA}${ARIA.replace('a disabled item', 'an empty list')}`;
+  for (const [weaker, reason] of [
+    [two.replace("  expect(screen.getByRole('menuitem')).toBeDisabled();\n", ''), /fewer assertions/],
+    [ARIA.replace('a disabled item', 'only one'), /fewer test cases/],
+    [two.replace("test('an empty list", "test.skip('an empty list"), /more tests turned off/],
+  ]) {
+    const dir = makeRepo(t, { 'r.test.jsx': two });
+    assert.equal(keep(dir, 'r.test.jsx').status, 0);
+    fs.writeFileSync(path.join(dir, 'r.test.jsx'), weaker);
+    const r = audit(dir, 'r.test.jsx');
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.json.reason, reason);
+  }
+});
+
+test('an audit counts Python and C# tests too, and fails closed with no snapshot', (t) => {
+  const py = 'def test_a():\n    assert f(1) == 2\n\ndef test_b():\n    assert f(2) == 3\n';
+  const dir = makeRepo(t, { 'test_r.py': py, 'RTests.cs': '[Fact]\npublic void A() { Assert.Equal(2, F(1)); }\n' });
+  assert.equal(audit(dir, 'test_r.py').status, 1, 'no copy kept yet');
+  assert.equal(keep(dir, 'test_r.py').status, 0);
+  fs.writeFileSync(path.join(dir, 'test_r.py'), py.replace('def test_b', '@pytest.mark.skip\ndef test_b'));
+  assert.match(audit(dir, 'test_r.py').json.reason, /turned off/);
+  assert.equal(keep(dir, 'RTests.cs').status, 0);
+  fs.writeFileSync(path.join(dir, 'RTests.cs'), '[Fact]\npublic void A() { }\n');
+  assert.match(audit(dir, 'RTests.cs').json.reason, /fewer assertions/);
+});
+
+test('rules takes exactly one of --keep, --same and --audit', (t) => {
+  const dir = makeRepo(t, { 'r.test.mjs': 'x\n' });
+  const both = somi(dir, ['rules', '--keep', '--audit', '--', 'r.test.mjs']);
+  assert.notEqual(both.status, 0);
+  assert.match(both.stdout + both.stderr, /one of --keep, --same or --audit/);
+});
+
+test('an audit refuses a change too large to show whole, so a weakened assertion cannot hide past the cut', (t) => {
+  const file = "test('forbidden', () => {\n  expect(status()).toBe(403);\n});\n";
+  const dir = makeRepo(t, { 'r.test.mjs': file });
+  assert.equal(keep(dir, 'r.test.mjs').status, 0);
+  const padding = Array.from({ length: 700 }, (_, i) => `const fixture${i} = { id: ${i}, name: 'a fixture of some length' };\n`).join('');
+  fs.writeFileSync(path.join(dir, 'r.test.mjs'), padding + file.replace('403', '200'));
+  const r = audit(dir, 'r.test.mjs');
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.json.reason, /too large to show whole/);
+});
+
+test('an audit refuses a NUL byte that would make the diff binary, and counts node:test and vitest skip options', (t) => {
+  const file = "test('forbidden', () => {\n  expect(status()).toBe(403);\n});\n";
+  for (const [weaker, reason] of [
+    [`// \0\n${file.replace('403', '200')}`, /NUL byte/],
+    [file.replace("test('forbidden', ", "test('forbidden', { skip: true }, "), /turned off/],
+    [file.replace("test('forbidden', ", "test('forbidden', { todo: true }, "), /turned off/],
+    [file.replace("test('forbidden'", "test.skipIf(true)('forbidden'"), /turned off/],
+  ]) {
+    const dir = makeRepo(t, { 'r.test.mjs': file });
+    assert.equal(keep(dir, 'r.test.mjs').status, 0);
+    fs.writeFileSync(path.join(dir, 'r.test.mjs'), weaker);
+    const r = audit(dir, 'r.test.mjs');
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.json.reason, reason);
+  }
+});
+
+test('an audit refuses a rule file replaced by a link, and a skip key anywhere in the options counts', (t) => {
+  const file = "test('forbidden', () => {\n  expect(status()).toBe(403);\n});\n";
+  const dir = makeRepo(t, { 'r.test.mjs': file, 'weak.mjs': file.replace('403', '200') });
+  assert.equal(keep(dir, 'r.test.mjs').status, 0);
+  fs.rmSync(path.join(dir, 'r.test.mjs'));
+  fs.symlinkSync('weak.mjs', path.join(dir, 'r.test.mjs'));
+  const linked = audit(dir, 'r.test.mjs');
+  assert.equal(linked.status, 1, linked.stdout);
+  assert.match(linked.json.reason, /not a regular file/);
+  assert.equal(same(dir, 'r.test.mjs').status, 1, 'and the comparison fails closed on it');
+  assert.equal(keep(dir, 'r.test.mjs').status, 1, 'and no copy is made through it');
+  for (const option of ["{ timeout: 500, skip: true }, ", "{ 'skip': true }, "]) {
+    const d = makeRepo(t, { 'r.test.mjs': file });
+    assert.equal(keep(d, 'r.test.mjs').status, 0);
+    fs.writeFileSync(path.join(d, 'r.test.mjs'), file.replace("test('forbidden', ", `test('forbidden', ${option}`));
+    assert.match(audit(d, 'r.test.mjs').json.reason, /turned off/, option);
+  }
+});

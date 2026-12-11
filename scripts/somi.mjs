@@ -52,7 +52,7 @@ const USAGE = [
   ['ledger', 'somi ledger --kind decision|constraint|pointer --text T'],
   ['migrate', 'somi migrate                                            imports what is still open from a 4.x .somi/ tree'],
   ['doctor', 'somi doctor [--host claude|copilot] [--profile]         checks the setup and the sandbox; --profile prints the sandbox profile'],
-  ['rules', 'somi rules --keep|--same [--hex HEX | -- FILE]          copies a rule test file aside, or exits 1 unless it still matches the copy'],
+  ['rules', 'somi rules --keep|--same|--audit [--hex HEX | -- FILE]  copies a rule test file aside, exits 1 unless it matches, or audits a change'],
   ['init', 'somi init [--host copilot]                              registers the staged workflow with Copilot CLI, once for every project'],
   ['launch', 'somi launch claude|copilot [args...]                    starts the host with SoMi\'s agent, on the model set for its tier'],
 ];
@@ -203,7 +203,7 @@ function slotCommand(ctx, args) {
 
 // The staged workflow guards a milestone's rule tests with these, by exit code, in any shell.
 function rulesCommand(args) {
-  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { keep: { type: 'boolean' }, same: { type: 'boolean' }, hex: { type: 'string' } } });
+  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { keep: { type: 'boolean' }, same: { type: 'boolean' }, audit: { type: 'boolean' }, hex: { type: 'string' } } });
   const { value, ok } = rulesSnapshot(process.cwd(), { ...values, positionals });
   return printed(value, ok);
 }

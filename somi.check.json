@@ -284,6 +284,9 @@
     "scripts/lib/quality/disguise.mjs": [
       "tests/quality-slop.test.mjs"
     ],
+    "scripts/lib/quality/generated.mjs": [
+      "tests/quality.test.mjs"
+    ],
     "scripts/lib/quality/python.mjs": [
       "tests/quality-python-gate.test.mjs",
       "tests/quality-python.test.mjs",
