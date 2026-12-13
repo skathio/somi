@@ -999,3 +999,9 @@ test('the rules stage writes one table-driven test for a rule that holds for eve
   const { calls } = await load('deliver-stages').run({ request: 'Add an export', models: MODELS }, answers());
   assert.match(calls.find((c) => c.label === 'rules').prompt, /Where one rule holds for every kind, variant or command, write one table-driven test over them, not a test for each\./);
 });
+
+test('the result names each milestone\'s rule file, and the rules stage names file-wide constants for what they hold', async () => {
+  const { value, calls } = await load('deliver-stages').run({ request: 'Add an export', models: MODELS }, answers({ plan: THREE }));
+  assert.deepEqual(value.milestones.map((m) => m.rules_file), ['test/rules.test.mjs', 'test/rules.test.mjs', 'test/rules.test.mjs']);
+  assert.match(calls.find((c) => c.label.startsWith('rules')).prompt, /a constant the whole file uses gets a name that says what it holds, since no builder may rename it later\./);
+});

@@ -9,6 +9,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 ### Changed
 
 - **The rules stage writes one table-driven test for a rule that holds for every kind,** not one test per kind. About two thirds of the test lines a staged run adds are rule tests.
+- **The rules stage names a file-wide constant for what it holds,** since no builder may rename it once the file is frozen. On a recording, a copied `const AT` stayed in every frozen rule file and drew 15 short-name warnings.
+- **A staged run's result names each milestone's rule file** under `milestones[].rules_file`, not only the last one's.
 - **`/somi-brief` hands work to `/somi-deliver` at about 400 changed lines or more, or when the request names stages,** and to plain SoMi below that. It no longer chooses deliver for several modules or many cases at a boundary: on one 180-line change the staged run took 24 minutes and wrote about nine test lines per product line.
 - **A staged build meets the quality limits by restructuring.** Its prompt no longer puts the limits before "not refactoring on the way past". It says to extract a function or simplify a branch, and never to rewrite an expression into a form the gate's count does not see. Every build still runs the gate and fixes what it reports.
 - **A staged run's later stages share one test file.** The trace, the close-open build, the defences and the review fixes add their tests to the file the first of them names, instead of each making a new one. The rules stage's locked file per milestone is unchanged.
