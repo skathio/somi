@@ -625,7 +625,7 @@ test('once every milestone is built, a fresh medium-tier agent checks the code a
   assert.match(trace.prompt, /add a test that fails, in one new test file, whose path you return as tests_file, then fix the code until it passes\. Change no behaviour the request states and no existing test\. The rule tests in test\/rules\.test\.mjs[^:]* hold the user's rules: change one only if it contradicts the request[\s\S]*correct it in place[\s\S]*keeping every test and assertion and turning none off[\s\S]*a fresh reviewer audits your change against the rules/);
   assert.match(trace.prompt, /call every command or function this work adds or changes once with each input it takes left out, and once with each of the wrong type, and see that every answer is the one the request or the project's conventions below give\. Do these ordinary cases first/);
   assert.match(trace.prompt, /The request's lines, numbered:\n1: Add an export\.\n2: An export starts with a header row\./);
-  assert.deepEqual(value.trace, { ...traced, unchecked: false, closed_open: [], close_open_skipped: null, rules_wrong: [] });
+  assert.deepEqual(value.trace, { ...traced, unchecked: false, closed_open: [], close_open_skipped: null, notes: [], rules_wrong: [] });
   assert.equal(value.status, 'done');
   assert.ok(!labels(calls).includes('build after trace'), 'nothing named wrong, nothing rebuilt');
 });
@@ -969,4 +969,33 @@ test('the author\'s repair of a rule file is audited even after a stage\'s chang
   const { calls } = await load('deliver-stages').run({ request: 'Add a thing', models: MODELS, cli: 'somi' }, answer);
   assert.ok(labels(calls).includes('rules repair'));
   assert.equal(labels(calls).filter((l) => l.startsWith('judge rules change')).length, 2, 'the repair gets its own audit');
+});
+
+test('the trace stops the run only on an unmet request line, and its notes reach the user without stopping it', async () => {
+  // A recording found every one of 57 open entries was a note: a reading, a warning or a status. Each had stopped the run.
+  const traced = { gaps: [], fixed: [], open: [], notes: ['quality reports only warnings', 'kept the code\'s reading where the request is silent'] };
+  const { value, calls } = await load('deliver-stages').run({ request: 'Add an export', models: MODELS }, answers({ traced }));
+  assert.equal(value.status, 'done');
+  assert.deepEqual(value.trace.notes, traced.notes);
+  const trace = calls.find((c) => c.label === 'trace');
+  assert.match(trace.prompt, /In open, list only a line of the request the code still does not meet, as line N and why, with a test in your file that fails on it\. A reading you kept where the request is silent, a quality warning, a status or a design note goes in notes, never in open\./);
+  assert.match(trace.schema.properties.open.description, /Only lines of the request the code still does not meet/);
+});
+
+test('a hardening defence declined for a reason stops nothing, unless it needs the maintainer\'s decision', async () => {
+  const declined = (reason) => (n, prompt) => (/Harden this change/.test(prompt) ? { status: 'done', summary: 'built', left: [], declined: [{ defence: 'a role check', reason, why: 'the request defines no roles' }] } : DONE);
+  const scoped = await load('deliver-stages').run({ request: 'Add files', models: MODELS }, answers({ hardened: { items: [DEFEND] }, built: declined('out_of_scope') }));
+  assert.equal(scoped.value.status, 'done');
+  assert.deepEqual(scoped.value.declined, [{ defence: 'a role check', reason: 'out_of_scope', why: 'the request defines no roles' }]);
+  const asked = await load('deliver-stages').run({ request: 'Add files', models: MODELS }, answers({ hardened: { items: [DEFEND] }, built: declined('needs_decision') }));
+  assert.equal(asked.value.stopped, 'a fix needs your decision');
+  assert.ok(asked.value.needs_decision.some((d) => /a role check: the request defines no roles/.test(d)));
+  const apply = asked.calls.find((c) => c.label === 'apply defences').prompt;
+  assert.match(apply, /Test each one through the commands and functions the request names, as a caller would, never through the change's own internal types/);
+  assert.match(apply, /In left, list each defence you tried and could not build, and why\. A defence you did not build because it contradicts the request, needs the maintainer's decision, or is outside the request's scope goes in declined with that reason, never in left\./);
+});
+
+test('the rules stage writes one table-driven test for a rule that holds for every kind', async () => {
+  const { calls } = await load('deliver-stages').run({ request: 'Add an export', models: MODELS }, answers());
+  assert.match(calls.find((c) => c.label === 'rules').prompt, /Where one rule holds for every kind, variant or command, write one table-driven test over them, not a test for each\./);
 });

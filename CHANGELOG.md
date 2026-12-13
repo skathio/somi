@@ -8,6 +8,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ### Changed
 
+- **The rules stage writes one table-driven test for a rule that holds for every kind,** not one test per kind. About two thirds of the test lines a staged run adds are rule tests.
 - **`/somi-brief` hands work to `/somi-deliver` at about 400 changed lines or more, or when the request names stages,** and to plain SoMi below that. It no longer chooses deliver for several modules or many cases at a boundary: on one 180-line change the staged run took 24 minutes and wrote about nine test lines per product line.
 - **A staged build meets the quality limits by restructuring.** Its prompt no longer puts the limits before "not refactoring on the way past". It says to extract a function or simplify a branch, and never to rewrite an expression into a form the gate's count does not see. Every build still runs the gate and fixes what it reports.
 - **A staged run's later stages share one test file.** The trace, the close-open build, the defences and the review fixes add their tests to the file the first of them names, instead of each making a new one. The rules stage's locked file per milestone is unchanged.
@@ -22,6 +23,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 - **Deliver's post-build stages each get a leave-one-out test at every new model pin**, described in `docs/ARCHITECTURE.md` and `docs/BENCHMARK.md`. A security-facing stage is removed only on a record that shows no loss on the security tasks.
 
 ### Fixed
+
+- **A staged run no longer stops on the trace's notes.** On a recording of 20 `/somi-deliver` runs, every entry the trace left open was a reading, a quality warning or a status note, and each one ended the run `needs-attention` although every hidden test passed. `open` now holds only request lines the code still does not meet, each with a failing test, and everything else comes back as `trace.notes`, which stops nothing.
+- **A hardening defence declined for a reason no longer stops the run.** The builder lists a defence it did not build because it contradicts the request or is out of its scope under `declined`, which the result reports; one that needs your decision joins `needs_decision`. Only a defence it tried and could not build stops the run.
+- **Hardening tests go through the commands the request names.** Three C# runs lost every test case to a hardening test that called the change's internal types and did not compile.
 
 - **`/somi-deliver` no longer stops when a stage fixes a rule test it froze (#91, #92).** A fixture that did not render the label its assertions look for, or an assertion moved to the `aria-disabled` attribute a control actually sets, made `rules --same` fail every check after it. Now a changed rule file gets one audit per copy. The new `somi rules --audit` refuses a change that leaves fewer test cases or assertions, adds a skip mark (a `skip` or `todo` option included), holds a NUL byte, is not a regular file, or is too large to show the reviewer whole. The counts, the diff the judge reads and the copy kept all come from one read of the file. A fresh agent on medium judges the diff against the rules, the tests must pass, and only then is the copy renewed. A refusal stops the run as before, and the result says why.
 - **One path for every change to a rule file in `/somi-deliver`.** The trace now corrects a rule test that pins a detail the request does not give, in place, instead of sending it back to its author and paying for a build after the trace. A rule-test author's repair, when a builder says a test is wrong, keeps the file's path. Both changes are audited at the next check, like any other.
