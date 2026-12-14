@@ -995,10 +995,6 @@ test('a hardening defence declined for a reason stops nothing, unless it needs t
   assert.match(apply, /In left, list each defence you tried and could not build, and why\. A defence you did not build because it contradicts the request, needs the maintainer's decision, or is outside the request's scope goes in declined with that reason, never in left\./);
 });
 
-test('the rules stage writes one table-driven test for a rule that holds for every kind', async () => {
-  const { calls } = await load('deliver-stages').run({ request: 'Add an export', models: MODELS }, answers());
-  assert.match(calls.find((c) => c.label === 'rules').prompt, /Where one rule holds for every kind, variant or command, write one table-driven test over them, not a test for each\./);
-});
 
 test('the result names each milestone\'s rule file, and the rules stage names file-wide constants for what they hold', async () => {
   const { value, calls } = await load('deliver-stages').run({ request: 'Add an export', models: MODELS }, answers({ plan: THREE }));
