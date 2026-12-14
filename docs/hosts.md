@@ -38,3 +38,7 @@ An earlier `somi init` wrote SoMi's hooks into the project as `.github/hooks/som
 ## SoMi's agent on each host
 
 Start either host with `--agent somi:somi`, as [Getting started](getting-started.md#start-a-session-with-somis-agent) shows. In a Copilot session already running, `/agent somi` switches to it. Outside SoMi's agent, plain prompts are not routed, and on Copilot SoMi says so at session start. In VS Code and the cloud agent, SoMi's instructions apply, and its command line runs in a terminal.
+
+## The quality tool in Copilot code review
+
+Copilot code review offers a repository's MCP tools only when they say they are read-only. From 5.6.1, `somi_quality` says so, with `annotations.readOnlyHint: true`, and it is the only SoMi tool that does: the gate scores a snapshot of the work and changes no file, index, ref or SoMi record. The other tools write SoMi's state, so Copilot code review does not offer them. List `somi_quality` under `tools` in the repository's MCP settings for the reviewer. The reviewer may still not call it on every review, and a review that did not call it has no SoMi quality result: it has not passed the gate.
