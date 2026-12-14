@@ -132,6 +132,9 @@ const TOOLS = [
       additionalProperties: false,
       properties: { scope: { type: 'string', enum: [...SCOPES], description: 'pr, the default, is the branch; commit is what a commit adds; repo is the whole codebase.' }, project_dir: PROJECT_DIR },
     },
+    // The gate snapshots through a temporary index and keeps no state, so it changes no file, index, ref or SoMi record. Hosts that let
+    // only read-only tools through, such as Copilot code review, need the hint to offer it. The other tools write state and carry none.
+    annotations: { readOnlyHint: true },
   },
   {
     name: 'somi_pr',
