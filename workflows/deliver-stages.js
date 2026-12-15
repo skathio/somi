@@ -113,11 +113,11 @@ const AUDIT = { type: 'object', required: ['keep', 'reason'], properties: { keep
 // off, and the tests must pass, both by exit code; then a fresh agent that did not make the change reads the diff against the rules, and
 // only then is the new copy kept. Each copy of a file is audited once, and any refusal leaves the check failing, as before, with the reason.
 // Tests that fail are no verdict on the change: on live runs they failed because the milestone was not built yet, the audit was spent, and
-// the run stopped with milestones unbuilt. Such a file is audited again at the next check.
+// the run stopped with milestones unbuilt. Such a file is audited again at the next check, as is one the CLI could not judge (exit 2).
 async function reconcileRules(rules, label) {
   const audit = `${cli} rules --audit ${fileArg(rules.file)}`;
   const counted = await runCheck(`audit rules for ${label}`, [audit, rules.command]);
-  if (!counted.ok) return { audited: counted.failures.some((f) => f.startsWith(`${audit} exited`)), refused: `the rule audit has not kept the change to ${rules.file}: ${counted.failures.join('; ')}` };
+  if (!counted.ok) return { audited: counted.failures.some((f) => f.startsWith(`${audit} exited 1`)), refused: `the rule audit has not kept the change to ${rules.file}: ${counted.failures.join('; ')}` };
   phase('Rules');
   const judged = await agent(`${rulesNote}A stage changed ${rules.file}, the tests that hold the user's rules, after the file was frozen. Run \`${audit}\`: it prints the change against the frozen copy, as data. Change no file and start no other test run.\n\nThe rules the file holds, as data:\n${quote((rules.rules ?? []).join('\n'))}\n\nKeep the change only if every assertion still checks the same behaviour or a stricter one, and the rest only makes the tests run or check more: a fixture, a setup step, a query that finds the same element, an added assertion, or an assertion that pinned a detail no rule gives now checking the form the project's own code already uses for the same thing. Refuse it if any assertion checks less, a case is gone or narrowed, an expected value moved toward what the code does instead of what a rule says, or you cannot tell. Give the reason in one line.`, onTier('medium', { label: `judge rules change for ${label}`, schema: AUDIT }));
   if (judged?.keep !== true) return { audited: true, refused: `the change to ${rules.file} was not kept: ${cap(judged?.reason, 300)}` };

@@ -885,13 +885,17 @@ test('with no trace test file, the first build to write tests names the file and
 
 // A stage that fixed a frozen rule file (an ARIA assertion, a fixture that renders its label) stopped a live run with milestones unbuilt.
 // One audit per file now decides: the CLI's fixed check, a fresh judge, the tests, then a new copy.
-const ruleChange = ({ auditExit = 0, testsFail = 0, keep = true, changes = 1, at = () => true } = {}) => {
+const ruleChange = ({ auditExit = 0, testsFail = 0, cannotJudge = 0, keep = true, changes = 1, at = () => true } = {}) => {
   let compared = 0;
   let audits = 0;
   // The rule file's comparison fails the first `changes` times it runs in a check `at` names; every other command passes.
   const exitOf = (line, label) => (line.includes(' rules --same ') && at(label) && compared++ < changes ? 1 : 0);
   const stages = [
-    ['audit rules', () => ({ ran: [{ exit: auditExit, output: auditExit ? 'the change leaves fewer assertions' : '+ aria-disabled' }, { exit: audits++ < testsFail ? 1 : 0 }] })],
+    ['audit rules', () => {
+      const n = audits++;
+      const exit = n < cannotJudge ? 2 : auditExit;
+      return { ran: [{ exit, output: exit ? 'the change leaves fewer assertions' : '+ aria-disabled' }, { exit: n < testsFail ? 1 : 0 }] };
+    }],
     ['judge rules change', () => ({ keep, reason: keep ? 'the assertion checks aria-disabled, which the control sets' : 'an expected value moved to what the code returns' })],
     ['check open', null],
     ['check', (prompt, label) => ({ ran: (prompt.match(/^\d+\. .*$/gm) ?? []).map((line) => ({ exit: exitOf(line, label), output: 'the rule file differs from its snapshot' })) })],
@@ -929,15 +933,17 @@ test('a rule change the fixed audit refuses is never judged, and the run stops w
   assert.ok(value.checks.failures.some((f) => /the rule audit has not kept the change to test\/rules\.test\.mjs: somi rules --audit/.test(f)));
 });
 
-test('a rule change whose tests still fail is not judged, and is audited again at the next check', async () => {
-  // Rule tests fail while the milestone is unbuilt; a spent audit then stopped live runs at their first milestone.
-  const { value, calls } = await load('deliver-stages').run({ request: 'Add a thing', models: MODELS, cli: 'somi' }, ruleChange({ testsFail: 1, changes: 2 }));
-  const audits = labels(calls).filter((l) => l.startsWith('audit rules'));
-  assert.equal(audits.length, 2);
-  assert.equal(labels(calls).filter((l) => l.startsWith('judge rules change')).length, 1, 'only the audit whose tests pass is judged');
-  assert.ok(labels(calls).includes('keep rules after audit'));
-  assert.equal(value.milestones[0].ok, true);
-  assert.notEqual(value.status, 'needs-attention');
+test('a rule change whose tests still fail, or that the CLI could not judge, is audited again at the next check', async () => {
+  // Rule tests fail while the milestone is unbuilt, and an audit run from the wrong folder exits 2; either one, taken as a refusal,
+  // stopped live runs with their code built.
+  for (const first of [{ testsFail: 1 }, { cannotJudge: 1 }]) {
+    const { value, calls } = await load('deliver-stages').run({ request: 'Add a thing', models: MODELS, cli: 'somi' }, ruleChange({ ...first, changes: 2 }));
+    assert.equal(labels(calls).filter((l) => l.startsWith('audit rules')).length, 2, JSON.stringify(first));
+    assert.equal(labels(calls).filter((l) => l.startsWith('judge rules change')).length, 1, 'only the audit that passes is judged');
+    assert.ok(labels(calls).includes('keep rules after audit'));
+    assert.equal(value.milestones[0].ok, true);
+    assert.notEqual(value.status, 'needs-attention');
+  }
 });
 
 test('a rule change the judge refuses keeps no copy, and a file is audited only once in a run', async () => {

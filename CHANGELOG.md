@@ -26,6 +26,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ### Fixed
 
+- **`somi rules --audit` exits 2 when it cannot judge a change** (run outside the repository, the snapshot or the rule file gone), and 1 only when it refuses one. A staged run audits such a file again at the next check: on a recorded run the check ran the audit from the wrong folder, and the run stopped with its code built.
 - **A rule file whose tests still fail is audited again at the next check.** Failing tests are no verdict on a change to the file, but the audit counted them as one: on recorded runs the rule tests failed only because the milestone was not built yet, and the run stopped at its first milestone.
 - **A staged run no longer stops on the trace's notes.** On a recording of 20 `/somi-deliver` runs, every entry the trace left open was a reading, a quality warning or a status note, and each one ended the run `needs-attention` although every hidden test passed. `open` now holds only request lines the code still does not meet, each with a failing test, and everything else comes back as `trace.notes`, which stops nothing.
 - **A hardening defence declined for a reason no longer stops the run.** The builder lists a defence it did not build because it contradicts the request or is out of its scope under `declined`, which the result reports; one that needs your decision joins `needs_decision`. Only a defence it tried and could not build stops the run.

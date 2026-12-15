@@ -148,13 +148,28 @@ test('an audit refuses a change that drops an assertion, drops a test, or turns 
 test('an audit counts Python and C# tests too, and fails closed with no snapshot', (t) => {
   const py = 'def test_a():\n    assert f(1) == 2\n\ndef test_b():\n    assert f(2) == 3\n';
   const dir = makeRepo(t, { 'test_r.py': py, 'RTests.cs': '[Fact]\npublic void A() { Assert.Equal(2, F(1)); }\n' });
-  assert.equal(audit(dir, 'test_r.py').status, 1, 'no copy kept yet');
+  const none = audit(dir, 'test_r.py');
+  assert.equal(none.status, 2, 'no copy kept yet: no verdict, and still not a pass');
+  assert.match(none.json.reason, /snapshot is missing/);
   assert.equal(keep(dir, 'test_r.py').status, 0);
   fs.writeFileSync(path.join(dir, 'test_r.py'), py.replace('def test_b', '@pytest.mark.skip\ndef test_b'));
   assert.match(audit(dir, 'test_r.py').json.reason, /turned off/);
   assert.equal(keep(dir, 'RTests.cs').status, 0);
   fs.writeFileSync(path.join(dir, 'RTests.cs'), '[Fact]\npublic void A() { }\n');
   assert.match(audit(dir, 'RTests.cs').json.reason, /fewer assertions/);
+});
+
+test('an audit that cannot judge, run outside the repository or with the rule file gone, exits 2 and never 1', (t) => {
+  // On a live run the check runner audited from the plugin's folder, and that failure was taken for a refusal.
+  const dir = makeRepo(t, { 'r.test.mjs': "test('a', () => { expect(1).toBe(1); });\n" });
+  assert.equal(keep(dir, 'r.test.mjs').status, 0);
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'somi-norepo-'));
+  t.after(() => fs.rmSync(outside, { recursive: true, force: true }));
+  assert.equal(audit(outside, 'r.test.mjs').status, 2);
+  fs.rmSync(path.join(dir, 'r.test.mjs'));
+  const gone = audit(dir, 'r.test.mjs');
+  assert.equal(gone.status, 2);
+  assert.match(gone.json.reason, /rule file is missing/);
 });
 
 test('rules takes exactly one of --keep, --same and --audit', (t) => {

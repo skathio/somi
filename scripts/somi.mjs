@@ -204,8 +204,9 @@ function slotCommand(ctx, args) {
 // The staged workflow guards a milestone's rule tests with these, by exit code, in any shell.
 function rulesCommand(args) {
   const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { keep: { type: 'boolean' }, same: { type: 'boolean' }, audit: { type: 'boolean' }, hex: { type: 'string' } } });
-  const { value, ok } = rulesSnapshot(process.cwd(), { ...values, positionals });
-  return printed(value, ok);
+  const { value, ok, code } = rulesSnapshot(process.cwd(), { ...values, positionals });
+  const exit = printed(value, ok);
+  return code ?? exit;
 }
 
 // The session-start hook does this on its own, so init is for a session that started before the plugin was installed. Without --host it

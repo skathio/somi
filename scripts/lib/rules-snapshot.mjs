@@ -77,7 +77,10 @@ function auditSnapshot(cwd, file) {
   const to = snapshotPath(cwd, file);
   const copy = readOrNull(to);
   const now = readRegular(path.resolve(cwd, file));
-  if (!copy || !now) return { kept: false, file, reason: copy ? 'the rule file is missing, unreadable or not a regular file' : 'the snapshot is missing or unreadable' };
+  // A link or other non-file in the rule file's place is a change, and refused. A missing copy or file is no verdict on the change:
+  // on a live run the audit ran from the wrong folder.
+  if (copy && !now && fs.existsSync(path.resolve(cwd, file))) return { kept: false, file, reason: 'the rule file is not a regular file' };
+  if (!copy || !now) return { kept: false, unaudited: true, file, reason: copy ? 'the rule file is missing or unreadable' : 'the snapshot is missing or unreadable' };
   const before = countsOf(copy.toString('utf8'));
   const after = countsOf(now.toString('utf8'));
   const weaker = [['tests', 'fewer test cases'], ['assertions', 'fewer assertions']].filter(([k]) => after[k] < before[k]).map(([, why]) => why);
@@ -91,7 +94,8 @@ function auditSnapshot(cwd, file) {
 }
 
 // What `somi rules` prints and its exit code. Anything that keeps the comparison from proving the file unchanged exits 1: a missing
-// copy, an unreadable file, no repository. --audit exits 1 on a change that weakens the file, as well. A malformed call is refused.
+// copy, an unreadable file, no repository. --audit exits 1 only on a change that weakens the file, and 2 when it could not judge one,
+// so a caller can try the audit again. A malformed call is refused.
 const ACTIONS = { keep: keepSnapshot, same: compareSnapshot, audit: auditSnapshot };
 const okOf = { keep: (v) => v.kept, same: (v) => v.same, audit: (v) => v.kept };
 const failedKey = { keep: 'kept', same: 'same', audit: 'kept' };
@@ -103,8 +107,8 @@ export function rulesSnapshot(cwd, { keep, same, audit, hex, positionals }) {
   const [action] = chosen;
   try {
     const value = ACTIONS[action](cwd, file);
-    return { value, ok: okOf[action](value) };
+    return { value, ok: okOf[action](value), code: value.unaudited ? 2 : undefined };
   } catch (e) {
-    return { value: { [failedKey[action]]: false, file, reason: String(e.message ?? e).split('\n')[0] }, ok: false };
+    return { value: { [failedKey[action]]: false, file, reason: String(e.message ?? e).split('\n')[0] }, ok: false, code: action === 'audit' ? 2 : undefined };
   }
 }
