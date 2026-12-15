@@ -8,6 +8,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ### Changed
 
+- **The rules stage checks a rule that holds for every kind in one test that loops over them,** and puts a limit's cases and a field's bad values in one table, a row each, not a test each. On a recording without this, the rule files grew to about a quarter more lines than the last release's, from one test per kind, state and limit.
 - **The rules stage names a file-wide constant for what it holds,** since no builder may rename it once the file is frozen. On a recording, a copied `const AT` stayed in every frozen rule file and drew 15 short-name warnings.
 - **A staged run's result names each milestone's rule file** under `milestones[].rules_file`, not only the last one's.
 - **`/somi-brief` hands work to `/somi-deliver` at about 400 changed lines or more, or when the request names stages,** and to plain SoMi below that. It no longer chooses deliver for several modules or many cases at a boundary: on one 180-line change the staged run took 24 minutes and wrote about nine test lines per product line.

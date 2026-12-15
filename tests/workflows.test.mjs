@@ -676,9 +676,12 @@ test('an open line gets the close-open build only when the trace\'s own tests fa
   assert.equal(none.value.trace.close_open_skipped, 'the trace gave no test command for its open lines');
 });
 
-test('the rule tests hold each rule about a list, a count, a limit or a range at its ends', async () => {
+test('the rule tests hold each rule at its ends, as table rows, and loop over kinds instead of a test for each', async () => {
+  // With this wording a recording's rule files stayed below the last release's; without it each kind, state and limit got a test of its own.
   const { calls } = await load('deliver-stages').run({ request: 'Add an export', models: MODELS }, answers());
-  assert.match(calls.find((c) => c.label === 'rules').prompt, /A rule about a list, a count, a limit or a range holds at its ends as well: test it with none, with one, and at and just past each limit it names\./);
+  const prompt = calls.find((c) => c.label === 'rules').prompt;
+  assert.match(prompt, /A rule about a list, a count, a limit or a range holds at its ends as well: check it with none, with one, and at and just past each limit it names, as rows of one table for that limit, not a test each\./);
+  assert.match(prompt, /Where one rule holds for every kind, variant or command, check it in one test that loops over them, and put a field's bad and boundary values in one table, one row each\./);
 });
 
 test('a rule test the trace corrected is audited at the next check against the frozen copy, with no extra build', async () => {
@@ -1001,3 +1004,4 @@ test('the result names each milestone\'s rule file, and the rules stage names fi
   assert.deepEqual(value.milestones.map((m) => m.rules_file), ['test/rules.test.mjs', 'test/rules.test.mjs', 'test/rules.test.mjs']);
   assert.match(calls.find((c) => c.label.startsWith('rules')).prompt, /a constant the whole file uses gets a name that says what it holds, since no builder may rename it later\./);
 });
+
