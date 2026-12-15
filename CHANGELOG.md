@@ -8,7 +8,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ### Changed
 
-- **The rules stage checks a rule that holds for every kind in one test that loops over them,** and puts a limit's cases and a field's bad values in one table, a row each, not a test each. On a recording without this, the rule files grew to about a quarter more lines than the last release's, from one test per kind, state and limit.
+- **The rules stage checks a rule that holds for every kind in one test that loops over them,** and puts a limit's cases and a field's bad values in one table, a row each, not a test each. Each row gets its own setup, so that two rules the request gives no order between are never tested on the same input. On a recording without this, the rule files grew to about a quarter more lines than the last release's, from one test per kind, state and limit.
 - **The rules stage names a file-wide constant for what it holds,** since no builder may rename it once the file is frozen. On a recording, a copied `const AT` stayed in every frozen rule file and drew 15 short-name warnings.
 - **A staged run's result names each milestone's rule file** under `milestones[].rules_file`, not only the last one's.
 - **`/somi-brief` hands work to `/somi-deliver` at about 400 changed lines or more, or when the request names stages,** and to plain SoMi below that. It no longer chooses deliver for several modules or many cases at a boundary: on one 180-line change the staged run took 24 minutes and wrote about nine test lines per product line.
@@ -26,6 +26,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ### Fixed
 
+- **A rule file whose tests still fail is audited again at the next check.** Failing tests are no verdict on a change to the file, but the audit counted them as one: on recorded runs the rule tests failed only because the milestone was not built yet, and the run stopped at its first milestone.
 - **A staged run no longer stops on the trace's notes.** On a recording of 20 `/somi-deliver` runs, every entry the trace left open was a reading, a quality warning or a status note, and each one ended the run `needs-attention` although every hidden test passed. `open` now holds only request lines the code still does not meet, each with a failing test, and everything else comes back as `trace.notes`, which stops nothing.
 - **A hardening defence declined for a reason no longer stops the run.** The builder lists a defence it did not build because it contradicts the request or is out of its scope under `declined`, which the result reports; one that needs your decision joins `needs_decision`. Only a defence it tried and could not build stops the run.
 - **Hardening tests go through the commands the request names.** Three C# runs lost every test case to a hardening test that called the change's internal types and did not compile.

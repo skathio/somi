@@ -681,7 +681,7 @@ test('the rule tests hold each rule at its ends, as table rows, and loop over ki
   const { calls } = await load('deliver-stages').run({ request: 'Add an export', models: MODELS }, answers());
   const prompt = calls.find((c) => c.label === 'rules').prompt;
   assert.match(prompt, /A rule about a list, a count, a limit or a range holds at its ends as well: check it with none, with one, and at and just past each limit it names, as rows of one table for that limit, not a test each\./);
-  assert.match(prompt, /Where one rule holds for every kind, variant or command, check it in one test that loops over them, and put a field's bad and boundary values in one table, one row each\./);
+  assert.match(prompt, /Where one rule holds for every kind, variant or command, check it in one test that loops over them, and put a field's bad and boundary values in one table, one row each\. Give each row its own setup, so that only the rule it names can answer it: where two rules could answer the same input and the request gives no order between them, test each where the other cannot apply\./);
 });
 
 test('a rule test the trace corrected is audited at the next check against the frozen copy, with no extra build', async () => {
@@ -885,12 +885,13 @@ test('with no trace test file, the first build to write tests names the file and
 
 // A stage that fixed a frozen rule file (an ARIA assertion, a fixture that renders its label) stopped a live run with milestones unbuilt.
 // One audit per file now decides: the CLI's fixed check, a fresh judge, the tests, then a new copy.
-const ruleChange = ({ auditExit = 0, keep = true, changes = 1, at = () => true } = {}) => {
+const ruleChange = ({ auditExit = 0, testsFail = 0, keep = true, changes = 1, at = () => true } = {}) => {
   let compared = 0;
+  let audits = 0;
   // The rule file's comparison fails the first `changes` times it runs in a check `at` names; every other command passes.
   const exitOf = (line, label) => (line.includes(' rules --same ') && at(label) && compared++ < changes ? 1 : 0);
   const stages = [
-    ['audit rules', () => ({ ran: [{ exit: auditExit, output: auditExit ? 'the change leaves fewer assertions' : '+ aria-disabled' }, { exit: 0 }] })],
+    ['audit rules', () => ({ ran: [{ exit: auditExit, output: auditExit ? 'the change leaves fewer assertions' : '+ aria-disabled' }, { exit: audits++ < testsFail ? 1 : 0 }] })],
     ['judge rules change', () => ({ keep, reason: keep ? 'the assertion checks aria-disabled, which the control sets' : 'an expected value moved to what the code returns' })],
     ['check open', null],
     ['check', (prompt, label) => ({ ran: (prompt.match(/^\d+\. .*$/gm) ?? []).map((line) => ({ exit: exitOf(line, label), output: 'the rule file differs from its snapshot' })) })],
@@ -925,7 +926,18 @@ test('a rule change the fixed audit refuses is never judged, and the run stops w
   assert.ok(!labels(calls).some((l) => l.startsWith('judge rules change')), 'a weaker file never reaches a judge');
   assert.ok(!labels(calls).includes('keep rules after audit'), 'and no new copy is kept');
   assert.equal(value.status, 'needs-attention');
-  assert.ok(value.checks.failures.some((f) => /the rule audit refused the change to test\/rules\.test\.mjs/.test(f)));
+  assert.ok(value.checks.failures.some((f) => /the rule audit has not kept the change to test\/rules\.test\.mjs: somi rules --audit/.test(f)));
+});
+
+test('a rule change whose tests still fail is not judged, and is audited again at the next check', async () => {
+  // Rule tests fail while the milestone is unbuilt; a spent audit then stopped live runs at their first milestone.
+  const { value, calls } = await load('deliver-stages').run({ request: 'Add a thing', models: MODELS, cli: 'somi' }, ruleChange({ testsFail: 1, changes: 2 }));
+  const audits = labels(calls).filter((l) => l.startsWith('audit rules'));
+  assert.equal(audits.length, 2);
+  assert.equal(labels(calls).filter((l) => l.startsWith('judge rules change')).length, 1, 'only the audit whose tests pass is judged');
+  assert.ok(labels(calls).includes('keep rules after audit'));
+  assert.equal(value.milestones[0].ok, true);
+  assert.notEqual(value.status, 'needs-attention');
 });
 
 test('a rule change the judge refuses keeps no copy, and a file is audited only once in a run', async () => {
