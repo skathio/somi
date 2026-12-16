@@ -12,6 +12,7 @@
 //   through unknown or any. An independent review of benchmark changes blocked on these. It fails: well-kept projects hold many, but
 //   their recent commits added one in 2 of 126 (1.6%), so a change rarely needs one. Test code is not checked.
 
+import { scoreDisguises } from './disguise.mjs';
 import { report, inAdded, overlaps } from './findings.mjs';
 
 const field = (node, name) => node.childForFieldName(name);
@@ -160,12 +161,13 @@ function scoreFunctions(ctx, { file, tree, added }) {
   }
 }
 
-/** Every habit above in what a change added to one file. C# is checked for its catches only. */
+/** Every habit above, and the disguises in disguise.mjs, in what a change added to one file. C# is checked for its catches only. */
 export function scoreSlop(ctx, { file, tree, added, language, test }) {
   scoreCatches(ctx, { file, tree, added });
   if (language === 'c-sharp') return;
   if (test) return scoreTests(ctx, { file, tree, added });
   scoreDebugging(ctx, { file, tree, added });
   scoreFunctions(ctx, { file, tree, added });
+  scoreDisguises(ctx, { file, tree, added });
   if (language === 'typescript' || language === 'tsx') scoreCasts(ctx, { file, tree, added });
 }

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { REPO, makeRepo, somi, writeFiles } from './helpers.mjs';
@@ -70,11 +71,13 @@ test('the quality gate runs from the chat at every scope, and says what to do wi
   const rpc = startServer(t, dir);
   await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {} });
   const clean = JSON.parse((await call(rpc, 'somi_quality', {})).text);
-  assert.deepEqual([clean.ok, clean.scope, clean.failures], [true, 'pr', []]);
-  assert.match(clean.advice, /within the limits/);
+  assert.deepEqual([clean.ok, clean.complete, clean.scope, clean.failures, clean.compared.changed_files], [true, false, 'pr', [], 0]);
+  assert.match(clean.advice, /nothing was scored: this is not a pass\. On a pull request, call again with base and head/, 'an empty comparison is never read as a clean one');
   writeFiles(dir, { 'src/app.js': 'export const pick = (a, b, c, d, e, f) => [a, b, c, d, e, f];\n' });
   const branch = JSON.parse((await call(rpc, 'somi_quality', {})).text);
   assert.equal(branch.ok, false);
+  assert.equal(branch.complete, undefined);
+  assert.deepEqual([branch.compared.changed_files, branch.compared.files], [1, ['src/app.js']]);
   assert.deepEqual(branch.failures, ['params src/app.js:1 pick: 6 over 4']);
   assert.equal(branch.most_complex, undefined, 'a change is not ranked against the codebase');
   assert.match(branch.advice, /worst first[\s\S]*code you changed in this conversation[\s\S]*never add a somi-gate-allow exemption[\s\S]*hint config/);
@@ -154,4 +157,65 @@ test('somi_quality alone says it is read-only, and leaves the files, index, refs
     assert.equal(r.ok, false, `${scope} scored the change`);
     assert.deepEqual(snapshot(), before, `${scope} changed nothing`);
   }
+});
+
+test('a pull request scored by its own revisions, in a detached checkout with no default branch, finds its change', async (t) => {
+  // A hosted review checks out the pull request's head detached, with no default branch to find the base from, and the guess compared
+  // the head with itself and found nothing.
+  const dir = makeRepo(t, { 'src/app.js': 'export const one = 1;\n', 'README.md': '# app\n' });
+  const git = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' }).trim();
+  const base = git('rev-parse', 'HEAD');
+  writeFiles(dir, { 'src/ok.js': 'export const two = 2;\n' });
+  git('add', '-A'); git('commit', '-qm', 'good');
+  const good = git('rev-parse', 'HEAD');
+  writeFiles(dir, { 'src/app.js': 'export const pick = (a, b, c, d, e, f) => [a, b, c, d, e, f];\n' });
+  git('add', '-A'); git('commit', '-qm', 'bad');
+  const bad = git('rev-parse', 'HEAD');
+  writeFiles(dir, { 'README.md': '# app, documented\n' });
+  git('add', '-A'); git('commit', '-qm', 'docs');
+  const docs = git('rev-parse', 'HEAD');
+  git('checkout', '-q', '--detach', bad);
+  for (const ref of git('for-each-ref', '--format=%(refname)', 'refs/heads').split('\n')) git('update-ref', '-d', ref);
+  const rpc = startServer(t, dir);
+  await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {} });
+  const guessed = JSON.parse((await call(rpc, 'somi_quality', {})).text);
+  assert.equal(guessed.complete, false, 'with no default branch the guess finds nothing, and says so');
+
+  const passed = JSON.parse((await call(rpc, 'somi_quality', { base, head: good })).text);
+  assert.deepEqual([passed.ok, passed.complete, passed.compared.base, passed.compared.head, passed.compared.files], [true, undefined, base, good, ['src/ok.js']]);
+  assert.equal(passed.scored.files, 1);
+  const failed = JSON.parse((await call(rpc, 'somi_quality', { base, head: bad })).text);
+  assert.equal(failed.ok, false);
+  assert.deepEqual(failed.failures, ['params src/app.js:1 pick: 6 over 4']);
+  assert.deepEqual(failed.compared.files, ['src/app.js', 'src/ok.js']);
+  const prose = JSON.parse((await call(rpc, 'somi_quality', { base: bad, head: docs })).text);
+  assert.deepEqual([prose.ok, prose.complete, prose.scored.files, prose.compared.files], [true, undefined, 0, ['README.md']], 'a docs-only change is a comparison with nothing to score, not an empty one');
+
+  const same = JSON.parse((await call(rpc, 'somi_quality', { base: bad, head: bad })).text);
+  assert.deepEqual([same.ok, same.complete], [false, false], 'revisions with nothing between them fail, so a caller reading only ok sees no pass');
+  const unknown = await call(rpc, 'somi_quality', { base: 'origin/main', head: bad });
+  assert.equal(unknown.error, true);
+  assert.match(unknown.text, /base revision "origin\/main" is not a commit in this checkout: fetch it/);
+  for (const [args, reason] of [[{ base: '--output=x' }, /no leading dash/], [{ base: 'a b' }, /no space/], [{ head: bad }, /give base/], [{ base, scope: 'repo' }, /with scope pr/]]) {
+    const r = await call(rpc, 'somi_quality', args);
+    assert.equal(r.error, true, JSON.stringify(args));
+    assert.match(r.text, reason);
+  }
+});
+
+test('a pull request whose base and head share no history in a shallow checkout is an error, never a pass', async (t) => {
+  const origin = makeRepo(t, { 'src/app.js': 'export const one = 1;\n' });
+  const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
+  const base = git(origin, 'rev-parse', 'HEAD');
+  for (const n of [2, 3]) { writeFiles(origin, { [`src/f${n}.js`]: `export const n = ${n};\n` }); git(origin, 'add', '-A'); git(origin, 'commit', '-qm', `c${n}`); }
+  const head = git(origin, 'rev-parse', 'HEAD');
+  const shallow = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'somi-shallow-'));
+  t.after(() => fs.rmSync(shallow, { recursive: true, force: true }));
+  git(shallow, 'clone', '-q', '--depth', '1', `file://${origin}`, '.');
+  git(shallow, 'fetch', '-q', '--depth', '1', 'origin', base);
+  const rpc = startServer(t, shallow);
+  await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {} });
+  const r = await call(rpc, 'somi_quality', { base, head });
+  assert.equal(r.error, true);
+  assert.match(r.text, /share no history in this checkout[\s\S]*fetch-depth: 0/);
 });

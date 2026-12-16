@@ -47,7 +47,7 @@ Add a --json flag to the export command, with a test.
 
 A question or a small, clear change is answered or done in place, as a bare agent would. A ticket, large work, or a request that fits no obvious workflow gets one call to `somi_route`, which says which workflow fits and on which tier each step runs. When a turn that changed code ends, the quality gate runs on the branch, and the diff decides whether a review is due.
 
-Then check the setup once: `/somi doctor` checks the hooks, the sandbox, the tier models and the host.
+Then check the setup once: `/somi doctor` checks the hooks, the sandbox, the tier models and the host, and on Claude Code reports the advisor and suggests `/advisor` when none is set.
 
 ## Where to go next
 

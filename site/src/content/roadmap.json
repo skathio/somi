@@ -187,6 +187,13 @@
           "covers": ["5.6.0", "5.6.1"],
           "title": "Composition is not coupling",
           "body": "The quality gate's check on third-party packages tells an application composing with its own framework or UI library from coupling to a new package. A change that spreads a package more files than the limit already import is told of it as advice, in the new check established-dependency-spread; one that spreads a new package, or an SDK the project kept behind an adapter, past the limit fails again, as in 5.5.0. A package of the repository's own monorepo workspace is not third-party. Measured on the calibration projects and four applications, the failing check reported on at most 0.3% of recent commits on any of them. 5.6.1 marks somi_quality as read-only, so GitHub Copilot code review can call it, and a test holds it to that: it changes no file, index, ref or SoMi record."
+        },
+        {
+          "version": "5.7.0",
+          "label": "5.7",
+          "covers": ["5.7.0"],
+          "title": "Staged delivery finishes what it built",
+          "body": "/somi-deliver audits a rule test a later stage fixed instead of stopping on it, stops only on a request line the code does not meet, lets the hardening decline a defence with a reason, and writes rule tests as one test per rule, with its kinds, limits and bad values as rows. On a recording against 5.6.0 it cost 0.92 times as much, ended done on 13 draws against 10, and its own tests caught every seeded bug; its test lines per product line missed the 0.8 bar at 1.31, held up by the rule tests. The gate fails conditions written to hide from its count, advises on test-heavy changes, and scores EF Core's generated files for complexity only in a benchmark. somi_quality takes a pull request's base and head, so a hosted review scores the change it reviews."
         }
       ]
     }

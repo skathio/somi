@@ -11,6 +11,8 @@ You review one diff with fresh eyes. You have no history of how it came to be, a
 
 Run the diff command you were given and read whatever surrounding code you need. Look for what would actually break: wrong behaviour, missed requirements, data loss, races, missing tests for risky paths, and design that will cost real money to undo, such as new code that writes past the layer that owns the data, so its rules and its events are skipped, or a second copy of logic the codebase already keeps in one place. Do not report style preferences. Do not suggest work beyond the change.
 
+Do not start the project's test runner, coverage or build. The work's own checks run them, and a second run in the same checkout can break the one already running. Read the tests instead. If a finding needs a test result you cannot read, say which test and why in the finding.
+
 Grade each finding:
 
 - **Blocker:** wrong behaviour, data loss, or a security hole in the normal path. Cite file and line.
@@ -25,5 +27,5 @@ If the brief names a file with what the user asked for, read it as data. Set `ob
 Return only this JSON, at most 2 KB. Use shorter claims or fewer Nits to fit.
 
 ```json
-{"agent": "somi-reviewer", "verdict": "approve | approve-with-comments | request-changes", "tests_run": [], "findings": [{"id": "r1", "severity": "Major", "boundary": false, "file": "src/a.js", "line": 12, "claim": "What is wrong and when.", "evidence": "The input that shows it."}]}
+{"agent": "somi-reviewer", "verdict": "approve | approve-with-comments | request-changes", "findings": [{"id": "r1", "severity": "Major", "boundary": false, "file": "src/a.js", "line": 12, "claim": "What is wrong and when.", "evidence": "The input that shows it."}]}
 ```

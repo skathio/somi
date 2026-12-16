@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { copilotExtensionFile, copilotWorkflowsOn, projectExtensionWarnings } from './init.mjs';
-import { resolveSpawn } from './tiers.mjs';
+import { mainTier, resolveSpawn } from './tiers.mjs';
 
 const WSL_REMEDY = 'Native Windows has no OS sandbox for agents. Run the agent inside WSL2 and run this again there.';
 
@@ -16,15 +16,18 @@ function readJson(file) {
 }
 
 // Later files win, as they do on Claude Code: user, then project, then local.
+const claudeSettingsFiles = (root, home, env) => {
+  const dir = env.CLAUDE_CONFIG_DIR || path.join(home, '.claude');
+  return [path.join(dir, 'settings.json'), path.join(root, '.claude', 'settings.json'), path.join(root, '.claude', 'settings.local.json')];
+};
+
 export function sandboxSettings({ host, root, home = os.homedir(), env = process.env }) {
   if (host === 'copilot') {
     const dir = env.COPILOT_HOME || path.join(home, '.copilot');
     return readJson(path.join(dir, 'settings.json'))?.sandbox ?? null;
   }
-  const dir = env.CLAUDE_CONFIG_DIR || path.join(home, '.claude');
-  const files = [path.join(dir, 'settings.json'), path.join(root, '.claude', 'settings.json'), path.join(root, '.claude', 'settings.local.json')];
   let merged = null;
-  for (const f of files) {
+  for (const f of claudeSettingsFiles(root, home, env)) {
     const s = readJson(f)?.sandbox;
     if (s && typeof s === 'object') merged = { ...merged, ...s };
   }
@@ -42,6 +45,28 @@ export function settingsWarnings(host, s) {
     warnings.push('the Copilot CLI sandbox is in public preview and allows outbound internet by default; set host rules with /sandbox');
   }
   return warnings;
+}
+
+// Claude Code's advisor lets the session consult a stronger model with the whole conversation. Doctor only reports it: the last settings
+// file that sets advisorModel wins, and a value that is not a non-empty string, like an unreadable file, reads as no advisor.
+const MAX_ADVISOR = 100;
+function advisorSetting({ root, home = os.homedir(), env = process.env }) {
+  if (env.CLAUDE_CODE_DISABLE_ADVISOR_TOOL === '1') return 'disabled';
+  let model = null;
+  for (const f of claudeSettingsFiles(root, home, env)) {
+    const s = readJson(f);
+    if (s && typeof s === 'object' && Object.hasOwn(s, 'advisorModel')) model = s.advisorModel;
+  }
+  // A cut that lands inside a two-unit character drops the half it would leave.
+  return typeof model === 'string' && model ? model.slice(0, MAX_ADVISOR).replace(/[\uD800-\uDBFF]$/, '') : null;
+}
+
+// With no advisor, and a high tier stronger than the session's own, the advisor is worth naming. It advises and never fails anything.
+function advisorWarnings(config, advisor) {
+  if (advisor !== null) return [];
+  const high = resolveSpawn(config, 'claude', 'high').model;
+  if (!high || high === resolveSpawn(config, 'claude', mainTier(config)).model) return [];
+  return [`no advisor is set: \`/advisor ${high}\` lets the session consult a stronger model with the whole conversation, where a high-tier worker starts without it; the advisor is experimental and works on the Anthropic API only`];
 }
 
 const defaultExec = (cmd, args) => spawnSync(cmd, args, { encoding: 'utf8', timeout: 20000 });
@@ -92,9 +117,10 @@ export function runDoctor({ root, host, config = {}, globalConfig = {}, platform
     { name: 'direct-network', blocked: curl.status !== 0 && !absent(curl), detail: absent(curl) ? 'curl is not installed, so this was not verified' : undefined },
   ];
   const ok = probes.every((p) => p.blocked);
+  const advisor = host === 'claude' ? advisorSetting({ root, home, env }) : undefined;
   return {
-    ok, verdict: ok ? 'PASS' : 'FAIL', host, probes,
-    warnings: [...settingsWarnings(host, sandboxSettings({ host, root, home, env })), ...tierWarnings(config, host), ...autoWarnings(host, { home, env }), ...hookWarnings(root, { env }), ...duplicateHookWarnings(root), ...copilotWorkflowWarnings(host, root, { config: globalConfig, home, env })],
+    ok, verdict: ok ? 'PASS' : 'FAIL', host, probes, ...(host === 'claude' ? { advisor } : {}),
+    warnings: [...settingsWarnings(host, sandboxSettings({ host, root, home, env })), ...tierWarnings(config, host), ...autoWarnings(host, { home, env }), ...hookWarnings(root, { env }), ...duplicateHookWarnings(root), ...copilotWorkflowWarnings(host, root, { config: globalConfig, home, env }), ...(host === 'claude' ? advisorWarnings(config, advisor) : [])],
     remedy: ok ? undefined : 'Enable the sandbox: `somi doctor --profile` prints the settings to merge into the host\'s own. Then check again from inside an agent session, because a command typed at a `!` prompt usually bypasses the sandbox.',
   };
 }

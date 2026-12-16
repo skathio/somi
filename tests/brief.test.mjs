@@ -108,14 +108,16 @@ test('a brief that replaces another drops the old one\'s decisions from the ledg
   assert.equal(readLedger(dir, env), '- constraint: no new dependencies\n- decision: Dates are epoch seconds.');
 });
 
-test('closing a brief takes out its own decisions and keeps every other note; with no brief open it changes nothing', (t) => {
+test('closing a brief clears the ledger, notes made during its work included; with no brief open it changes nothing', (t) => {
   const dir = makeRepo(t);
   addToLedger(dir, { kind: 'constraint', text: 'keep v1' }, env);
   assert.equal(closeBrief(dir, env).closed, false);
+  assert.equal(readLedger(dir, env), '- constraint: keep v1', 'nothing to close, nothing cleared');
   saveBrief(dir, brief(), env);
-  assert.deepEqual(closeBrief(dir, env), { closed: true });
+  addToLedger(dir, { kind: 'constraint', text: 'no other agents' }, env);
+  assert.deepEqual(closeBrief(dir, env), { closed: true, cleared: ['- constraint: keep v1', '- decision: Dates are ISO 8601 in UTC.', '- constraint: no other agents'] }, 'and says what it cleared');
   assert.equal(readBrief(dir), null);
-  assert.equal(readLedger(dir, env), '- constraint: keep v1');
+  assert.equal(readLedger(dir, env), '', 'no note of the closed work reaches the next');
 });
 
 test('a brief the repository commits is never built from, and its text is not handed on', (t) => {
