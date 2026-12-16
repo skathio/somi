@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
@@ -125,4 +125,33 @@ test('reviews sent as text are still read, and text that is not JSON is refused'
   writeFiles(dir, { 'src/app.js': 'export const one = 2;\n' });
   assert.equal(JSON.parse((await call(rpc, 'somi_review', { always: true, reviews: JSON.stringify([{ agent: 'somi-reviewer', verdict: 'approve', findings: [] }]) })).text).verdict, 'clear');
   assert.equal((await call(rpc, 'somi_review', { reviews: 'nope' })).error, true);
+});
+
+// Copilot code review lets through only tools that say they are read-only (#93). The hint is a promise, so it is tested as one: the gate
+// at every scope leaves the files, the index, the refs and SoMi's own records as they were. A tool that writes state never carries it.
+test('somi_quality alone says it is read-only, and leaves the files, index, refs and SoMi state as they were', async (t) => {
+  const dir = makeRepo(t, { 'src/app.js': 'export const one = 1;\n', '.gitignore': '.somi\n' });
+  const rpc = startServer(t, dir);
+  await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {} });
+  const { result } = await rpc('tools/list', {});
+  assert.deepEqual(result.tools.filter((x) => x.annotations?.readOnlyHint === true).map((x) => x.name), ['somi_quality']);
+  assert.ok(result.tools.every((x) => x.name === 'somi_quality' || x.annotations === undefined), 'a tool that writes state makes no claim');
+
+  await call(rpc, 'somi_note', { kind: 'decision', text: 'keep the gate' });
+  writeFiles(dir, { 'src/app.js': 'export const pick = (a, b, c, d, e, f) => [a, b, c, d, e, f];\n', 'src/new.js': 'export const two = 2;\n' });
+  execFileSync('git', ['add', 'src/new.js'], { cwd: dir });
+  const tree = (rel) => fs.readdirSync(path.join(dir, rel), { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => path.join(e.parentPath, e.name)).sort();
+  const snapshot = () => ({
+    files: Object.fromEntries([...tree('src'), ...tree('.somi')].map((f) => [path.relative(dir, f), fs.readFileSync(f, 'utf8')])),
+    index: fs.readFileSync(path.join(dir, '.git', 'index')).toString('base64'),
+    refs: execFileSync('git', ['for-each-ref', '--format=%(refname) %(objectname)'], { cwd: dir, encoding: 'utf8' }),
+    head: execFileSync('git', ['symbolic-ref', 'HEAD'], { cwd: dir, encoding: 'utf8' }),
+    status: execFileSync('git', ['status', '--porcelain=v2', '--untracked-files=all'], { cwd: dir, encoding: 'utf8' }),
+  });
+  const before = snapshot();
+  for (const scope of ['pr', 'commit', 'repo']) {
+    const r = JSON.parse((await call(rpc, 'somi_quality', { scope })).text);
+    assert.equal(r.ok, false, `${scope} scored the change`);
+    assert.deepEqual(snapshot(), before, `${scope} changed nothing`);
+  }
 });

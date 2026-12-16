@@ -38,6 +38,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 - **Reviewers start no test run of their own (#91).** A reviewer's own test run, in the checkout where a coverage run was going, broke that run. Both reviewer agents and the workflow's last check now read the tests and the checks' results instead.
 - **A benchmark gate no longer fails EF Core's generated files on their length (#90).** A migration designer file or model snapshot under `Migrations/` with its marker, attribute and base class, and nothing in it but EF's using lines, namespace, attributes, class and the one method EF writes, is scored for complexity only: its method length, repeated model configuration and EF's `#pragma warning disable 612, 618` no longer fail it, while logic hidden in it still meets the complexity limits. The result names such files under `generated`. A file that only carries a generated marker is still scored in full, and its findings carry `generated_claim: true`, so a pull request review can tell them apart from hand-written code. A project skips generated files on their marker, as before.
 
+## [5.6.1] — 2026-12-14 — fix: somi_quality says it is read-only, so Copilot code review can call it
+
+**Patch — fixes only.** No migration action required.
+
+### Fixed
+
+- **`somi_quality` carries `annotations.readOnlyHint: true`.** GitHub Copilot code review offers a repository's MCP tools only when they say they are read-only, so it dropped SoMi's server with "no allowed tools after filtering" and its review reported the SoMi check as incomplete. The hint is a promise, and a test now holds the tool to it: at every scope the gate leaves the working tree, the index, the refs and SoMi's own records as they were, because it scores a snapshot written through a temporary index. Only `somi_quality` carries the hint; the other six tools write SoMi's state and make no such claim. Part of #93: a direct `somi mcp` entry point for `npx` is an addition, and is left for a minor release.
+
 ## [5.6.0] — 2026-12-09 — feat: dependency-spread tells composition from coupling, and fails again
 
 **Minor — additive.** The gate fails a change again for a third-party package spread past a boundary the project kept, and tells of a spread of a package the project already composes with as advice, in the new check `established-dependency-spread`. A change that 5.5.1 passed can fail on 5.6.0 when it spreads a new package, or an SDK kept behind an adapter, over more files than `change.package_files`. No migration action required.
