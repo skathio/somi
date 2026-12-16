@@ -22,16 +22,41 @@ export const FACTS = raw as Facts;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** `2026-10-25` -> `25 Oct 2026`, or `25 Oct` without the year. */
-export function formatDate(iso: string, withYear = true): string {
+/** `2026-10-25` -> `25 Oct 2026`. */
+export function formatDate(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
-  return `${d} ${MONTHS[m - 1]}${withYear ? ` ${y}` : ''}`;
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}
+
+/** Two dates as a span, the year once when they share it: `9 Nov – 16 Dec 2026`. */
+export function formatSpan(first: string, last: string): string {
+  if (first === last) return formatDate(first);
+  const from = formatDate(first);
+  const sameYear = first.slice(0, 4) === last.slice(0, 4);
+  return `${sameYear ? from.slice(0, -5) : from} – ${formatDate(last)}`;
+}
+
+function findRelease(version: string): Release {
+  const r = FACTS.releases.find((x) => x.version === version);
+  if (!r) throw new Error(`no CHANGELOG release ${version}`);
+  return r;
 }
 
 export function releaseDate(version: string): string {
-  const r = FACTS.releases.find((x) => x.version === version);
-  if (!r) throw new Error(`no CHANGELOG release ${version}`);
-  return r.date;
+  return findRelease(version).date;
+}
+
+/** The anchor GitHub gives a release's CHANGELOG heading, `## [version] — date — title`. */
+export function changelogAnchor({ version, date, title }: Release): string {
+  return `[${version}] — ${date} — ${title}`
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}_\- ]/gu, '')
+    .replaceAll(' ', '-');
+}
+
+/** The release's heading in the CHANGELOG on GitHub; throws when the CHANGELOG has no such release. */
+export function changelogUrl(version: string): string {
+  return `https://github.com/skathio/somi/blob/main/CHANGELOG.md#${changelogAnchor(findRelease(version))}`;
 }
 
 /** Whole months between the first and the latest release, at least 1. */
