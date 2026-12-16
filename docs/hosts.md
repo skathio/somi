@@ -44,3 +44,24 @@ Start either host with `--agent somi:somi`, as [Getting started](getting-started
 Copilot code review offers a repository's MCP tools only when they say they are read-only. From 5.6.1, `somi_quality` says so, with `annotations.readOnlyHint: true`, and it is the only SoMi tool that does: the gate scores a snapshot of the work and changes no file, index, ref or SoMi record. The other tools write SoMi's state, so Copilot code review does not offer them. List `somi_quality` under `tools` in the repository's MCP settings for the reviewer. The reviewer may still not call it on every review, and a review that did not call it has no SoMi quality result: it has not passed the gate.
 
 A review's checkout is the pull request's head, detached, often with no default branch, so the gate cannot find the base on its own. From 5.7.0, `somi_quality` takes the pull request's `base` and `head` revisions and scores what the head adds to their merge base. Its result names the revisions compared and the files that changed, under `compared`. A revision the checkout does not have, or a base and head with no shared history in a shallow checkout, is an error that says what to fetch, never a pass: check out with the full history, as with `fetch-depth: 0`. A comparison with nothing in it says `complete: false`, which is not a pass either, and with `base` and `head` given it fails. Give `head` as the revision checked out: the limits and coverage are read from the checkout. A change with only documentation or other files the gate does not read lists its files with nothing scored.
+
+### Start the MCP server from npm
+
+A repository's MCP settings cannot use the plugin's own MCP configuration, which needs the plugin's folder. From 5.8.0, the npm package has a `somi-mcp` command that starts the same server, with nothing to install first:
+
+```json
+{
+  "mcpServers": {
+    "somi": {
+      "type": "local",
+      "command": "sh",
+      "args": ["-c", "cd /tmp && exec npx --yes --package=@skathio/somi@<version> somi-mcp"],
+      "tools": ["somi_quality"]
+    }
+  }
+}
+```
+
+Replace `<version>` with a published version, 5.8.0 or later, and keep it pinned. The server never takes its working directory for the project: where the host does not name the project, the tool's `project_dir` does.
+
+Keep the `cd /tmp`, or name another directory outside the checkout. Started inside the checkout, `npx` reads its `.npmrc` and runs programs from its `node_modules`, `node` itself included, so a pull request could replace the tool that scores it. `npx` flags such as `--prefix` do not stop all of that. Where the working directory is already one you trust, `npx` with `--yes`, `--package=@skathio/somi@<version>` and `somi-mcp` is enough.

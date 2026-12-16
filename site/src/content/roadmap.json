@@ -159,6 +159,13 @@
           "covers": ["5.7.0"],
           "title": "Staged delivery finishes what it built",
           "body": "`/somi-deliver` stops only on a request line the code does not meet, and the gate catches conditions hidden from its count."
+        },
+        {
+          "version": "5.8.0",
+          "label": "5.8",
+          "covers": ["5.8.0"],
+          "title": "The MCP server runs from npm",
+          "body": "The new `somi-mcp` command starts SoMi's tools through `npx`, so a repository's MCP settings need no plugin folder."
         }
       ]
     }

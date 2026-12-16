@@ -6,6 +6,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ## [Unreleased]
 
+## [5.8.0] — 2026-12-16 — feat: `somi-mcp` starts the MCP server straight from npm
+
+**Minor — additive.** Closes #98. No migration action required.
+
+### Added
+
+- **The npm package has a `somi-mcp` command (#98),** which starts the same stdio MCP server the plugin runs. A repository's MCP settings can now start it with `npx`, with no plugin folder, inline script or npm cache path. The server, its tools and how it finds the project are unchanged, and so are the `somi` command and the plugin. A test packs the package and runs it through `npx` from an unrelated directory. [Hosts](docs/hosts.md#start-the-mcp-server-from-npm) has the settings. They start `npx` outside the checkout, because inside it a pull request's own `.npmrc` or `node_modules` could replace the tool that scores it, and a test runs them as documented in a checkout that tries.
+
 ## [5.7.0] — 2026-12-16 — feat: staged delivery reconciles rule-test repairs and stops only on unmet lines, the gate catches hidden conditions, and somi_quality takes a pull request's revisions
 
 **Minor — additive.** Fixes #90, #91, #92 and #95. `somi rules --audit`, two failing gate checks against conditions hidden from the count, two advisory test-size checks, `somi_quality`'s `base` and `head`, and new result fields (`trace.notes`, `declined`, `milestones[].rules_file`, `compared`) are new. A change 5.6.1 passed can fail on `disguised-condition` or `single-item-chain`. `somi_quality` on a branch with nothing changed now says nothing was scored instead of that the code is within the limits. No migration action required.
