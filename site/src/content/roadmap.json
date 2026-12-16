@@ -9,7 +9,6 @@
           "version": "0.1.0",
           "covers": ["0.1.0"],
           "title": "Initial release",
-          "major": true,
           "body": "`/plan`, `/code`, `/review` and `/ship`, with your approval at every stage and the first guardrail hooks."
         },
         {
@@ -40,7 +39,6 @@
           "version": "1.0.0",
           "covers": ["1.0.0"],
           "title": "Renamed to SoMi",
-          "major": true,
           "body": "The first stable release, published as `@skathio/somi`."
         },
         {
@@ -59,7 +57,6 @@
           "version": "2.0.0",
           "covers": ["2.0.0", "2.0.1", "2.0.2"],
           "title": "Portable runtime",
-          "major": true,
           "body": "The runtime moved from bash and jq to Node with no dependencies, and runs natively on Windows."
         },
         {
@@ -73,7 +70,6 @@
           "version": "3.0.0",
           "covers": ["3.0.0", "3.0.1", "3.1.0", "3.1.1"],
           "title": "Cost tiers",
-          "major": true,
           "body": "Each agent gets a low, medium or high tier, and SoMi's agents work on GitHub Copilot."
         }
       ]
@@ -87,7 +83,6 @@
           "label": "4.0",
           "covers": ["4.0.0", "4.0.1"],
           "title": "Hard cost cap, native agents, sized delivery, measurement",
-          "major": true,
           "body": "The cost ceiling became a hard cap, and `/ship-loop` sizes the work first, so small work skips the planning ceremony."
         },
         {
@@ -108,7 +103,6 @@
           "label": "5.0",
           "covers": ["5.0.0", "5.0.1", "5.0.2", "5.0.3", "5.0.4"],
           "title": "Your agent in charge, SoMi advising",
-          "major": true,
           "body": "Your agent holds the conversation, a quality gate scores each change, and the real diff decides whether one reviewer reads it."
         },
         {

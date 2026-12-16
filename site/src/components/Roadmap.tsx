@@ -1,10 +1,9 @@
 import { ROADMAP as roadmap, type RoadmapEntry, type RoadmapEra } from '../content/roadmap';
-import { changelogUrl, FACTS, formatDate, releaseDate } from '../lib/facts';
-import { Card, Rich, Section } from './ui';
+import { changelogUrl, FACTS, formatDate, formatSpan, releaseDate } from '../lib/facts';
+import { Rich, Section } from './ui';
 
 // roadmap.json is oldest first; the page reads newest first.
 const ERAS = roadmap.eras.toReversed();
-const CURRENT = ERAS[0].entries.at(-1)!;
 
 export function Roadmap() {
   return (
@@ -14,62 +13,78 @@ export function Roadmap() {
       title="From three commands to a measured system"
       lede={roadmap.intro.replace('{commands}', String(FACTS.commands.length))}
     >
-      <Card title="Now" className="mt-10">
-        <Entry entry={CURRENT} />
-      </Card>
-      <div className="mt-8 border-t border-line">
+      <ol className="mt-10 border-b border-line">
         {ERAS.map((era) => (
           <Era key={era.label} era={era} />
         ))}
-      </div>
+      </ol>
     </Section>
   );
 }
 
+/** The major versions a list of releases spans: `5.x`, or `1.x–3.x`. */
+function majors(covered: string[]): string {
+  const [first, last] = [covered[0], covered[covered.length - 1]].map((v) => `${v.split('.')[0]}.x`);
+  return first === last ? first : `${first}–${last}`;
+}
+
+// One row per era: its versions and dates on the left, what it was about on the right, its releases folded under that.
 function Era({ era }: { era: RoadmapEra }) {
   const covered = era.entries.flatMap((e) => e.covers);
-  const first = covered[0];
-  const last = covered.at(-1)!;
+  const range = majors(covered);
+  const current = era.entries.find((e) => e.version === FACTS.version);
+  const folded = era.entries.filter((e) => e !== current).toReversed();
   return (
-    <details className="border-b border-line">
-      <summary className="cursor-pointer py-4 marker:text-accent">
-        <h3 className="ml-1 inline text-lg font-semibold">{era.label}</h3>
-        <div className="mt-1 flex flex-wrap gap-x-3 text-sm text-muted">
-          <span className="font-mono">{`${first} – ${last}`}</span>
-          <span>{`${covered.length} ${covered.length === 1 ? 'release' : 'releases'}`}</span>
-          <span>{`${formatDate(releaseDate(first))} – ${formatDate(releaseDate(last))}`}</span>
-        </div>
+    <li className="grid gap-x-10 gap-y-4 border-t border-line py-8 md:grid-cols-[11rem_minmax(0,1fr)]">
+      <div className="flex flex-wrap items-baseline gap-x-4 text-sm text-muted md:block">
+        <p className={`font-mono text-2xl font-bold ${current ? 'text-accent' : 'text-ink'}`}>{range}</p>
+        <p className="md:mt-2">{formatSpan(releaseDate(covered[0]), releaseDate(covered[covered.length - 1]))}</p>
+      </div>
+      <div className="min-w-0">
+        <h3 className="text-xl font-semibold">{era.label}</h3>
         <p className="mt-1 max-w-3xl text-muted">
           <Rich text={era.summary} />
         </p>
-      </summary>
-      <ol className="mb-5 space-y-4 border-l-2 border-line pl-5 text-muted">
-        {era.entries.toReversed().map((e) => (
-          <li key={e.version}>
-            <Entry entry={e} marked={e === CURRENT} />
-          </li>
-        ))}
-      </ol>
-    </details>
+        {current && (
+          <div className="mt-5 rounded-xl border border-line bg-surface p-5 shadow-sm">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-accent">Current release</p>
+            <Entry entry={current} />
+          </div>
+        )}
+        {folded.length > 0 && (
+          <details className="mt-4">
+            <summary className="w-fit cursor-pointer py-1 text-sm font-semibold marker:text-accent hover:text-accent">
+              {`${folded.length} ${current ? 'earlier ' : ''}${folded.length === 1 ? 'version' : 'versions'} in ${range}`}
+            </summary>
+            <ol className="mt-3 divide-y divide-line border-t border-line">
+              {folded.map((e) => (
+                <li key={e.version} className="py-4">
+                  <Entry entry={e} />
+                </li>
+              ))}
+            </ol>
+          </details>
+        )}
+      </div>
+    </li>
   );
 }
 
-function Entry({ entry, marked = false }: { entry: RoadmapEntry; marked?: boolean }) {
-  const label = entry.label ?? entry.version;
+// Version, text and date in three columns; on a phone the version and date share the first line.
+function Entry({ entry }: { entry: RoadmapEntry }) {
   return (
-    <>
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-        <span className={`font-mono font-bold ${entry.major ? 'text-accent' : 'text-ink'}`}>{label}</span>
-        {marked && <span className="rounded bg-accent-soft px-1.5 text-xs font-semibold text-accent">current</span>}
-        <span className="text-sm">{formatDate(releaseDate(entry.version))}</span>
-        <span className="font-semibold text-ink">{entry.title}</span>
+    <div className="grid grid-cols-[1fr_auto] items-baseline gap-x-5 gap-y-1 sm:grid-cols-[4.5rem_minmax(0,1fr)_auto]">
+      <a className="w-fit whitespace-nowrap font-mono font-bold underline decoration-line decoration-2 underline-offset-4 hover:decoration-accent" href={changelogUrl(entry.version)}>
+        {entry.label ?? entry.version}
+        <span className="sr-only"> in the CHANGELOG</span>
+      </a>
+      <span className="whitespace-nowrap text-sm text-muted sm:col-start-3">{formatDate(releaseDate(entry.version))}</span>
+      <div className="col-span-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:row-start-1">
+        <p className="font-semibold">{entry.title}</p>
+        <p className="mt-0.5 max-w-2xl text-muted">
+          <Rich text={entry.body} />
+        </p>
       </div>
-      <p className="mt-1 max-w-3xl">
-        <Rich text={entry.body} />{' '}
-        <a className="whitespace-nowrap text-sm text-accent underline" href={changelogUrl(entry.version)}>
-          {`CHANGELOG ${label}`}
-        </a>
-      </p>
-    </>
+    </div>
   );
 }

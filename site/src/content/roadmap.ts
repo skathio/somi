@@ -11,7 +11,6 @@ export interface RoadmapEntry {
   /** Every CHANGELOG release this entry accounts for; together the entries cover each release once. */
   covers: string[];
   title: string;
-  major?: boolean;
   /** One sentence or two, within LIMITS.body. */
   body: string;
 }

@@ -5,7 +5,7 @@ import { LIMITS, ROADMAP as roadmap, roadmapProblems, type RoadmapEntry } from '
 import { COMMANDS } from '../src/content/commands';
 import { HOOK_EVENTS, HOOKS } from '../src/content/hooks';
 import { SHARD_STEPS } from '../src/content/shards';
-import { changelogAnchor, changelogUrl, FACTS, formatDate, monthsSpanned } from '../src/lib/facts';
+import { changelogAnchor, changelogUrl, FACTS, formatDate, formatSpan, monthsSpanned } from '../src/lib/facts';
 
 const sorted = (xs: string[]) => [...xs].sort();
 
@@ -39,7 +39,7 @@ describe('content matches the repo', () => {
   });
 
   it('gives a roadmap entry no field beyond the short ones', () => {
-    const allowed = ['version', 'label', 'covers', 'title', 'major', 'body'];
+    const allowed = ['version', 'label', 'covers', 'title', 'body'];
     for (const e of roadmap.eras.flatMap((x) => x.entries)) expect(allowed, e.version).toEqual(expect.arrayContaining(Object.keys(e)));
   });
 });
@@ -100,6 +100,11 @@ describe('fact helpers', () => {
   it('formats dates', () => {
     expect(formatDate('2026-10-25')).toBe('25 Oct 2026');
     expect(formatDate('2026-05-01')).toBe('1 May 2026');
+  });
+  it('formats a span, with the year once when both dates share it', () => {
+    expect(formatSpan('2026-11-09', '2026-12-16')).toBe('9 Nov – 16 Dec 2026');
+    expect(formatSpan('2026-12-16', '2027-01-04')).toBe('16 Dec 2026 – 4 Jan 2027');
+    expect(formatSpan('2026-12-16', '2026-12-16')).toBe('16 Dec 2026');
   });
   it('counts whole months, at least one', () => {
     expect(monthsSpanned([{ version: 'a', date: '2026-05-21', title: '' }, { version: 'b', date: '2026-10-25', title: '' }])).toBe(5);

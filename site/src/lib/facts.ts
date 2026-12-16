@@ -28,6 +28,14 @@ export function formatDate(iso: string): string {
   return `${d} ${MONTHS[m - 1]} ${y}`;
 }
 
+/** Two dates as a span, the year once when they share it: `9 Nov – 16 Dec 2026`. */
+export function formatSpan(first: string, last: string): string {
+  if (first === last) return formatDate(first);
+  const from = formatDate(first);
+  const sameYear = first.slice(0, 4) === last.slice(0, 4);
+  return `${sameYear ? from.slice(0, -5) : from} – ${formatDate(last)}`;
+}
+
 function findRelease(version: string): Release {
   const r = FACTS.releases.find((x) => x.version === version);
   if (!r) throw new Error(`no CHANGELOG release ${version}`);
