@@ -582,6 +582,10 @@
     ],
     "scripts/lib/rules-snapshot.mjs": [
       "tests/rules-snapshot.test.mjs"
+    ],
+    "scripts/lib/quality/compare.mjs": [
+      "tests/quality.test.mjs",
+      "tests/mcp.test.mjs"
     ]
   }
 }

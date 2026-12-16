@@ -522,6 +522,24 @@ test('a benchmark scores at strict whatever level the user chose, and the gate s
   assert.equal(run('--scope', 'pr', '--benchmark').level, 'strict');
 });
 
+test('somi quality takes --base and --head only for a pull request, and refuses a revision it cannot find', (t) => {
+  const r = repo(t);
+  r.write('src/a.js', 'export const a = 1;\n');
+  r.git('add', '-A'); r.git('commit', '-qm', 'base');
+  const run = (...args) => spawnSync(process.execPath, [CLI, 'quality', ...args], { cwd: r.dir, encoding: 'utf8', env: { ...process.env, SOMI_GLOBAL_CONFIG: '' } });
+  for (const args of [['--scope', 'commit', '--base', 'HEAD'], ['--head', 'HEAD'], ['--base', 'HEAD', '--from', 'HEAD']]) {
+    const refused = run(...args);
+    assert.equal(refused.status, 64, args.join(' '));
+    assert.match(refused.stderr, /--base and --head score a pull request/);
+  }
+  const missing = run('--base', 'no-such-branch');
+  assert.equal(missing.status, 64);
+  assert.match(missing.stderr, /base revision "no-such-branch" is not a commit in this checkout/);
+  const same = run('--base', 'HEAD', '--head', 'HEAD');
+  const empty = JSON.parse(same.stdout);
+  assert.deepEqual([same.status, empty.ok, empty.revisions.base, empty.changed], [1, false, empty.from, { count: 0, files: [] }], 'a pull request with nothing between its revisions fails, never passes');
+});
+
 test('a gate that runs out of time is a failure that says how to give it longer', async () => {
   const { gateOutcome } = await import('../scripts/lib/quality/run.mjs');
   const out = gateOutcome({ error: Object.assign(new Error('spawnSync node ETIMEDOUT'), { code: 'ETIMEDOUT' }), status: null, stdout: '' }, 300);

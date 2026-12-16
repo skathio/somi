@@ -29,10 +29,13 @@ const describe = (v) => {
   return `${v.rule} ${where}: ${v.value} over ${v.limit}${v.before !== undefined ? `, was ${v.before}` : ''}`;
 };
 
-/** The gate's own report for one scope, or { error } when it could not run, with timed_out when it ran out of time. */
-export function runQuality(root, { scope, env = process.env }) {
+/** The gate's own report for one scope, a pull request's base and head revisions when given, or { error } when it could not run, with
+ * timed_out when it ran out of time. */
+export function runQuality(root, { scope, base, head, env = process.env }) {
   const seconds = qualityTimeout(root, env);
-  const r = spawnSync(process.execPath, [CLI, 'quality', '--scope', scope], { cwd: root, env, encoding: 'utf8', timeout: seconds * 1000, killSignal: 'SIGKILL', maxBuffer: 32 * 1024 * 1024 });
+  // The --name=value form keeps a revision that starts with a dash a value, never an option.
+  const revisions = [...(base === undefined ? [] : [`--base=${base}`]), ...(head === undefined ? [] : [`--head=${head}`])];
+  const r = spawnSync(process.execPath, [CLI, 'quality', '--scope', scope, ...revisions], { cwd: root, env, encoding: 'utf8', timeout: seconds * 1000, killSignal: 'SIGKILL', maxBuffer: 32 * 1024 * 1024 });
   return gateOutcome(r, seconds);
 }
 

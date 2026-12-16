@@ -89,6 +89,12 @@ export function commitSubjects(root, from) {
   try { return git(root, ['log', '--reverse', '--format=%s', `${from}..HEAD`]).split('\n').filter(Boolean); } catch { return []; }
 }
 
+// The paths that differ between two commits or trees, the first `max` of them, and how many differ in all.
+export function changedPaths(root, from, to, max = 50) {
+  const names = nameStatus(root, [...DIFF, from, to], 2).map(([, file]) => file);
+  return { count: names.length, files: names.slice(0, max) };
+}
+
 export function resolveRef(root, ref) {
   return git(root, ['rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`]).trim();
 }

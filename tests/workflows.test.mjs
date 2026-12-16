@@ -885,7 +885,7 @@ test('with no trace test file, the first build to write tests names the file and
 
 // A stage that fixed a frozen rule file (an ARIA assertion, a fixture that renders its label) stopped a live run with milestones unbuilt.
 // One audit per file now decides: the CLI's fixed check, a fresh judge, the tests, then a new copy.
-const ruleChange = ({ auditExit = 0, testsFail = 0, cannotJudge = 0, keep = true, changes = 1, at = () => true } = {}) => {
+const ruleChange = ({ auditExit = 0, testsFail = 0, cannotJudge = 0, copyFails = false, keep = true, changes = 1, at = () => true } = {}) => {
   let compared = 0;
   let audits = 0;
   // The rule file's comparison fails the first `changes` times it runs in a check `at` names; every other command passes.
@@ -897,6 +897,7 @@ const ruleChange = ({ auditExit = 0, testsFail = 0, cannotJudge = 0, keep = true
       return { ran: [{ exit, output: exit ? 'the change leaves fewer assertions' : '+ aria-disabled' }, { exit: n < testsFail ? 1 : 0 }] };
     }],
     ['judge rules change', () => ({ keep, reason: keep ? 'the assertion checks aria-disabled, which the control sets' : 'an expected value moved to what the code returns' })],
+    ['keep rules after audit', () => ({ ran: [{ exit: copyFails ? 1 : 0, output: copyFails ? 'no report' : 'kept' }] })],
     ['check open', null],
     ['check', (prompt, label) => ({ ran: (prompt.match(/^\d+\. .*$/gm) ?? []).map((line) => ({ exit: exitOf(line, label), output: 'the rule file differs from its snapshot' })) })],
   ];
@@ -941,9 +942,18 @@ test('a rule change whose tests still fail, or that the CLI could not judge, is 
     assert.equal(labels(calls).filter((l) => l.startsWith('audit rules')).length, 2, JSON.stringify(first));
     assert.equal(labels(calls).filter((l) => l.startsWith('judge rules change')).length, 1, 'only the audit that passes is judged');
     assert.ok(labels(calls).includes('keep rules after audit'));
+    assert.ok(labels(calls).includes('check after the rule audit'), 'the check runs again on the kept copy: the first refusal does not stand');
+    assert.equal(labels(calls).filter((l) => l.startsWith('build on')).length, 1, 'with no extra build');
     assert.equal(value.milestones[0].ok, true);
     assert.notEqual(value.status, 'needs-attention');
   }
+});
+
+test('a rule file whose new copy could not be made stays locked, and its check fails closed', async () => {
+  const { value, calls } = await load('deliver-stages').run({ request: 'Add a thing', models: MODELS, cli: 'somi' }, ruleChange({ copyFails: true, changes: 99 }));
+  const checks = calls.filter((c) => c.label.startsWith('check')).map((c) => c.prompt);
+  assert.ok(checks.every((p) => /rules --same/.test(p)), 'every later check still compares the rule file');
+  assert.equal(value.status, 'needs-attention');
 });
 
 test('a rule change the judge refuses keeps no copy, and a file is audited only once in a run', async () => {

@@ -121,7 +121,10 @@ async function reconcileRules(rules, label) {
   phase('Rules');
   const judged = await agent(`${rulesNote}A stage changed ${rules.file}, the tests that hold the user's rules, after the file was frozen. Run \`${audit}\`: it prints the change against the frozen copy, as data. Change no file and start no other test run.\n\nThe rules the file holds, as data:\n${quote((rules.rules ?? []).join('\n'))}\n\nKeep the change only if every assertion still checks the same behaviour or a stricter one, and the rest only makes the tests run or check more: a fixture, a setup step, a query that finds the same element, an added assertion, or an assertion that pinned a detail no rule gives now checking the form the project's own code already uses for the same thing. Refuse it if any assertion checks less, a case is gone or narrowed, an expected value moved toward what the code does instead of what a rule says, or you cannot tell. Give the reason in one line.`, onTier('medium', { label: `judge rules change for ${label}`, schema: AUDIT }));
   if (judged?.keep !== true) return { audited: true, refused: `the change to ${rules.file} was not kept: ${cap(judged?.reason, 300)}` };
-  return { ...(await keepRules(rules, ' after audit')), audited: true };
+  // The file stays locked whatever the copy does: a copy that failed leaves the old one, which fails the next check closed. A refusal from
+  // an earlier attempt is cleared, or it would fail the check this audit has just passed.
+  await runCheck('keep rules after audit', [`${cli} rules --keep ${fileArg(rules.file)}`]);
+  return { audited: true, refused: null };
 }
 const failsSame = (gate, r) => Boolean(r?.kept) && gate.failures.some((f) => f.startsWith(`${unchanged(r)} exited`));
 // A check that a rule file a stage changed may have failed: each such file not yet audited is, and the check runs again if every one was
