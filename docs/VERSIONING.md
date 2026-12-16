@@ -77,10 +77,14 @@ Then move the `CHANGELOG.md` `[Unreleased]` entry under a dated `## [X.Y.Z] — 
 manifest is still valid JSON after the bump.
 
 Update the overview page in the same change: add the release to
-[`site/src/content/roadmap.json`](../site/src/content/roadmap.json) (a new entry, or the release
-added to an existing entry's `covers`; the last entry is shown as the current release), and
-`site/src/components/Measured.tsx` when the release recorded a new usage baseline. `npm test` refuses a
-CHANGELOG release the roadmap does not cover. Counts, the release list and the tier table update
+[`site/src/content/roadmap.json`](../site/src/content/roadmap.json), and update
+`site/src/components/Measured.tsx` when the release recorded a new usage baseline. A new minor line gets
+a new entry, and the last entry is shown as the current release. A patch release is added to its minor
+line's entry: add it to `covers`, set `version` to it, and rewrite the entry's sentence rather than
+extending it. `npm test` refuses a CHANGELOG release the roadmap does not cover. The site's own tests
+refuse a minor line (the same `x.y`) spread over more than one entry, and a text that is missing, empty
+or too long: 60 characters for an entry's `title`, 160 for its `body`, 240 for an era's `summary` and
+for `open`. Counts, the release list and the tier table update
 themselves; see [`site/README.md`](../site/README.md).
 
 ## Release process
