@@ -26,11 +26,10 @@ export interface RoadmapEra {
 export interface Roadmap {
   intro: string;
   eras: RoadmapEra[];
-  open: string;
 }
 
 /** The most characters each text may have, counted as written in roadmap.json, markup included. */
-export const LIMITS = { title: 60, body: 160, summary: 240, open: 240 };
+export const LIMITS = { title: 60, body: 160, summary: 240 };
 
 function textProblems(where: string, field: keyof typeof LIMITS, text: string | undefined): string[] {
   if (!text?.trim()) return [`${where}: ${field} is missing or empty`];
@@ -51,12 +50,11 @@ function splitLines(entries: RoadmapEntry[]): string[] {
 }
 
 /** What keeps the roadmap from growing back: one message per text outside LIMITS and per minor line split over entries. */
-export function roadmapProblems({ eras, open }: Pick<Roadmap, 'eras' | 'open'>): string[] {
+export function roadmapProblems({ eras }: Pick<Roadmap, 'eras'>): string[] {
   const entries = eras.flatMap((era) => era.entries);
   return [
     ...eras.flatMap((era) => textProblems(era.label, 'summary', era.summary)),
     ...entries.flatMap((e) => [...textProblems(e.version, 'title', e.title), ...textProblems(e.version, 'body', e.body)]),
-    ...textProblems('roadmap', 'open', open),
     ...splitLines(entries),
   ];
 }

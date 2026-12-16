@@ -41,7 +41,7 @@ CHANGELOG release must be covered exactly once, and the last entry is shown as t
 The roadmap stays short because `npm --prefix site test` fails, naming the entry, era or line, when:
 
 - an entry's `title` is missing, empty or over 60 characters, or its `body` over 160;
-- an era's `summary`, or the roadmap's `open` text (the "Next" card), is missing, empty or over 240;
+- an era's `summary` is missing, empty or over 240;
 - releases of one minor line (the same `x.y`) are covered by more than one entry.
 
 Lengths count the characters in `roadmap.json`, markup included. The detail belongs in the CHANGELOG,

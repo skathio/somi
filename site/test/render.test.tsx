@@ -52,7 +52,7 @@ describe('the rendered page', () => {
 
 describe('the roadmap section', () => {
   const section = html.match(/<section id="roadmap"[\s\S]*?<\/section>/)![0];
-  const [cards, ...eras] = section.split(/(?=<details\b)/);
+  const [opening, ...eras] = section.split(/(?=<details\b)/);
   const newestFirst = [...ROADMAP.eras].reverse();
   const current = ROADMAP.eras.at(-1)!.entries.at(-1)!;
   const rich = (text: string) => renderToString(<Rich text={text} />);
@@ -66,13 +66,12 @@ describe('the roadmap section', () => {
     expect(textOf(link[2])).toBe(`CHANGELOG ${labelOf(e)}`);
   }
 
-  it('opens with Now, the current release, then Next, the open text alone', () => {
-    const [, now, next] = cards.split(/(?=<h3\b)/);
+  it('opens with one card, Now, the current release, and promises nothing after it', () => {
+    const [, now, ...others] = opening.split(/(?=<h3\b)/);
     expect(textOf(now)).toMatch(/^Now/);
     expectEntry(now, current);
     expect(now).not.toContain('>current<');
-    expect(textOf(next)).toBe(`Next${textOf(rich(ROADMAP.open))}`);
-    expect(cards).toContain('md:grid-cols-2');
+    expect(others).toEqual([]);
   });
 
   it('then has one closed native details per era, newest first', () => {

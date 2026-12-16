@@ -46,13 +46,12 @@ describe('content matches the repo', () => {
 
 describe('roadmapProblems', () => {
   const entry = (over: Partial<RoadmapEntry> = {}): RoadmapEntry => ({ version: '1.0.0', covers: ['1.0.0'], title: 't', body: 'b', ...over });
-  const withEntries = (...entries: RoadmapEntry[]) => ({ eras: [{ label: 'Era', summary: 's', entries }], open: 'o' });
+  const withEntries = (...entries: RoadmapEntry[]) => ({ eras: [{ label: 'Era', summary: 's', entries }] });
   // Each text field, the name its problem carries, and a roadmap with that field set.
   const FIELDS = [
     { field: 'title', limit: 60, name: '1.0.0', set: (text: string) => withEntries(entry({ title: text })) },
     { field: 'body', limit: 160, name: '1.0.0', set: (text: string) => withEntries(entry({ body: text })) },
-    { field: 'summary', limit: 240, name: 'Era', set: (text: string) => ({ eras: [{ label: 'Era', summary: text, entries: [entry()] }], open: 'o' }) },
-    { field: 'open', limit: 240, name: 'roadmap', set: (text: string) => ({ ...withEntries(entry()), open: text }) },
+    { field: 'summary', limit: 240, name: 'Era', set: (text: string) => ({ eras: [{ label: 'Era', summary: text, entries: [entry()] }] }) },
   ] as const;
 
   it.each(FIELDS)('accepts a $field of exactly $limit characters', ({ field, limit, set }) => {
@@ -73,7 +72,7 @@ describe('roadmapProblems', () => {
     const patch = entry({ version: '1.2.1', covers: ['1.2.1'] });
     const problem = ['1.2: its releases are covered by more than one entry (1.2.0, 1.2.1)'];
     expect(roadmapProblems(withEntries(first, patch))).toEqual(problem);
-    expect(roadmapProblems({ eras: [first, patch].map((e) => ({ label: e.version, summary: 's', entries: [e] })), open: 'o' })).toEqual(problem);
+    expect(roadmapProblems({ eras: [first, patch].map((e) => ({ label: e.version, summary: 's', entries: [e] })) })).toEqual(problem);
   });
 
   it('accepts one entry covering several minor lines, and lines that only share a prefix', () => {

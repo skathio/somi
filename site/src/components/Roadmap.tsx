@@ -14,16 +14,9 @@ export function Roadmap() {
       title="From three commands to a measured system"
       lede={roadmap.intro.replace('{commands}', String(FACTS.commands.length))}
     >
-      <div className="mt-10 grid gap-4 md:grid-cols-2">
-        <Card title="Now">
-          <Entry entry={CURRENT} />
-        </Card>
-        <Card title="Next">
-          <p>
-            <Rich text={roadmap.open} />
-          </p>
-        </Card>
-      </div>
+      <Card title="Now" className="mt-10">
+        <Entry entry={CURRENT} />
+      </Card>
       <div className="mt-8 border-t border-line">
         {ERAS.map((era) => (
           <Era key={era.label} era={era} />

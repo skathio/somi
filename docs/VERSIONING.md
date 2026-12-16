@@ -83,8 +83,8 @@ a new entry, and the last entry is shown as the current release. A patch release
 line's entry: add it to `covers`, set `version` to it, and rewrite the entry's sentence rather than
 extending it. `npm test` refuses a CHANGELOG release the roadmap does not cover. The site's own tests
 refuse a minor line (the same `x.y`) spread over more than one entry, and a text that is missing, empty
-or too long: 60 characters for an entry's `title`, 160 for its `body`, 240 for an era's `summary` and
-for `open`. Counts, the release list and the tier table update
+or too long: 60 characters for an entry's `title`, 160 for its `body` and 240 for an era's `summary`.
+Counts, the release list and the tier table update
 themselves; see [`site/README.md`](../site/README.md).
 
 ## Release process

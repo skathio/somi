@@ -169,6 +169,5 @@
         }
       ]
     }
-  ],
-  "open": "Measure routing on work large enough to need it. On single-change tasks the agent rarely routes, and the router misses most bug reports written in new words."
+  ]
 }
