@@ -6,6 +6,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ## [Unreleased]
 
+## [5.7.0] — 2026-12-16 — feat: staged delivery reconciles rule-test repairs and stops only on unmet lines, the gate catches hidden conditions, and somi_quality takes a pull request's revisions
+
+**Minor — additive.** Fixes #90, #91, #92 and #95. `somi rules --audit`, two failing gate checks against conditions hidden from the count, two advisory test-size checks, `somi_quality`'s `base` and `head`, and new result fields (`trace.notes`, `declined`, `milestones[].rules_file`, `compared`) are new. A change 5.6.1 passed can fail on `disguised-condition` or `single-item-chain`. `somi_quality` on a branch with nothing changed now says nothing was scored instead of that the code is within the limits. No migration action required.
+
+Measured on the private benchmark against 5.6.1's code (5.6.0), 40 draws of medium tasks per staged recording. On the release candidate's last staged recording, `/somi-deliver` cost 0.92 times as much, met the strict standard on 18 draws against 17, ended done on 13 against 10, never stopped on a line it had met, and its own tests caught 85 of 85 seeded bugs against 83 of 85. It missed this release's size bar: test lines per product line came to 1.31 times 5.6.0's, against a bar of 0.8, on the rule tests, which hold about the same size as before. Tests outside the rule tests fell by more than half on every recording. The plain flow cost 0.97 times as much, within the strict bar, and missed its findings bar at 0.89 times. Against an agent with no SoMi, the plain flow met the strict standard on 10 draws against 1 at 2.01 times the cost, over its bar of 1.5, and `/somi-deliver` on 17 against 1 at 6.97 times the cost, within its bar of 10. Both passed every hidden test about as often as the agent alone: the strict standard measures what the gate holds code to.
+
 ### Changed
 
 - **The rules stage checks a rule that holds for every kind in one test that loops over them,** and puts a limit's cases and a field's bad values in one table, a row each, not a test each. Each row gets its own setup, so that two rules the request gives no order between are never tested on the same input. On a recording without this, the rule files grew to about a quarter more lines than the last release's, from one test per kind, state and limit.
