@@ -885,7 +885,7 @@ test('with no trace test file, the first build to write tests names the file and
 
 // A stage that fixed a frozen rule file (an ARIA assertion, a fixture that renders its label) stopped a live run with milestones unbuilt.
 // One audit per file now decides: the CLI's fixed check, a fresh judge, the tests, then a new copy.
-const ruleChange = ({ auditExit = 0, testsFail = 0, cannotJudge = 0, copyFails = false, keep = true, changes = 1, at = () => true } = {}) => {
+const ruleChange = ({ auditExit = 0, testsFail = 0, cannotJudge = 0, unjudgedExit = 2, copyFails = false, keep = true, changes = 1, at = () => true } = {}) => {
   let compared = 0;
   let audits = 0;
   // The rule file's comparison fails the first `changes` times it runs in a check `at` names; every other command passes.
@@ -893,7 +893,7 @@ const ruleChange = ({ auditExit = 0, testsFail = 0, cannotJudge = 0, copyFails =
   const stages = [
     ['audit rules', () => {
       const n = audits++;
-      const exit = n < cannotJudge ? 2 : auditExit;
+      const exit = n < cannotJudge ? unjudgedExit : auditExit;
       return { ran: [{ exit, output: exit ? 'the change leaves fewer assertions' : '+ aria-disabled' }, { exit: n < testsFail ? 1 : 0 }] };
     }],
     ['judge rules change', () => ({ keep, reason: keep ? 'the assertion checks aria-disabled, which the control sets' : 'an expected value moved to what the code returns' })],
@@ -937,7 +937,8 @@ test('a rule change the fixed audit refuses is never judged, and the run stops w
 test('a rule change whose tests still fail, or that the CLI could not judge, is audited again at the next check', async () => {
   // Rule tests fail while the milestone is unbuilt, and an audit run from the wrong folder exits 2; either one, taken as a refusal,
   // stopped live runs with their code built.
-  for (const first of [{ testsFail: 1 }, { cannotJudge: 1 }]) {
+  // Only exit 1 is a verdict: a command the shell could not find exits 127, which also starts with a 1.
+  for (const first of [{ testsFail: 1 }, { cannotJudge: 1 }, { cannotJudge: 1, unjudgedExit: 127 }]) {
     const { value, calls } = await load('deliver-stages').run({ request: 'Add a thing', models: MODELS, cli: 'somi' }, ruleChange({ ...first, changes: 2 }));
     assert.equal(labels(calls).filter((l) => l.startsWith('audit rules')).length, 2, JSON.stringify(first));
     assert.equal(labels(calls).filter((l) => l.startsWith('judge rules change')).length, 1, 'only the audit that passes is judged');
@@ -947,6 +948,18 @@ test('a rule change whose tests still fail, or that the CLI could not judge, is 
     assert.equal(value.milestones[0].ok, true);
     assert.notEqual(value.status, 'needs-attention');
   }
+});
+
+test('a rule file its author repaired is guarded from then on, even when its first copy failed', async () => {
+  let built = 0;
+  const flaky = (prompt, opts) => {
+    if (opts.label === 'keep rules') return { ran: [{ exit: 1, output: 'no report' }] };
+    if ((opts.label ?? '').startsWith('build on') && built++ === 0) return { status: 'blocked', summary: 'a rule test is wrong', left: ['x'], rules_wrong: ['the id test pins a form the request does not give'] };
+    return answers()(prompt, opts);
+  };
+  const { calls } = await load('deliver-stages').run({ request: 'Add a thing', models: MODELS, cli: 'somi' }, flaky);
+  const after = calls.slice(calls.findIndex((c) => c.label.startsWith('repair rules') || /says these tests in/.test(c.prompt)));
+  assert.ok(after.filter((c) => c.label.startsWith('check')).every((c) => /rules --same/.test(c.prompt)), 'every check after the repair compares the rule file');
 });
 
 test('a rule file whose new copy could not be made stays locked, and its check fails closed', async () => {

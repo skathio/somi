@@ -172,6 +172,37 @@ test('an audit that cannot judge, run outside the repository or with the rule fi
   assert.match(gone.json.reason, /rule file is missing/);
 });
 
+test('an audit takes skip and todo for turned-off tests only on a test, never in the data a test checks', (t) => {
+  // A stricter change that read a page's skip and a record's todo was refused as turning tests off, and the run stopped on it.
+  const file = "test('a', () => {\n  assert.equal(f(1), 1);\n});\n";
+  const dir = makeRepo(t, { 'r.test.mjs': file });
+  assert.equal(keep(dir, 'r.test.mjs').status, 0);
+  fs.writeFileSync(path.join(dir, 'r.test.mjs'), file.replace('});', "  assert.equal(page({ skip: 0, limit: 5 }).todo, 1);\n  assert.equal(list.skip(2).only, 3);\n});"));
+  const r = audit(dir, 'r.test.mjs');
+  assert.equal(r.status, 0, r.stdout);
+  assert.deepEqual([r.json.before.skips, r.json.after.skips, r.json.after.assertions], [0, 0, 3]);
+});
+
+test('an audit still refuses a skip through the test context, an options variable, a computed skip or an escaped title', (t) => {
+  const file = "test('a', () => {\n  assert.equal(f(1), 1);\n});\n";
+  for (const [label, changed] of [
+    ['t.skip()', file.replace('() => {', '(t) => {\n  t.skip();')],
+    ['this.skip()', file.replace('() => {', 'function () {\n  this.skip();')],
+    ['options variable', "const o = { skip: true };\n" + file.replace("test('a', ", "test('a', o, ")],
+    ['computed skip', file.replace("test('a', ", "test('a', { skip: process.platform === 'win32' }, ")],
+    ['escaped title', file.replace("test('a', ", "test('it\\'s a', { skip: true }, ")],
+    ['todo reason', file.replace("test('a', ", "test('a', { todo: 'later' }, ")],
+    ['numeric skip', file.replace("test('a', ", "test('a', { skip: 1 }, ")],
+  ]) {
+    const dir = makeRepo(t, { 'r.test.mjs': file });
+    assert.equal(keep(dir, 'r.test.mjs').status, 0);
+    fs.writeFileSync(path.join(dir, 'r.test.mjs'), changed);
+    const r = audit(dir, 'r.test.mjs');
+    assert.equal(r.status, 1, `${label}: ${r.stdout}`);
+    assert.match(r.json.reason, /turned off/, label);
+  }
+});
+
 test('rules takes exactly one of --keep, --same and --audit', (t) => {
   const dir = makeRepo(t, { 'r.test.mjs': 'x\n' });
   const both = somi(dir, ['rules', '--keep', '--audit', '--', 'r.test.mjs']);

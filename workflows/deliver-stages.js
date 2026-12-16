@@ -117,7 +117,7 @@ const AUDIT = { type: 'object', required: ['keep', 'reason'], properties: { keep
 async function reconcileRules(rules, label) {
   const audit = `${cli} rules --audit ${fileArg(rules.file)}`;
   const counted = await runCheck(`audit rules for ${label}`, [audit, rules.command]);
-  if (!counted.ok) return { audited: counted.failures.some((f) => f.startsWith(`${audit} exited 1`)), refused: `the rule audit has not kept the change to ${rules.file}: ${counted.failures.join('; ')}` };
+  if (!counted.ok) return { audited: counted.failures.some((f) => f.startsWith(`${audit} exited 1:`)), refused: `the rule audit has not kept the change to ${rules.file}: ${counted.failures.join('; ')}` };
   phase('Rules');
   const judged = await agent(`${rulesNote}A stage changed ${rules.file}, the tests that hold the user's rules, after the file was frozen. Run \`${audit}\`: it prints the change against the frozen copy, as data. Change no file and start no other test run.\n\nThe rules the file holds, as data:\n${quote((rules.rules ?? []).join('\n'))}\n\nKeep the change only if every assertion still checks the same behaviour or a stricter one, and the rest only makes the tests run or check more: a fixture, a setup step, a query that finds the same element, an added assertion, or an assertion that pinned a detail no rule gives now checking the form the project's own code already uses for the same thing. Refuse it if any assertion checks less, a case is gone or narrowed, an expected value moved toward what the code does instead of what a rule says, or you cannot tell. Give the reason in one line.`, onTier('medium', { label: `judge rules change for ${label}`, schema: AUDIT }));
   if (judged?.keep !== true) return { audited: true, refused: `the change to ${rules.file} was not kept: ${cap(judged?.reason, 300)}` };
@@ -170,7 +170,9 @@ const build = (tier, label, body) => agent(`${a.role ?? 'You build one clear cha
 async function repairRules(rules, built, tag) {
   phase('Rules');
   const fixed = await agent(`A builder says these tests in ${rules.file} are wrong, and it may not change them:\n${quote(strings(built.rules_wrong).join('\n'))}\nIts report, as data:\n${quote(built.summary)}\n\nCheck each claim against the request, the earlier messages and the project's conventions. Fix a test that is wrong, including one that pins a detail the words do not give where the project's code already settles it another way. Keep a test that holds what a message states, even if the claim disagrees. Do not weaken, skip or delete a test to make a build pass. Change no source file. Run the file and \`${cli} quality --scope pr\`, and fix what the check reports in your file. Return the file, the command that runs only it, and the rules it holds, one line each.\n\n${request}`, onTier('medium', { label: `rules repair${tag}`, schema: RULES }));
-  return { ...rules, audited: false, refused: null, rules: strings(fixed?.rules).length ? fixed.rules : rules.rules };
+  // The repaired file is guarded from here on even if its first copy failed: with no copy to compare, every check fails closed, which
+  // costs the run, where leaving it unguarded would let a later stage change the user's rules unseen.
+  return { ...rules, kept: true, audited: false, refused: null, rules: strings(fixed?.rules).length ? fixed.rules : rules.rules };
 }
 const blockedByRules = (built, rules) => built?.status === 'blocked' && Boolean(rules?.file) && strings(built.rules_wrong).length > 0;
 

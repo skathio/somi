@@ -48,12 +48,14 @@ function compareSnapshot(cwd, file) {
 }
 
 // What a rule file holds, counted in its text in any of the languages SoMi reads: its test cases, its assertions, and the marks that
-// turn a test off. Counting text, not a parse, means a count can be off by a comment; the audit only asks that none of them move the
+// turn a test off. A skip or todo modifier counts on a test or its context (test.skip, t.skip(), this.skip()), and a skip or todo key
+// counts unless its value is plainly off (0, false, null, undefined), so a page's skip of 0 or a list's skip(2) is not taken for one. A todo the data
+// spells as text still counts: refusing a stricter change costs a run, and missing a turned-off test costs a rule. Counting text, not a parse, means a count can be off by a comment; the audit only asks that none of them move the
 // wrong way, and a fresh reviewer reads the change after it.
 const COUNTS = {
-  tests: /\b(?:it|test)(?:\.each\([^)]*\))?\s*\(|^\s*(?:async\s+)?def\s+test_\w*\s*\(|\[(?:Fact|Theory|Test|TestMethod|TestCase)\b/gm,
-  assertions: /\bexpect(?:\.\w+)?\s*\(|\bassert(?:\.\w+)*\s*[.(]|^\s*assert\s|\bAssert\.\w+\s*\(|\bpytest\.raises\s*\(|\bshould\b/gm,
-  skips: /\.(?:skip|skipIf|only|todo|fixme)\b|['"]?\b(?:skip|todo)['"]?\s*:|\b(?:xit|xdescribe|xtest|fit|fdescribe)\s*\(|@pytest\.mark\.(?:skip|xfail)|@unittest\.(?:skip|expectedFailure)|\bSkip\s*=|\[Ignore\b|\bpytest\.skip\s*\(|\.skipTest\s*\(/gm,
+  tests: /\b(?:it|test)(?:\.each\([^)]*\))?\s*\(|^[ \t]*(?:async[ \t]+)?def\s+test_\w*\s*\(|\[(?:Fact|Theory|Test|TestMethod|TestCase)\b/gm,
+  assertions: /\bexpect(?:\.\w+)?\s*\(|\bassert(?:\.\w+)*\s*[.(]|^[ \t]*assert\s|\bAssert\.\w+\s*\(|\bpytest\.raises\s*\(|\bshould\b/gm,
+  skips: /\b(?:it|test|describe|suite|context|t|this|ctx)\.(?:skip|skipIf|only|todo|fixme)\b|['"]?\b(?:skip|todo)['"]?\s*:\s*(?![\s,}]|0\b|false\b|null\b|undefined\b)|\b(?:xit|xdescribe|xtest|fit|fdescribe)\s*\(|@pytest\.mark\.(?:skip|xfail)|@unittest\.(?:skip|expectedFailure)|\bSkip\s*=|\[Ignore\b|\bpytest\.skip\s*\(|\.skipTest\s*\(/gm,
 };
 const countsOf = (text) => Object.fromEntries(Object.entries(COUNTS).map(([k, re]) => [k, (text.match(re) ?? []).length]));
 const MAX_DIFF = 20000;
