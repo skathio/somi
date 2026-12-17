@@ -6,6 +6,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ## [Unreleased]
 
+## [5.9.0] — 2026-12-17 — feat: the history checks run in a shallow checkout that holds their window, and somi_quality reports which checks ran
+
+**Minor — additive.** Closes #100. `hotspot` and `co-change` are advice, so a change 5.8.0 passed still passes; in a shallow checkout that holds their window they now report where 5.8.0 skipped them. The `reason` on each `check-skipped` warning and `somi_quality`'s `coverage` are new. No migration action required.
+
+### Changed
+
+- **`hotspot` and `co-change` run in a shallow checkout that holds their history window (#100).** The window is the last 1,000 commits back from the merge base, or from the head at repo scope, and a checkout is enough when none of them is a shallow boundary: 1,001 commits from the merge base, or a history that ends at its first commit. Whether it is enough comes from the commits the checkout holds, never from the depth it was fetched at. A window cut short still skips both checks, failing nothing, and the warning says how many commits it read and the `git fetch --deepen=<n>` that reaches at least the rest. A commit or tree in the window that git cannot read skips them too, never giving a partial result. A partial clone is skipped as before. [Hosts](docs/hosts.md#the-history-window) has a bounded fetch for CI and cloud agents.
+
+### Added
+
+- **Each `check-skipped` warning carries a `reason`:** `shallow`, `partial`, `no-history`, `unreadable` or `coverage-report`. **`somi_quality`'s result has `coverage: { complete, skipped: [{ check, reason, message }] }`,** listing each skipped check once. `ok`, `failures`, `scored` and the top-level `complete: false` of an empty comparison are unchanged, and a skipped check changes none of them.
+
 ## [5.8.0] — 2026-12-16 — feat: `somi-mcp` starts the MCP server straight from npm
 
 **Minor — additive.** Closes #98. No migration action required.

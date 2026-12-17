@@ -160,6 +160,13 @@
           "covers": ["5.8.0"],
           "title": "The MCP server runs from npm",
           "body": "The new `somi-mcp` command starts SoMi's tools through `npx`, so a repository's MCP settings need no plugin folder."
+        },
+        {
+          "version": "5.9.0",
+          "label": "5.9",
+          "covers": ["5.9.0"],
+          "title": "History checks in shallow checkouts",
+          "body": "`hotspot` and `co-change` run on a shallow checkout that holds their 1,000 commits, and `somi_quality` says which checks ran."
         }
       ]
     }

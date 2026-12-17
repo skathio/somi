@@ -223,6 +223,13 @@ function revisionsRefused(scope, a) {
 // The revisions and files a change scope compared, so an empty comparison cannot pass for a clean one.
 const comparedOf = (r) => (r.changed ? { compared: { from: r.from, to: r.to, ...r.revisions, changed_files: r.changed.count, files: r.changed.files.slice(0, 20) } } : {});
 
+// Which checks did not run, each once, with the reason and message of its first skip. A skipped check is advice and never changes ok.
+function coverageOf(warnings = []) {
+  const skipped = new Map();
+  for (const w of warnings) if (w.rule === 'check-skipped' && !skipped.has(w.name)) skipped.set(w.name, { check: w.name, reason: w.reason, message: w.message });
+  return { complete: skipped.size === 0, skipped: [...skipped.values()] };
+}
+
 function qualityTool(ctx, a) {
   const scope = a.scope ?? 'pr';
   if (!SCOPES.includes(scope)) return textResult(`scope is one of ${SCOPES.join(', ')}.`, true);
@@ -237,7 +244,7 @@ function qualityTool(ctx, a) {
   const notScored = { ...(r.skipped?.length ? { skipped: r.skipped.length } : {}), ...(r.uncovered?.length ? { uncovered: r.uncovered.length } : {}) };
   const compared = comparedOf(r);
   const empty = r.changed?.count === 0;
-  return textResult({ ok: r.ok, ...(empty ? { complete: false } : {}), scope, failures: describeAll(r.violations, scope), ...advice, scored: r.scored, unanalyzed: r.unanalyzed.length, ...notScored, ...worst, ...compared, ...ignored, advice: empty ? EMPTY_ADVICE : r.ok ? QUALITY_PASS : QUALITY_ADVICE });
+  return textResult({ ok: r.ok, ...(empty ? { complete: false } : {}), scope, failures: describeAll(r.violations, scope), ...advice, coverage: coverageOf(r.warnings), scored: r.scored, unanalyzed: r.unanalyzed.length, ...notScored, ...worst, ...compared, ...ignored, advice: empty ? EMPTY_ADVICE : r.ok ? QUALITY_PASS : QUALITY_ADVICE });
 }
 
 function reviewAdvice(plan) {
