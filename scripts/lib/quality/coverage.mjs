@@ -15,6 +15,7 @@ import { inAdded, report } from './findings.mjs';
 import { skippedWarning } from './history.mjs';
 
 const RULE = 'uncovered-added-lines';
+const SKIPPED = 'coverage-report';
 // A report is read whole, so one past this size is not read at all.
 const MAX_REPORT_BYTES = 64 * 1024 * 1024;
 
@@ -28,7 +29,7 @@ function staleFor(root, found, files) {
 // A report's text, or null with a warning when it cannot be read.
 function readReport(ctx, found) {
   try { return fs.readFileSync(path.join(ctx.root, found.name), 'utf8'); } catch {
-    ctx.warnings.push({ ...skippedWarning(RULE, `${found.name} could not be read`), file: found.name });
+    ctx.warnings.push({ ...skippedWarning(RULE, `${found.name} could not be read`, SKIPPED), file: found.name });
     return null;
   }
 }
@@ -61,7 +62,7 @@ function hitsOfChange(ctx, changed) {
 
 // One report's [file, hits by line] for each file of the change it covers, or none, with a warning that says why, when it is left out.
 function touchedBy(ctx, { found, changed, roots }) {
-  const skip = (why) => { ctx.warnings.push({ ...skippedWarning(RULE, `${found.name} ${why}`), file: found.name }); return []; };
+  const skip = (why) => { ctx.warnings.push({ ...skippedWarning(RULE, `${found.name} ${why}`, SKIPPED), file: found.name }); return []; };
   if (found.size > MAX_REPORT_BYTES) return skip(`is over ${MAX_REPORT_BYTES} bytes`);
   const text = readReport(ctx, found);
   if (text === null) return [];
