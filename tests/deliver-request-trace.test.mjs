@@ -219,7 +219,7 @@ test('the documented ship bar for the lean workflow keeps the condition on the s
   const read = (file) => fs.readFileSync(path.join(REPO, file), 'utf8');
   const bar = read('docs/ARCHITECTURE.md').split('\n').find((l) => l.includes('the lean workflow ships only under a bar'));
   assert.match(bar, /no loss on the security tasks against 5\.9\.0/);
-  const unreleased = read('CHANGELOG.md').split(/^## /m).find((s) => s.startsWith('[Unreleased]'));
+  const unreleased = read('CHANGELOG.md').split(/^## /m).find((s) => s.startsWith('[6.0.0]'));
   assert.match(unreleased, /no loss on the security tasks against 5\.9\.0/);
 });
 

@@ -88,8 +88,10 @@ describe('the roadmap section', () => {
 
   it('folds every other release under its era, closed, newest first, one row each', () => {
     eras.forEach((era, i) => {
-      const folded = foldedOf(era);
       const entries = newestFirst[i].entries.filter((e) => e !== current).reverse();
+      // An era that holds only the current release, as a new major line does, has nothing to fold.
+      if (entries.length === 0) return expect(era).not.toMatch(/<details\b/);
+      const folded = foldedOf(era);
       expect(folded.match(/<details\b[^>]*>/)![0]).not.toMatch(/\sopen\b/);
       expect(textOf(folded.match(/<summary\b[\s\S]*?<\/summary>/)![0])).toMatch(new RegExp(`^${entries.length} (earlier )?versions? in `));
       const rows = folded.match(/<li\b[\s\S]*?<\/li>/g)!;

@@ -1,9 +1,9 @@
 // The user guides and the changelog describe the lean harness: /somi-deliver runs plan,
 // build, check, review, at most one fix and a final check; the security reviewer runs on
 // medium unless something raises it; the code-craft session-start hook, the routes
-// discover, atlas and incident, and `somi rules` are gone. The changelog's [Unreleased]
-// entry lists each removal and the new default tier as breaking for 6.0.0, undated and
-// with no version bump.
+// discover, atlas and incident, and `somi rules` are gone. The changelog's 6.0.0
+// entry lists each removal and the new default tier as breaking, and every version file carries
+// 6.0.0.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -35,11 +35,12 @@ const STALE_DELIVER_WORDING = [
   /`somi rules/i, /rules --audit/i,
 ];
 
+// The 6.0.0 entry, which carries the lean harness.
 function unreleasedEntry() {
   const changelog = readRepoFile('CHANGELOG.md');
-  const start = changelog.indexOf('## [Unreleased]');
-  assert.ok(start >= 0, 'CHANGELOG.md has an [Unreleased] heading');
-  const rest = changelog.slice(start + '## [Unreleased]'.length);
+  const start = changelog.search(/^## \[6\.0\.0\]/m);
+  assert.ok(start >= 0, 'CHANGELOG.md has a [6.0.0] heading');
+  const rest = changelog.slice(start).replace(/^## [^\n]*\n/, '');
   const end = rest.indexOf('\n## [');
   return end < 0 ? rest : rest.slice(0, end);
 }
@@ -67,30 +68,27 @@ const DELIVER_DESCRIPTIONS = [
 
 const describedDeliver = ({ guide, marker, end }) => guideSection(guide, marker, end);
 
-test('the [Unreleased] entry names each removed stage, route, CLI subcommand and hook', () => {
+test('the 6.0.0 entry names each removed stage, route, CLI subcommand and hook', () => {
   const entry = unreleasedEntry().toLowerCase();
   const named = [...REMOVED_DELIVER_STAGES, ...REMOVED_ROUTES, REMOVED_CLI_SUBCOMMAND, REMOVED_SESSION_HOOK];
   const missing = named.filter((name) => !entry.includes(name.toLowerCase()));
   assert.deepEqual(missing, []);
 });
 
-test('the [Unreleased] entry gives the new default security-review tier, medium, as breaking for 6.0.0', () => {
+test('the 6.0.0 entry gives the new default security-review tier, medium, as breaking', () => {
   const entry = unreleasedEntry();
   assert.match(entry, /security/i);
   assert.match(entry, /\bmedium\b/i);
   assert.match(entry, /breaking/i);
-  assert.match(entry, /6\.0\.0/);
 });
 
-test('the changelog is not dated or bumped: [Unreleased] has no date, no 6.0.0 release exists, package.json keeps the last release', () => {
+test('6.0.0 is prepared as one release: the changelog dates it, [Unreleased] above it is empty, and package.json carries it', () => {
   const changelog = readRepoFile('CHANGELOG.md');
-  assert.match(changelog, /^## \[Unreleased\][ \t]*$/m);
-  assert.doesNotMatch(changelog, /^## \[6\.0\.0\]/m);
-  const lastRelease = changelog.match(/^## \[(\d+\.\d+\.\d+)\] — \d{4}-\d{2}-\d{2}/m)[1];
-  assert.equal(JSON.parse(readRepoFile('package.json')).version, lastRelease);
+  assert.match(changelog, /^## \[Unreleased\][ \t]*\n+## \[6\.0\.0\] — \d{4}-\d{2}-\d{2}/m);
+  assert.equal(JSON.parse(readRepoFile('package.json')).version, '6.0.0');
 });
 
-test('the [Unreleased] entry carries no local planning ids and no pointers into the state folder', () => {
+test('the 6.0.0 entry carries no local planning ids and no pointers into the state folder', () => {
   const entry = unreleasedEntry();
   assert.doesNotMatch(entry, /\.somi\/state/);
   assert.doesNotMatch(entry, /\b(requirement|milestone) \d+\b/i);
