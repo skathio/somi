@@ -1,12 +1,10 @@
-// quality/declarations.mjs: four rules on what added code declares.
-// - empty-function (Sonar S1186 and S3717, ESLint no-empty-function), product code, in empty-functions.mjs.
+// quality/declarations.mjs: three rules on what added code declares.
 // - mutable-default (Ruff B006, Pylint W0102), Python: a parameter whose default is a list, dict or set, which every call then shares.
 // - explicit-any (typescript-eslint no-explicit-any, Sonar S4204), TypeScript product code: any written as a type. A cast to any is
 //   unsafe-cast's, so it is not counted twice.
 // - non-null-assertion (typescript-eslint no-non-null-assertion, Sonar S2966), TypeScript product code: the postfix ! that tells the
 //   checker a value is there.
 
-import { scoreEmptyFunctions } from './empty-functions.mjs';
 import { inAdded } from './findings.mjs';
 import { descendants, field, flag, lineOf } from './nodes.mjs';
 
@@ -33,10 +31,9 @@ function scoreTypeEscapes(ctx, { file, tree, added }) {
   }
 }
 
-/** The four rules on one product file the change touched. */
+/** The three rules on one product file the change touched. */
 export function scoreDeclarations(ctx, { file, tree, added, language, test }) {
   if (test) return;
-  scoreEmptyFunctions(ctx, { file, tree, added, language });
   if (language === 'python') scoreMutableDefaults(ctx, { file, tree, added });
   if (language === 'typescript' || language === 'tsx') scoreTypeEscapes(ctx, { file, tree, added });
 }

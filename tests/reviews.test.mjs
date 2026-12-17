@@ -17,8 +17,7 @@ const env = { ...process.env, SOMI_GLOBAL_CONFIG: '' };
 const makeCtx = (dir, config = {}, layers = [config]) => ({ root: dir, env, config, configLayers: layers, host: 'claude', now: () => '2026-01-02T00:00:00Z' });
 const SMALL = { 'src/app.js': 'export const one = 2;\n' };
 const SINK = { 'src/app.js': 'import { exec } from "node:child_process";\nexport const run = (cmd) => exec(cmd);\n' };
-// A start whose module already imports what SINK calls, so a test of the pull request text is not failed by the quality gate's
-// io-import-added, which fails a module that gains its first I/O import.
+// A start whose module already imports what SINK calls, so the change only adds the call.
 const SINK_BASE = { 'src/app.js': 'import { exec } from "node:child_process";\nexport const one = 1;\n', '.gitignore': '.somi\n' };
 const review = (agent, findings = [], verdict = findings.length ? 'request-changes' : 'approve') => ({ agent, verdict, tests_run: [], findings });
 const clean = [review('somi-reviewer'), review('somi-security-reviewer')];

@@ -1,4 +1,4 @@
-// Edges of the history and coverage checks the rule tests leave open: a history that is missing rather than shallow, a coverage report
+// Edges of the history and coverage checks the rule tests leave open: a change with no commit before it, a coverage report
 // older than the change, a report that names files by absolute path, a report that is a link rather than a file, and how the findings
 // read in the one-line summary.
 import { test } from 'node:test';
@@ -28,11 +28,10 @@ const START = 'export function base(a) {\n  return a + 1;\n}\n';
 const GROWN = `${START}export function more(a) {\n  if (a) {\n    return 1;\n  }\n  return 0;\n}\n`;
 const lcov = (file, hits) => `TN:\nSF:${file}\n${Object.entries(hits).map(([l, n]) => `DA:${l},${n}`).join('\n')}\nend_of_record\n`;
 
-test('with no commit before the change, hotspot and co-change say they were skipped and fail nothing', async (t) => {
+test('with no commit before the change, a change scope reads no history, so no check says it was skipped, and nothing fails', async (t) => {
   const dir = makeRepo(t, { 'src/one.js': START, '.gitignore': '.somi\n' });
   const result = await gateFrom(dir, EMPTY_TREE, { 'src/one.js': GROWN });
-  const skips = result.warnings.filter((w) => w.rule === 'check-skipped').map((w) => w.name).sort();
-  assert.deepEqual(skips, ['co-change', 'hotspot']);
+  assert.deepEqual(result.warnings.filter((w) => w.rule === 'check-skipped'), []);
   assert.equal(result.ok, true);
 });
 
@@ -68,13 +67,11 @@ test('a coverage report that is a link and not a file is not read', async (t) =>
   assert.deepEqual(byRule(result, 'uncovered-added-lines'), []);
 });
 
-test('the one-line summary of a history or coverage finding says what it found', () => {
+test('the one-line summary of a skipped history check says what was skipped and why', () => {
   const lines = describeAll([
-    { rule: 'co-change', file: 'src/a.js', line: 1, name: 'src/b.js', value: 8, limit: 8, message: 'src/b.js changed with it in 8 of its 8 commits, and this change leaves it alone' },
     { rule: 'check-skipped', file: '.', line: 1, name: 'hotspot', message: 'hotspot was skipped: the clone is shallow, so how often a file changes is not known' },
   ], 'pr');
   assert.deepEqual(lines, [
-    'co-change src/a.js:1 src/b.js: src/b.js changed with it in 8 of its 8 commits, and this change leaves it alone',
     'check-skipped .:1 hotspot: hotspot was skipped: the clone is shallow, so how often a file changes is not known',
   ]);
 });

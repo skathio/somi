@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // How often the quality gate catches what it is for. In a throwaway clone of a known-good repository it adds one known smell at a time
 // to a source file, runs the gate on that change, and records whether the expected rule fired. Each smell starts from a clean HEAD. A
-// smell that needs something there before the change, such as an interface to widen or a history to read, commits it first, and the
+// smell that needs something there before the change, such as a module whose export it removes, commits it first, and the
 // change is scored against that commit. The planted cases of the 5.5.0 checks are in planted-js.mjs, planted-py.mjs and planted-cs.mjs.
 //   node benchmarks/quality/inject.mjs <repo> [--files 10] [--lang python|csharp] [--only clone,near_clone]
 import { execFileSync } from 'node:child_process';
@@ -37,7 +37,6 @@ const SMELLS = {
   empty_catch: { rule: 'empty-catch', apply: append('export function somiInjectedSwallow(fn) {\n  try { return fn(); } catch {}\n  return null;\n}\n') },
   console: { rule: 'console', apply: append('export function somiInjectedDebug(x) {\n  console.log("somi", x);\n  return x;\n}\n') },
   unused: { rule: 'unused-binding', apply: append('export function somiInjectedUnused(a, b) {\n  const unused = a * 2;\n  return a;\n}\n') },
-  pass_through: { rule: 'pass-through', apply: append('export function somiInjectedPass(a, b) {\n  return somiInjectedTarget(a, b);\n}\n') },
   unused_export: { rule: 'unused-export', apply: (t) => t.namedImporters && append('export const somiInjectedUnusedExport = 1;\n')(t) },
   // A module the target imports comes to import the target back, which closes a loop.
   cycle: { rule: 'cycle', apply: ({ dir, file, imported }) => {

@@ -1,7 +1,7 @@
-// The 2026-12 code quality research's history checks, G-27 `hotspot` and G-28 `co-change`, and follow-up F-19
-// `uncovered-added-lines`. A check that reads git history reads at most the last 1,000 commits, and on a shallow history it says in
-// the warnings that it was skipped and fails nothing. F-19 reads a coverage report only when the project has one. Fail or advice is
-// settled later, so a finding is looked for in both lists, and the thresholds used are well clear of the research's start values.
+// The 2026-12 code quality research's history check, G-27 `hotspot`, and follow-up F-19 `uncovered-added-lines`. hotspot is listed by
+// the repo report only. It reads at most the last 1,000 commits, and on a shallow history it says in the warnings that it was skipped
+// and fails nothing. F-19 reads a coverage report only when the project has one. A finding is looked for in both lists, and the
+// thresholds used are well clear of the research's start values.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -64,36 +64,30 @@ async function gateOn(dir, change) {
 const findings = (result) => [...result.violations, ...result.warnings];
 const byRule = (list, rule) => list.filter((f) => f.rule === rule);
 const mentions = (list, text) => list.some((f) => JSON.stringify(f).includes(text));
-const filesOf = (list, rule) => [...new Set(byRule(list, rule).map((f) => f.file))].sort();
 const times = (n, make) => Array.from({ length: n }, (_, i) => make(i));
 
 // ------------------------------------------------------------------------------------------------------------------ fixtures
 
 const jsValue = (i) => `export const v = ${i};\n`;
-const pyValue = (i) => `V = ${i}\n`;
-const csValue = (name, i) => `namespace App {\n  public static class ${name} {\n    public const int V = ${i};\n  }\n}\n`;
 
 // A file well over the file complexity limit at every level: 30 functions of cognitive complexity 10 each.
 const jsNested = (k) => `export function f${k}(a, b, c, d) {\n  if (a) {\n    if (b) {\n      if (c) {\n        if (d) {\n          return 1;\n        }\n      }\n    }\n  }\n  return 0;\n}\n`;
 const pyNested = (k) => `def f${k}(a, b, c, d):\n    if a:\n        if b:\n            if c:\n                if d:\n                    return 1\n    return 0\n`;
 const csNested = (k) => `    public static int F${k}(bool a, bool b, bool c, bool d) {\n      if (a) {\n        if (b) {\n          if (c) {\n            if (d) {\n              return 1;\n            }\n          }\n        }\n      }\n      return 0;\n    }\n`;
-const JS_ADDED = 'export function added(a, b) {\n  if (a) {\n    if (b) {\n      return 1;\n    }\n  }\n  return 0;\n}\n';
-const PY_ADDED = '\n\ndef added(a, b):\n    if a:\n        if b:\n            return 1\n    return 0\n';
-const CS_ADDED = '    public static int Added(bool a, bool b) {\n      if (a) {\n        if (b) {\n          return 1;\n        }\n      }\n      return 0;\n    }\n';
 
-const complexJs = (rev, added = '') => `${times(30, jsNested).join('')}${added}// rev ${rev}\n`;
-const complexPy = (rev, added = '') => `${times(30, pyNested).join('\n\n')}${added}\n# rev ${rev}\n`;
-const complexCs = (name, rev, added = '') => `namespace App {\n  public static class ${name} {\n${times(30, csNested).join('')}${added}  }\n}\n// rev ${rev}\n`;
+const complexJs = (rev) => `${times(30, jsNested).join('')}// rev ${rev}\n`;
+const complexPy = (rev) => `${times(30, pyNested).join('\n\n')}\n# rev ${rev}\n`;
+const complexCs = (name, rev) => `namespace App {\n  public static class ${name} {\n${times(30, csNested).join('')}  }\n}\n// rev ${rev}\n`;
 
 const COMPLEX = {
-  'src/hot.js': (rev, added) => complexJs(rev, added && JS_ADDED),
-  'src/cold.js': (rev, added) => complexJs(rev, added && JS_ADDED),
-  'src/hot.ts': (rev, added) => complexJs(rev, added && JS_ADDED),
-  'src/cold.ts': (rev, added) => complexJs(rev, added && JS_ADDED),
-  'pkg/hot.py': (rev, added) => complexPy(rev, added && PY_ADDED),
-  'pkg/cold.py': (rev, added) => complexPy(rev, added && PY_ADDED),
-  'src/Hot.cs': (rev, added) => complexCs('Hot', rev, added && CS_ADDED),
-  'src/Cold.cs': (rev, added) => complexCs('Cold', rev, added && CS_ADDED),
+  'src/hot.js': (rev) => complexJs(rev),
+  'src/cold.js': (rev) => complexJs(rev),
+  'src/hot.ts': (rev) => complexJs(rev),
+  'src/cold.ts': (rev) => complexJs(rev),
+  'pkg/hot.py': (rev) => complexPy(rev),
+  'pkg/cold.py': (rev) => complexPy(rev),
+  'src/Hot.cs': (rev) => complexCs('Hot', rev),
+  'src/Cold.cs': (rev) => complexCs('Cold', rev),
 };
 const HOT = ['src/hot.js', 'src/hot.ts', 'pkg/hot.py', 'src/Hot.cs'];
 const COLD = ['src/cold.js', 'src/cold.ts', 'pkg/cold.py', 'src/Cold.cs'];
@@ -102,13 +96,9 @@ const fillerFile = (k) => `src/filler${String(k).padStart(3, '0')}.js`;
 // `n` commits, each changing one of `files` filler modules in turn.
 const fillers = (n, files, from = 0) => times(n, (i) => ({ [fillerFile((from + i) % files)]: jsValue(from + i + 1) }));
 const revisions = (file, n) => times(n, (i) => ({ [file]: COMPLEX[file](i + 1) }));
-const pairs = (a, b, n) => times(n, (i) => ({ [a]: jsValue(i + 1), [b]: jsValue(i + 1) }));
 
 // The first commit: every complex file, and `files` filler modules.
 const base = (files) => ({ 'README.md': 'fixture\n', ...Object.fromEntries(Object.entries(COMPLEX).map(([file, make]) => [file, make(0)])), ...Object.fromEntries(times(files, (k) => [fillerFile(k), jsValue(0)])) });
-
-// The change that adds a function to each complex file named.
-const complexChange = (files) => Object.fromEntries(files.map((file) => [file, COMPLEX[file]('change', true)]));
 
 // ------------------------------------------------------------------------------------------------------------------ G-27 hotspot
 
@@ -118,19 +108,6 @@ function hotspotHistory() {
   return [base(60), ...hot, ...fillers(180, 60)];
 }
 
-test('hotspot fires when a change adds complexity to a complex file that changes often, in JS, TS, Python and C#, and not to one that rarely changes', async (t) => {
-  const dir = historyRepo(t, hotspotHistory());
-  const result = await gateOn(dir, complexChange([...HOT, ...COLD]));
-  assert.deepEqual(result.unanalyzed, [], 'every fixture parses');
-  assert.deepEqual(filesOf(findings(result), 'hotspot'), [...HOT].sort());
-});
-
-test('hotspot does not fire on a change that adds no complexity to a hot file', async (t) => {
-  const dir = historyRepo(t, hotspotHistory());
-  const change = Object.fromEntries(HOT.map((file) => [file, COMPLEX[file]('change')]));
-  assert.deepEqual(byRule(findings(await gateOn(dir, change)), 'hotspot'), []);
-});
-
 test('the repo report lists the hot files among its hotspots and leaves out files that rarely change', async (t) => {
   const dir = historyRepo(t, hotspotHistory());
   const { summary } = await repoQuality(dir, { rev: git(dir, 'rev-parse', 'HEAD'), limits: limitsFor('repo'), now: CLOCK });
@@ -139,87 +116,27 @@ test('the repo report lists the hot files among its hotspots and leaves out file
   for (const file of COLD) assert.equal(mentions(summary.hotspots, file), false, `${file} is not a hotspot`);
 });
 
-// ----------------------------------------------------------------------------------------------------------------- G-28 co-change
-
-// Each pair changed together in 8 commits, its two files written by `value`.
-const CO_PAIRS = [
-  ['src/a.js', 'src/b.js', () => jsValue],
-  ['src/a.ts', 'src/b.ts', () => jsValue],
-  ['pkg/a.py', 'pkg/b.py', () => pyValue],
-  ['src/A.cs', 'src/B.cs', (file) => (i) => csValue(path.basename(file, '.cs'), i)],
-];
-const coPair = ([a, b, value]) => times(8, (i) => ({ [a]: value(a)(i + 1), [b]: value(b)(i + 1) }));
-
-test('co-change names the file that changed with each changed file in almost every commit, in JS, TS, Python and C#', async (t) => {
-  const history = [{ 'README.md': 'fixture\n' }, ...CO_PAIRS.flatMap(coPair)];
-  // x.js changed with y.js 8 times but alone 60 times, so y.js does not usually change with it.
-  const loose = [...pairs('src/x.js', 'src/y.js', 8), ...times(60, (i) => ({ 'src/x.js': jsValue(100 + i) }))];
-  const dir = historyRepo(t, [...history, ...loose, ...fillers(5, 5)]);
-  const change = { 'src/a.js': jsValue(99), 'src/a.ts': jsValue(99), 'pkg/a.py': pyValue(99), 'src/A.cs': csValue('A', 99), 'src/x.js': jsValue(999) };
-  const list = byRule(findings(await gateOn(dir, change)), 'co-change');
-  for (const [, b] of CO_PAIRS) assert.ok(mentions(list, b), `${b} usually changes with its pair`);
-  assert.equal(mentions(list, 'src/y.js'), false, 'y.js changed with x.js in too few of its commits');
-});
-
-test('co-change says nothing when the change touches both files of a pair, and nothing for a file never changed with another', async (t) => {
-  const dir = historyRepo(t, [{ 'README.md': 'fixture\n' }, ...pairs('src/a.js', 'src/b.js', 8), ...fillers(8, 4)]);
-  assert.deepEqual(byRule(findings(await gateOn(dir, { 'src/a.js': jsValue(99), 'src/b.js': jsValue(99) })), 'co-change'), []);
-  assert.deepEqual(byRule(findings(await gateOn(dir, { [fillerFile(0)]: jsValue(99) })), 'co-change'), []);
-});
-
-// Commits that each change a.js, b.js and enough other modules for `width` files in all.
-const widePairs = (width) => times(8, (i) => ({ 'src/a.js': jsValue(i + 1), 'src/b.js': jsValue(i + 1), ...Object.fromEntries(times(width - 2, (k) => [fillerFile(k), jsValue(i * 100 + k)])) }));
-
-test('co-change counts a commit that changes 30 files, and leaves out one that changes 31', async (t) => {
-  const at = historyRepo(t, [{ 'README.md': 'fixture\n' }, ...widePairs(30)]);
-  assert.ok(mentions(byRule(findings(await gateOn(at, { 'src/a.js': jsValue(99) })), 'co-change'), 'src/b.js'), 'a 30-file commit counts');
-  const past = historyRepo(t, [{ 'README.md': 'fixture\n' }, ...widePairs(31)]);
-  assert.equal(mentions(byRule(findings(await gateOn(past, { 'src/a.js': jsValue(99) })), 'co-change'), 'src/b.js'), false, 'a 31-file commit does not');
-});
-
 // ------------------------------------------------------------------------------------------------------- the 1,000-commit window
 
-// Counted back from the change's base, which is commit 1: a.js changed with b.js in commits 993 to 1,000 and alone in 1,001 to
-// 1,100, and hot.js changed in 1,101 to 1,140. Read past commit 1,000, a.js no longer usually changes with b.js and hot.js is a hotspot.
-test('co-change and hotspot read no commit past the last 1,000', async (t) => {
-  const older = [base(100), ...revisions('src/hot.js', 40), ...times(100, (i) => ({ 'src/a.js': jsValue(1000 + i) }))];
-  const dir = historyRepo(t, [...older, ...pairs('src/a.js', 'src/b.js', 8), ...fillers(CAP - 8, 100)]);
-  const list = findings(await gateOn(dir, { 'src/a.js': jsValue(99), ...complexChange(['src/hot.js']) }));
-  assert.ok(mentions(byRule(list, 'co-change'), 'src/b.js'), 'the pairs inside the window are read');
-  assert.deepEqual(byRule(list, 'hotspot'), [], 'the revisions past the window are not read');
+// The repo report's hotspots at the repository's last commit.
+const hotspotsAt = async (dir) => (await repoQuality(dir, { rev: git(dir, 'rev-parse', 'HEAD'), limits: limitsFor('repo'), now: CLOCK })).summary.hotspots;
+
+// Counted back from the last commit, which is commit 1: hot.js changed in commits 1,001 to 1,040. Read past commit 1,000, it is a
+// hotspot.
+test('hotspot reads no commit past the last 1,000', async (t) => {
+  const dir = historyRepo(t, [base(100), ...revisions('src/hot.js', 40), ...fillers(CAP, 100)]);
+  assert.equal(mentions(await hotspotsAt(dir), 'src/hot.js'), false, 'the revisions past the window are not read');
 });
 
-// Counted the same way: hot.js changed in commits 961 to 1,000, and a.js with b.js in 1,001 to 1,008.
-test('co-change and hotspot read the 1,000th commit back and not the 1,001st', async (t) => {
-  const older = [base(100), ...pairs('src/a.js', 'src/b.js', 8), ...revisions('src/hot.js', 40)];
-  const dir = historyRepo(t, [...older, ...fillers(CAP - 40, 100)]);
-  const list = findings(await gateOn(dir, { 'src/a.js': jsValue(99), ...complexChange(['src/hot.js']) }));
-  assert.deepEqual(filesOf(list, 'hotspot'), ['src/hot.js'], 'the revisions inside the window are read');
-  assert.equal(mentions(byRule(list, 'co-change'), 'src/b.js'), false, 'the pairs past the window are not read');
+// Counted the same way: hot.js changed in commits 961 to 1,000.
+test('hotspot reads the 1,000th commit back and not the 1,001st', async (t) => {
+  const dir = historyRepo(t, [base(100), ...revisions('src/hot.js', 40), ...fillers(CAP - 40, 100)]);
+  assert.deepEqual((await hotspotsAt(dir)).map((h) => h.file), ['src/hot.js'], 'the revisions inside the window are read');
 });
 
 // ----------------------------------------------------------------------------------------------------------- shallow history
 
-const smallHistory = () => [base(10), ...pairs('src/a.js', 'src/b.js', 8), ...revisions('src/hot.js', 30), ...fillers(20, 10)];
-
-test('on a shallow history, co-change and hotspot report in the warnings that they were skipped, and fail nothing', async (t) => {
-  const full = historyRepo(t, smallHistory());
-  const clone = shallowClone(t, full);
-  const change = { 'src/a.js': jsValue(99) };
-  assert.ok(mentions(byRule(findings(await gateOn(full, change)), 'co-change'), 'src/b.js'), 'the full history gives the finding');
-  const result = await gateOn(clone, change);
-  assert.deepEqual([...byRule(findings(result), 'co-change'), ...byRule(findings(result), 'hotspot')], []);
-  assert.ok(mentions(result.warnings, 'co-change'), 'the warnings say co-change was skipped');
-  assert.ok(mentions(result.warnings, 'hotspot'), 'the warnings say hotspot was skipped');
-  assert.equal(result.ok, true);
-});
-
-test('on a shallow history, a change to a hot file gives no hotspot finding and fails nothing for it', async (t) => {
-  const clone = shallowClone(t, historyRepo(t, smallHistory()));
-  const result = await gateOn(clone, complexChange(['src/hot.js']));
-  assert.deepEqual(byRule(findings(result), 'hotspot'), []);
-  assert.ok(mentions(result.warnings, 'hotspot'), 'the warnings say hotspot was skipped');
-});
+const smallHistory = () => [base(10), ...revisions('src/hot.js', 30), ...fillers(20, 10)];
 
 test('on a shallow history, the repo report has no hotspots and its warnings say the check was skipped', async (t) => {
   const clone = shallowClone(t, historyRepo(t, smallHistory()));

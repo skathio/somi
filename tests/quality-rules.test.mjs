@@ -110,7 +110,7 @@ test('an anonymous callback with lines added above it is still the old one', asy
   assert.ok((await gate(r)).violations.some((v) => v.rule === 'depth' && v.line === 10), 'a new callback below it is new');
 });
 
-test('a file that crosses the line or function limits, or gains too many lines at once, is advice', async (t) => {
+test('a file that crosses the line limit, or gains too many lines at once, is advice', async (t) => {
   const r = repo(t);
   r.write('src/a.js', 'export const a = 1;\n');
   r.commit();
@@ -118,7 +118,7 @@ test('a file that crosses the line or function limits, or gains too many lines a
   const result = await gate(r, { limits: { ...limitsFor('commit'), file: { ...DEFAULT_LIMITS.file, lines: 100, added_lines: 100 }, clones: { tokens: 1000 } } });
   assert.equal(result.ok, true);
   // Forty-five exports added at once are export-growth's advice as well.
-  assert.deepEqual(rules(result.warnings), ['export-growth:src/a.js', 'file-added-lines:src/a.js', 'file-functions:src/a.js', 'file-lines:src/a.js']);
+  assert.deepEqual(rules(result.warnings), ['export-growth:src/a.js', 'file-added-lines:src/a.js', 'file-lines:src/a.js']);
 });
 
 test('the clone comparison says when it stopped short of the whole repository', async (t) => {

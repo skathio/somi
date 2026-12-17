@@ -1,5 +1,5 @@
 // The quality gate's advice on hastily written code, in what a change added: swallowed and pointless catches, focused and skipped
-// tests, tests that assert nothing, debugging left in, names nothing reads, and functions that only pass their arguments on.
+// tests, debugging left in, and names nothing reads.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { scoreSlop } from '../scripts/lib/quality/slop.mjs';
@@ -28,7 +28,7 @@ test('a catch that swallows, only logs or rethrows unchanged is named, and one t
   assert.deepEqual(await slop(cs, { file: 'src/C.cs' }), ['rethrow-catch:2', 'rethrow-catch:3', 'empty-catch:4']);
 });
 
-test('a focused or skipped test and a test that asserts nothing are named in a test file', async () => {
+test('a focused or skipped test is named in a test file', async () => {
   const code = [
     "describe.only('a', () => {",
     "  it('checks', () => { expect(sum(1, 2)).toBe(3); });",
@@ -39,7 +39,7 @@ test('a focused or skipped test and a test that asserts nothing are named in a t
     "  xit('old', () => {});",
     '});',
   ].join('\n');
-  assert.deepEqual(await slop(code, { file: 'src/a.test.js', test: true }), ['focused-test:1', 'skipped-test:3', 'test-without-assertion:4', 'skipped-test:7']);
+  assert.deepEqual(await slop(code, { file: 'src/a.test.js', test: true }), ['focused-test:1', 'skipped-test:3', 'skipped-test:7']);
 });
 
 test('debugging left in product code is named, a breakpoint fails, and console.error is not', async () => {
@@ -65,19 +65,6 @@ test('a local nothing reads and the parameters after the last one read are unuse
   ].join('\n');
   assert.deepEqual(await slop(code), ['unused-binding:1:next', 'unused-binding:2:unused']);
   assert.deepEqual(await slop(code, { added: [[3, 9]] }), [], 'lines the change did not add are not its doing');
-});
-
-test('a function that only passes its own parameters on to another is named, and one that changes them is not', async () => {
-  const code = [
-    'export function getUser(id) { return fetchUser(id); }',
-    'export const save = async (a, b) => await store.save(a, b);',
-    'export function getUserName(id) { return fetchUser(id).name; }',
-    'export function swap(a, b) { return pair(b, a); }',
-    'export function now() { return Date.now(); }',
-    'class A extends B { constructor(x) { super(x); } }',
-    'items.map((x) => format(x));',
-  ].join('\n');
-  assert.deepEqual(await slop(code), ['pass-through:1', 'pass-through:2']);
 });
 
 test('a TypeScript cast that switches the checker off fails in product code, once for a double cast, and a checked cast does not', async () => {

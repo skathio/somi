@@ -4,10 +4,8 @@
 // - log-only-catch: a catch that only logs, so the failure carries on as if it had not happened.
 // - rethrow-catch: a catch that throws the same error unchanged, which only adds nesting.
 // - focused-test and skipped-test: .only, fit, .skip and xit left in a test file. A focused test silently stops the rest of the suite.
-// - test-without-assertion: a test whose body asserts nothing, so it passes whatever the code does.
 // - console and debugger: debugging output and breakpoints left in product code.
 // - unused-binding: a local, or a trailing parameter, that nothing reads.
-// - pass-through: a function that only calls another with the same arguments, which adds a name and no behaviour.
 // - unsafe-cast: in TypeScript product code, a cast that switches the type checker off: as any, as never, <any>, or a double cast
 //   through unknown or any. An independent review of benchmark changes blocked on these. It fails: well-kept projects hold many, but
 //   their recent commits added one in 2 of 126 (1.6%), so a change rarely needs one. Test code is not checked.
@@ -24,8 +22,6 @@ const LOGGER = /^(console|logger|log|this\.logger|this\.log)\.\w+$/;
 const CS_LOGGER = /^(this\.)?(console|_?logger|_?log)\.\w+$/i;
 const FOCUSED = /^(describe|it|test|context|suite|specify)\.only$|^(fit|fdescribe|ftest)$/;
 const SKIPPED = /^(describe|it|test|context|suite|specify)\.skip$|^(xit|xdescribe|xtest|xcontext)$/;
-const TEST = /^(it|test|specify)(\.(only|concurrent|sequential|serial))?$/;
-const ASSERTION = /\b(expect|assert|should)\b|(^|\.)(expect|assert|should|verify|ensure|check)\w*$|^(t|st|tt)\.[\w.]+$|\.(to\w*|throws|rejects|resolves|matchSnapshot)$/i;
 
 // Every node of a type under `node`.
 function nodes(node, types, out = []) {
@@ -63,14 +59,11 @@ function scoreCatches(ctx, { file, tree, added }) {
   }
 }
 
-// A test is a call of it or test with a function as its body. Assertions in a helper it calls are not seen, which is why this is advice.
 function scoreTests(ctx, { file, tree, added }) {
   for (const call of addedNodes(tree, ['call_expression'], added)) {
     const callee = calleeText(call);
     if (FOCUSED.test(callee)) flag(ctx, file, call, 'focused-test');
     if (SKIPPED.test(callee)) flag(ctx, file, call, 'skipped-test');
-    const body = TEST.test(callee) ? field(call, 'arguments')?.namedChildren.find((a) => FUNCTIONS.has(a.type)) : null;
-    if (body && !nodes(body, new Set(['call_expression'])).some((c) => ASSERTION.test(calleeText(c)))) flag(ctx, file, call, 'test-without-assertion');
   }
 }
 
@@ -139,26 +132,8 @@ function scoreBindings(ctx, { file, fn, added }) {
   for (const id of [...unused, ...locals(fn).filter(unread)]) report(ctx, { rule: 'unused-binding', file, line: lineOf(id), name: id.text, value: 0, limit: 1 });
 }
 
-// A named function whose whole body is a call of another with its own parameters, in order.
-function passThrough(fn) {
-  if (!['function_declaration', 'arrow_function', 'function_expression'].includes(fn.type)) return false;
-  if (fn.type !== 'function_declaration' && fn.parent?.type !== 'variable_declarator') return false;
-  const body = field(fn, 'body');
-  const only = body?.type === 'statement_block' ? statements(body) : [body];
-  const returned = only.length === 1 && only[0]?.type === 'return_statement' ? only[0].namedChildren[0] : only[0];
-  const call = returned?.type === 'await_expression' ? returned.namedChildren[0] : returned;
-  if (call?.type !== 'call_expression' || calleeText(call) === 'super') return false;
-  const args = field(call, 'arguments')?.namedChildren.filter((c) => c.type !== 'comment') ?? [];
-  const params = paramNames(fn);
-  return params.length > 0 && params.every(Boolean) && args.length === params.length && args.every((a, i) => a.type === 'identifier' && a.text === params[i].text);
-}
-
 function scoreFunctions(ctx, { file, tree, added }) {
-  for (const fn of nodes(tree.rootNode, FUNCTIONS)) {
-    if (!overlaps(added, lineOf(fn), fn.endPosition.row + 1)) continue;
-    scoreBindings(ctx, { file, fn, added });
-    if (inAdded(added, lineOf(fn)) && passThrough(fn)) flag(ctx, file, fn, 'pass-through');
-  }
+  for (const fn of nodes(tree.rootNode, FUNCTIONS)) if (overlaps(added, lineOf(fn), fn.endPosition.row + 1)) scoreBindings(ctx, { file, fn, added });
 }
 
 /** Every habit above, and the disguises in disguise.mjs, in what a change added to one file. C# is checked for its catches only. */

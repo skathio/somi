@@ -42,6 +42,36 @@ These come from a rule-by-rule audit of the quality gate on 1,010 commits of kno
 - **`suppression`** accepts a C# `#pragma warning disable` whose reason is a comment ending on the line just above it.
 - **`unused-import`** honours a `# noqa` inside the parentheses of a multi-line Python import.
 
+### Removed
+
+The same audit removed the rules below: on the known-good commits they blocked or nagged good changes and caught no real defect. A config that still sets one of their limits loads as before and the key is ignored: `file.functions`, `change.package_files`, `change.test_ratio`, `change.test_files_added`, `names.short_name_span` (and the whole `names` group), `design.type_tests`, `design.class_groups`, `design.surface_unused_percent`, `history.co_change_support` and `history.co_change_confidence_percent`.
+
+- **`interface-widened`**: every fire was an optional member added to a props, options or data type, the compatible way to grow a type; `degenerate-override` still catches a stub that only throws.
+- **`shared-code-changed`**: a one-line fix to a shared helper failed it. Editing shared code is a reason to review, not a defect.
+- **`null-collection`**: null meant "unknown" every time, and returning an empty list instead would be a bug.
+- **`magic-number`**: the literal matched a constant of the file by coincidence.
+- **`dependency-spread`** and **`established-dependency-spread`**: it fired on react and typing_extensions, with no real catch on record; the established form is composition, not coupling, by its own definition.
+- **`io-import-added`**: it cannot tell a pure module from an adapter or a CLI, so a legitimate first I/O import failed with no fix.
+- **`type-switch`** and **`repeated-type-switch`**: every fire was an AST visitor or a .NET numeric type, or `.type` matched in every function of an AST module.
+- **`co-change`**: most fires involved docs, lockfiles or assets; the best were release version bumps.
+- **`env-read`**: it fired on environments passed to child processes, defaults, scripts and config modules.
+- **`concrete-override`**: ordinary polymorphism.
+- **`single-use-indirection`**: it flagged well-named helpers, which the complexity limits ask agents to extract.
+- **`class-cohesion`**: it flagged 29 to 33% of known-good classes.
+- **`test-heavy-change`** and **`test-files-added`**: they fired on thorough regression tests and on a project's own test-file conventions.
+- **`test-without-assertion`**: it missed Shouldly, assert helpers and `pytest.warns`.
+- **`file-functions`**: it counted anonymous handlers as functions.
+- **`scoped-short-name`**: it fired on more than half of known-good Python files.
+- **`double-negative`**: its negated-if-with-else form flagged ordinary guard order.
+- **`flag-argument`**: no real catch; keyword-only parameters already answer it.
+- **`todo-added`**: it missed issue links on the next line.
+- **`empty-function`**: it fired on a required dunder method and a deliberate test double.
+- **`pass-through`**: it fired on accessors that wrap a private field.
+- **`unused-interface-surface`**: it fired on data records, not behaviour contracts.
+- **`speculative-interface`**: it fired on factory return types implemented by object literals.
+- **`cycle-grown`**: in a tangled codebase nearly every new import is inside a loop (see Fixed, under `cycle`).
+- **`hotspot` runs only at repo scope.** It describes the file, not the change, and fired on a two-line fix, so `somi quality --scope repo` reports it and a commit or a pull request no longer does. A commit or a pull request reads no history, so a shallow checkout no longer reports a `hotspot` skip there.
+
 ## [5.9.0] — 2026-12-17 — feat: the history checks run in a shallow checkout that holds their window, and somi_quality reports which checks ran
 
 **Minor — additive.** Closes #100. `hotspot` and `co-change` are advice, so a change 5.8.0 passed still passes; in a shallow checkout that holds their window they now report where 5.8.0 skipped them. The `reason` on each `check-skipped` warning and `somi_quality`'s `coverage` are new. No migration action required.

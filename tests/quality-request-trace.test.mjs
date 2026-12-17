@@ -1,24 +1,21 @@
 // What a line-by-line check of the 5.5.0 quality work against its request found missing: the history window counts every commit,
-// merges included; scoped-short-name's span is a limit with a value per level; the docs give each new check the languages the code
-// gives it; and the calibration record holds the candidates that widen a check the gate already had.
+// merges included; the docs give each new check the languages the code gives it; and the calibration record holds the candidates that
+// widen a check the gate already had. scoped-short-name's span was a limit here too, until the rule audit of 2026-12-17 removed it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { qualityGate } from '../scripts/lib/quality/gate.mjs';
 import { report } from '../scripts/lib/quality/findings.mjs';
-import { DEFAULT_LIMITS, limitsFor, resolveLimits } from '../scripts/lib/quality/limits.mjs';
-import { listFiles, snapshotTree } from '../scripts/lib/git-tree.mjs';
-import { REPO, makeRepo, writeFiles } from './helpers.mjs';
+import { limitsFor } from '../scripts/lib/quality/limits.mjs';
+import { repoQuality } from '../scripts/lib/quality/repo.mjs';
+import { REPO } from './helpers.mjs';
 
 const CLOCK = '2031-01-01T00:00:00Z';
 const ENV = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' };
 const git = (dir, ...args) => execFileSync('git', args, { cwd: dir, env: ENV, encoding: 'utf8' }).trim();
 const times = (n, make) => Array.from({ length: n }, (_, i) => make(i));
-const all = (result) => [...result.violations, ...result.warnings];
-const byRule = (list, rule) => list.filter((f) => f.rule === rule);
 const read = (rel) => fs.readFileSync(path.join(REPO, rel), 'utf8');
 
 // ------------------------------------------------------------------------------------------------ the 1,000-commit window
@@ -27,8 +24,7 @@ const data = (text) => `data ${Buffer.byteLength(text)}\n${text}\n`;
 const jsValue = (i) => `export const v = ${i};\n`;
 const nested = (k) => `export function f${k}(a, b, c, d) {\n  if (a) {\n    if (b) {\n      if (c) {\n        if (d) {\n          return 1;\n        }\n      }\n    }\n  }\n  return 0;\n}\n`;
 // A file well over the file complexity limit: 30 functions of cognitive complexity 10 each.
-const complex = (rev, added = '') => `${times(30, nested).join('')}${added}// rev ${rev}\n`;
-const ADDED = 'export function added(a, b) {\n  if (a) {\n    if (b) {\n      return 1;\n    }\n  }\n  return 0;\n}\n';
+const complex = (rev) => `${times(30, nested).join('')}// rev ${rev}\n`;
 const filler = (k) => `src/filler${String(k).padStart(3, '0')}.js`;
 
 // A fast-import stream, one commit per entry, a second apart: { files } on main, { side: files } on a side branch made from main,
@@ -58,7 +54,7 @@ function historyRepo(t, entries) {
   return dir;
 }
 
-test('the history checks count merge commits toward the last 1,000, so a merge-heavy history does not read further back', async (t) => {
+test('the history check counts merge commits toward the last 1,000, so a merge-heavy history does not read further back', async (t) => {
   // hot.js changed 40 times, then 1,000 commits: 860 on main and 70 side commits each merged back. Counted with its merges, every
   // revision of hot.js is past the window; counted without them, all 40 are inside it.
   const start = { files: { 'README.md': 'fixture\n', 'src/hot.js': complex(0), ...Object.fromEntries(times(100, (k) => [filler(k), jsValue(0)])) } };
@@ -67,60 +63,8 @@ test('the history checks count merge commits toward the last 1,000, so a merge-h
   const merged = times(70, (i) => [{ side: { [`src/side${i}.js`]: jsValue(i) } }, { merge: true }]).flat();
   const dir = historyRepo(t, [start, ...hot, ...main, ...merged]);
   assert.equal(Number(git(dir, 'rev-list', '--count', 'HEAD')) - 41, 1000, 'the fixture has 1,000 commits after the last revision of hot.js');
-  const head = git(dir, 'rev-parse', 'HEAD');
-  writeFiles(dir, { 'src/hot.js': complex('change', ADDED) });
-  const to = snapshotTree(dir);
-  const result = await qualityGate(dir, { from: head, to, limits: limitsFor('pr'), mode: 'project', scope: 'pr', now: CLOCK, repoFiles: listFiles(dir, to), forbid: [] });
-  assert.deepEqual(byRule(all(result), 'hotspot'), []);
-});
-
-// ----------------------------------------------------------------------------------------- scoped-short-name's span as a limit
-
-test('scoped-short-name\'s span is a limit with one value per level: strict 15, standard a third looser, relaxed no tighter', () => {
-  assert.equal(DEFAULT_LIMITS.names.short_name_span, 15);
-  assert.equal(limitsFor('pr', 'strict').names.short_name_span, 15);
-  assert.equal(limitsFor('pr', 'standard').names.short_name_span, 20);
-  assert.ok(limitsFor('pr', 'relaxed').names.short_name_span >= 20);
-  for (const scope of ['commit', 'pr', 'repo']) assert.equal(limitsFor(scope).names.short_name_span, 15, scope);
-});
-
-test('a project may only tighten scoped-short-name\'s span: a looser value is ignored and reported, a wrong type is reported', () => {
-  const tighter = resolveLimits({ project: { quality: { names: { short_name_span: 10 } } } });
-  assert.equal(tighter.limits.names.short_name_span, 10);
-  assert.deepEqual(tighter.ignored, []);
-  const looser = resolveLimits({ project: { quality: { names: { short_name_span: 16 } } } });
-  assert.equal(looser.limits.names.short_name_span, 15);
-  assert.deepEqual(looser.ignored.map((i) => i.key), ['quality.names.short_name_span']);
-  assert.match(looser.ignored[0].reason, /only tighten/);
-  for (const wrong of ['15', 15.5, -1, null, true]) {
-    const r = resolveLimits({ project: { quality: { names: { short_name_span: wrong } } } });
-    assert.equal(r.limits.names.short_name_span, 15, String(wrong));
-    assert.deepEqual(r.ignored.map((i) => i.key), ['quality.names.short_name_span'], String(wrong));
-  }
-  assert.deepEqual(resolveLimits({ project: { quality: {} } }).limits.names, { short_name_span: 15 });
-  assert.equal(resolveLimits({ global: { quality: { names: { short_name_span: 30 } } } }).limits.names.short_name_span, 30, 'the user\'s own file may loosen it');
-});
-
-// A function whose parameter `qq` is used on its last line, `span` lines after the line that declares it.
-const spanning = (span) => `export function run(qq) {\n${times(span - 2, (i) => `  console.info(${i});\n`).join('')}  return qq;\n}\n`;
-
-async function shortNames(t, file, limits = limitsFor('pr')) {
-  const dir = makeRepo(t, { 'README.md': 'fixture\n' });
-  const from = git(dir, 'rev-parse', 'HEAD');
-  writeFiles(dir, { 'src/a.js': file });
-  const to = snapshotTree(dir);
-  const result = await qualityGate(dir, { from, to, limits, mode: 'project', scope: 'pr', now: CLOCK, repoFiles: listFiles(dir, to) });
-  return byRule(all(result), 'scoped-short-name');
-}
-
-test('scoped-short-name fires past the span limit and not at it, at the limit the gate is given, and says the span', async (t) => {
-  assert.deepEqual(await shortNames(t, spanning(15)), []);
-  const past = await shortNames(t, spanning(16));
-  assert.deepEqual(past.map((f) => [f.name, f.value, f.limit]), [['qq', 16, 15]]);
-  const limits = limitsFor('pr');
-  limits.names.short_name_span = 10;
-  assert.deepEqual((await shortNames(t, spanning(11), limits)).map((f) => [f.value, f.limit]), [[11, 10]]);
-  assert.deepEqual(await shortNames(t, spanning(16), limitsFor('pr', 'standard')), []);
+  const { summary } = await repoQuality(dir, { rev: git(dir, 'rev-parse', 'HEAD'), limits: limitsFor('repo'), now: CLOCK });
+  assert.deepEqual(summary.hotspots, []);
 });
 
 // ------------------------------------------------------------------------------------------------- the docs give the languages
@@ -129,11 +73,7 @@ test('scoped-short-name fires past the span limit and not at it, at the limit th
 const NARROW = {
   'explicit-any': ['TypeScript'],
   'non-null-assertion': ['TypeScript'],
-  'interface-widened': ['TypeScript', 'Python', 'C#'],
-  'speculative-interface': ['TypeScript', 'Python'],
   'override-arity': ['JavaScript', 'Python'],
-  'concrete-override': ['TypeScript', 'Python', 'C#'],
-  'unused-interface-surface': ['TypeScript', 'C#'],
 };
 const LANGUAGES = ['JavaScript', 'TypeScript', 'Python', 'C#'];
 
@@ -167,7 +107,6 @@ function placeOf(rule, language) {
 test('a widened check fails in its new language where that language\'s rates are at most 5%, and advises where one is over', () => {
   assert.equal(placeOf('interface-members', 'c-sharp'), 'advises', 'C# 7.0% of interfaces');
   assert.equal(placeOf('interface-members', 'typescript'), 'fails', 'TypeScript keeps its calibrated limit');
-  assert.equal(placeOf('type-switch', 'c-sharp'), 'fails', 'C# 0.8% at HEAD, 0.0% of commits');
   assert.equal(placeOf('class-methods', 'c-sharp'), 'advises', 'C# 5.6% of commits');
   assert.equal(placeOf('class-lines', 'c-sharp'), 'advises', 'C# 28.9% of commits');
   assert.equal(placeOf('cycle', 'python'), 'advises', 'Python 32.7% at HEAD');

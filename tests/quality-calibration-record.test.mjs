@@ -8,6 +8,7 @@ import path from 'node:path';
 import { report } from '../scripts/lib/quality/findings.mjs';
 import { resolveLimits } from '../scripts/lib/quality/limits.mjs';
 import { REPO } from './helpers.mjs';
+import { auditMoved, auditRemoved } from './audit-record.mjs';
 
 const RECORDS = path.join(REPO, 'benchmarks', 'quality', 'records');
 const EARLIER_RECORDS = new Set(['calibration-2026-11-06.md', 'calibration-2026-11-12.md', 'calibration-2026-11-12-python.md', 'follow-ups-2026-12.md', 'gate-escapes-2026-11-15.md']);
@@ -101,15 +102,16 @@ test('each row gives both shares: what the check flags at HEAD and the recent co
   }
 });
 
+// The rule audit of 2026-12-17 supersedes this record for the rules it moved, so those are left out of the checks of where a rule goes.
 test('a new check over 5% on a corpus is advice in every language, and its findings never fail a change', () => {
-  for (const row of theRecord().filter((r) => sharesOf(r)?.every((s) => s > 5))) {
+  for (const row of theRecord().filter((r) => sharesOf(r)?.every((s) => s > 5) && !auditMoved(r.rule))) {
     assert.equal(placeOf(row.rule, null), 'advises', `${row.rule} is over 5% on ${row.corpus}`);
     for (const language of languagesOf(row.rule)) assert.equal(placeOf(row.rule, language), 'advises', `${row.rule} in ${language}`);
   }
 });
 
 test('a new check at most 5% on every corpus it applies to fails a change in its languages', () => {
-  const low = [...Map.groupBy(theRecord(), (r) => r.rule)].filter(([, mine]) => mine.every(atMost5)).map(([rule]) => rule);
+  const low = [...Map.groupBy(theRecord(), (r) => r.rule)].filter(([rule, mine]) => mine.every(atMost5) && !auditMoved(rule)).map(([rule]) => rule);
   for (const rule of low) {
     for (const language of languagesOf(rule)) assert.equal(placeOf(rule, language), 'fails', `${rule} is at most 5% everywhere, in ${language}`);
   }
@@ -120,22 +122,25 @@ test('the split between failing and advice is not configuration: a project confi
   assert.ok(r.ignored.some((i) => i.where === 'project' && i.key === 'quality.advisory'), 'an advisory list in a project config is ignored and reported');
 });
 
-test('no new check is dropped: every one is still produced by the gate', () => {
+test('no new check is dropped but those the rule audit removed: every other one is still produced by the gate', () => {
   const dir = path.join(REPO, 'scripts', 'lib', 'quality');
   const source = fs.readdirSync(dir).filter((f) => f.endsWith('.mjs')).map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
-  for (const rule of Object.keys(NEW_CHECKS)) assert.ok(source.includes(`'${rule}'`), `${rule} is still in the gate`);
+  for (const rule of Object.keys(NEW_CHECKS).filter((x) => !auditRemoved(x))) assert.ok(source.includes(`'${rule}'`), `${rule} is still in the gate`);
 });
 
 // The disguise and test-size checks, calibrated in a record of their own after the 5.5.0 one.
 const DELIVER_CHECKS = Object.freeze({ 'disguised-condition': ['js'], 'single-item-chain': ['js'], 'test-heavy-change': ALL, 'test-files-added': ALL });
 
-test('the disguise and test-size checks fail or advise as their own record\'s shares say', () => {
-  const text = fs.readFileSync(path.join(RECORDS, 'calibration-2026-12-deliver.md'), 'utf8');
-  const rows = text.split('\n').map((line) => rowOf(line, DELIVER_CHECKS)).filter(Boolean);
-  for (const [rule, corpora] of Object.entries(DELIVER_CHECKS)) {
-    const mine = rows.filter((r) => r.rule === rule);
-    assert.deepEqual(mine.map((r) => r.corpus).sort(), [...corpora].sort(), `${rule} has one row per corpus`);
-    const place = mine.every(atMost5) ? 'fails' : 'advises';
+const deliverRows = (rule) => fs.readFileSync(path.join(RECORDS, 'calibration-2026-12-deliver.md'), 'utf8').split('\n')
+  .map((line) => rowOf(line, DELIVER_CHECKS)).filter((r) => r?.rule === rule);
+
+test('the disguise and test-size record holds one row per corpus for each of its checks', () => {
+  for (const [rule, corpora] of Object.entries(DELIVER_CHECKS)) assert.deepEqual(deliverRows(rule).map((r) => r.corpus).sort(), [...corpora].sort(), rule);
+});
+
+test('the disguise checks fail or advise as their own record\'s shares say', () => {
+  for (const [rule, corpora] of Object.entries(DELIVER_CHECKS).filter(([rule]) => !auditMoved(rule))) {
+    const place = deliverRows(rule).every(atMost5) ? 'fails' : 'advises';
     for (const corpus of corpora) for (const language of CORPUS_LANGUAGES[corpus]) assert.equal(placeOf(rule, language), place, `${rule} in ${language}`);
   }
 });

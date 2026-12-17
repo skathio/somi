@@ -8,6 +8,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { qualityGate } from '../scripts/lib/quality/gate.mjs';
 import { readHistory } from '../scripts/lib/quality/history.mjs';
+import { repoQuality } from '../scripts/lib/quality/repo.mjs';
 import { readCobertura } from '../scripts/lib/quality/coverage-cobertura.mjs';
 import { readLcov, repoPath } from '../scripts/lib/quality/coverage-reports.mjs';
 import { limitsFor, resolveLimits } from '../scripts/lib/quality/limits.mjs';
@@ -250,12 +251,11 @@ function partialClone(t, source) {
   return clone;
 }
 
-test('a partial clone whose remote is gone skips the history checks with a warning rather than stopping the gate', async (t) => {
+test('a partial clone whose remote is gone skips hotspot with a warning rather than stopping the repo report', async (t) => {
   const clone = partialClone(t, servedRepo(t));
   git(clone, 'remote', 'remove', 'origin');
-  const result = await gateOn(clone, { 'src/app.js': GROWN });
+  const result = await repoQuality(clone, { rev: git(clone, 'rev-parse', 'HEAD'), limits: limitsFor('repo'), now: CLOCK });
   assert.equal(skippedFor(result, 'hotspot').length, 1);
-  assert.equal(skippedFor(result, 'co-change').length, 1);
 });
 
 test('a partial clone counts as missing history, so reading it fetches nothing', (t) => {

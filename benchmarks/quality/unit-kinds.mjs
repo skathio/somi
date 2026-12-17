@@ -1,6 +1,6 @@
 // The kinds of unit a gate check is counted in that are read from a file's nodes alone: functions, comments, handlers, branches
-// and literals. check-units.mjs says which check is counted in which.
-import { SCOPES, calleeOf, descendants, endOf, field, lineOf, own } from '../../scripts/lib/quality/nodes.mjs';
+// and assertions. check-units.mjs says which check is counted in which.
+import { SCOPES, calleeOf, descendants, endOf, field, lineOf } from '../../scripts/lib/quality/nodes.mjs';
 
 const span = (node) => [lineOf(node), endOf(node)];
 const of = (...types) => { const set = new Set(types); return (tree) => descendants(tree.rootNode, set); };
@@ -39,11 +39,9 @@ const jumpBlocks = (tree) => [...new Map(jumps(tree).filter((j) => j.parent).map
 /** The kinds of unit read from a file's nodes alone: (tree) to its nodes or its [first line, last line] ranges. */
 export const NODE_KINDS = Object.freeze({
   function: functions,
-  'named function': (tree) => functions(tree).filter(nameOf),
   'function of 3 lines or more': (tree) => functions(tree).filter((fn) => endOf(fn) - lineOf(fn) >= 2),
   'function with a default parameter': (tree) => functions(tree).filter((fn) => field(fn, 'parameters') && descendants(field(fn, 'parameters'), DEFAULTS, SCOPES).length > 0),
   'function with a comment above it': (tree) => { const ends = new Set(comments(tree).map(endOf)); return functions(tree).filter((fn) => ends.has(lineOf(fn) - 1)).map((fn) => [lineOf(fn) - 1, endOf(fn)]); },
-  'function with two or more returns': (tree) => functions(tree).filter((fn) => own(fn, ['return_statement']).length >= 2),
   'query-named function': (tree) => functions(tree).filter((fn) => QUERY.test(nameOf(fn) ?? '')),
   'test function': (tree) => functions(tree).filter((fn) => (fn.type === 'method_declaration' ? fn.namedChildren.some((c) => c.type === 'attribute_list' && TEST_ATTRIBUTE.test(c.text)) : /^test/.test(nameOf(fn) ?? ''))),
   'comment block': commentBlocks,
@@ -54,7 +52,5 @@ export const NODE_KINDS = Object.freeze({
   'block with a jump': jumpBlocks,
   'branch chain': (tree) => of('if_statement', 'switch_statement', 'match_statement', 'switch_expression', 'ternary_expression', 'conditional_expression')(tree).filter(isChain),
   'conditional expression': of('ternary_expression', 'conditional_expression'),
-  'if statement': of('if_statement'),
-  'number in a function': (tree) => of('number', 'integer', 'float', 'integer_literal', 'real_literal')(tree).filter((n) => inside(n, SCOPES)),
   'assertion': (tree) => [...of('assert_statement')(tree), ...calls(tree).filter((c) => ASSERTION.test(calleeOf(c)) && c.parent?.type !== 'member_expression')],
 });

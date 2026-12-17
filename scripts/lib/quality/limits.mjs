@@ -23,30 +23,23 @@ export const DEFAULT_LIMITS = Object.freeze({
   component: Object.freeze({ cognitive: 15, depth: 4, lines: 150, params: 4, options: 12, conditions: 3 }),
   test: Object.freeze({ cognitive: 8, depth: 3, lines: 150, params: 4, options: 6, conditions: 3 }),
   growth: Object.freeze({ cognitive: 10, lines: 40 }),
-  file: Object.freeze({ cognitive: 100, added_cognitive: 25, lines: 400, added_lines: 300, functions: 40 }),
+  file: Object.freeze({ cognitive: 100, added_cognitive: 25, lines: 400, added_lines: 300 }),
   imports: Object.freeze({ fan_out: 15 }),
   // short_copies is how many places a six-line copy may reach before repeated-short-copy reports it.
   clones: Object.freeze({ tokens: 100, short_copies: 3 }),
   css: Object.freeze({ nesting: 3, compound: 3, ids: 0, important: 0 }),
   suppressions: Object.freeze({ added: 0 }),
-  // What one change may do at once: names added to one module or class (export-growth), product files it makes import one new
-  // third-party package (dependency-spread), product lines it may add with no test file touched (no-test-change), how many times its
-  // added product lines its added test lines may be (test-heavy-change), and test files it may create (test-files-added).
-  change: Object.freeze({ exports_added: 5, package_files: 3, untested_lines: 300, test_ratio: 3, test_files_added: 2 }),
+  // What one change may do at once: names added to one module or class (export-growth), and product lines it may add with no test file
+  // touched (no-test-change).
+  change: Object.freeze({ exports_added: 5, untested_lines: 300 }),
   // The most of a comment above an added function that may only repeat the function's name, in percent (trivial-comment).
   comments: Object.freeze({ trivial_percent: 50 }),
-  // The most lines a name of one or two characters may stay in scope after it is declared (scoped-short-name).
-  names: Object.freeze({ short_name_span: 15 }),
   // The design guardrails in design.mjs, each at the value that fires on at most 5% of what it checks in the calibration projects.
   // inheritance_depth is the most ancestor classes of the repository's own a class may have: CA1501's and Sonar S110's 5.
-  // class_groups is the most groups a class's methods may fall into (LCOM4), 1 by its definition. surface_unused_percent is the most of
-  // a parameter's interface a function may leave unused, in percent.
-  design: Object.freeze({ class_methods: 20, class_lines: 400, interface_members: 15, type_tests: 2, inheritance_depth: 5, class_groups: 1, surface_unused_percent: 80 }),
-  // The history checks in history.mjs and co-change.mjs, each written so that a lower value reports more. hot_percentile is the
-  // percentile of how often the project's files change that a file must reach to be hot: 90 is the research's hottest tenth (Tornhill).
-  // co_change_support is the fewest commits two files must share, and co_change_confidence_percent the least share of a file's commits
-  // its partner must be in: Zimmermann et al.'s 3 and 0.9.
-  history: Object.freeze({ hot_percentile: 90, co_change_support: 3, co_change_confidence_percent: 90 }),
+  design: Object.freeze({ class_methods: 20, class_lines: 400, interface_members: 15, inheritance_depth: 5 }),
+  // hot_percentile is the percentile of how often the project's files change that a file must reach to be a hotspot in the repo report
+  // (history.mjs), so a lower value reports more: 90 is the research's hottest tenth (Tornhill).
+  history: Object.freeze({ hot_percentile: 90 }),
 });
 
 // How long the gate may run before it counts as failed, in seconds. A large change on a slow machine needs longer than the default, so
@@ -62,9 +55,8 @@ export const QUALITY_TIMEOUT = Object.freeze({ default: 300, min: 10, max: 1800 
 // such as a debugger left behind or a swallowed error. A level only loosens, and a value set under quality still applies after it.
 // The limits of the checks 5.5.0 added keep the research's value at strict, where their rates were measured
 // (benchmarks/quality/records/calibration-2026-12.md); standard is a third looser, and relaxed is the median across the calibration
-// projects of each one's 99th percentile, or standard where that is lower. surface_unused_percent's 99th percentile is 100, a parameter
-// whose interface is wholly unused, so relaxed stops at 99 to keep reporting that case. The history limits follow the same rule: relaxed
-// hot_percentile is the 99th itself, and co_change_confidence_percent stops at 99 for the same reason.
+// projects of each one's 99th percentile, or standard where that is lower. hot_percentile follows the same rule: relaxed is the 99th
+// itself.
 export const LEVELS = Object.freeze(['strict', 'standard', 'relaxed']);
 const LEVEL_LIMITS = Object.freeze({
   strict: {},
@@ -73,30 +65,28 @@ const LEVEL_LIMITS = Object.freeze({
     component: { cognitive: 20, depth: 5, lines: 200, params: 5, options: 16, conditions: 4 },
     test: { cognitive: 12, depth: 4, lines: 200, params: 5, options: 8, conditions: 4 },
     growth: { cognitive: 15, lines: 60 },
-    file: { cognitive: 150, added_cognitive: 40, lines: 600, added_lines: 450, functions: 60 },
+    file: { cognitive: 150, added_cognitive: 40, lines: 600, added_lines: 450 },
     imports: { fan_out: 20 },
     clones: { tokens: 150, short_copies: 4 },
     css: { nesting: 4, compound: 4 },
-    change: { exports_added: 7, package_files: 4, untested_lines: 400, test_ratio: 4, test_files_added: 3 },
+    change: { exports_added: 7, untested_lines: 400 },
     comments: { trivial_percent: 67 },
-    names: { short_name_span: 20 },
-    design: { class_methods: 27, class_lines: 530, interface_members: 20, type_tests: 3, inheritance_depth: 7, class_groups: 2, surface_unused_percent: 87 },
-    history: { hot_percentile: 93, co_change_support: 4, co_change_confidence_percent: 93 },
+    design: { class_methods: 27, class_lines: 530, interface_members: 20, inheritance_depth: 7 },
+    history: { hot_percentile: 93 },
   },
   relaxed: {
     function: { cognitive: 30, depth: 6, lines: 120, params: 6, options: 10, conditions: 5 },
     component: { cognitive: 30, depth: 6, lines: 300, params: 6, options: 20, conditions: 5 },
     test: { cognitive: 16, depth: 5, lines: 300, params: 6, options: 10, conditions: 5 },
     growth: { cognitive: 25, lines: 100 },
-    file: { cognitive: 250, added_cognitive: 60, lines: 1000, added_lines: 600, functions: 100 },
+    file: { cognitive: 250, added_cognitive: 60, lines: 1000, added_lines: 600 },
     imports: { fan_out: 30 },
     clones: { tokens: 250, short_copies: 4 },
     css: { nesting: 5, compound: 5 },
-    change: { exports_added: 7, package_files: 4, untested_lines: 400, test_ratio: 6, test_files_added: 5 },
+    change: { exports_added: 7, untested_lines: 400 },
     comments: { trivial_percent: 67 },
-    names: { short_name_span: 317 },
-    design: { class_methods: 40, class_lines: 800, interface_members: 30, type_tests: 5, inheritance_depth: 7, class_groups: 9, surface_unused_percent: 99 },
-    history: { hot_percentile: 99, co_change_support: 5, co_change_confidence_percent: 99 },
+    design: { class_methods: 40, class_lines: 800, interface_members: 30, inheritance_depth: 7 },
+    history: { hot_percentile: 99 },
   },
 });
 
@@ -139,19 +129,29 @@ function resolveSetting({ global, project }, { name, start, valid, invalid, proj
   return { value, ignored };
 }
 
-const valid = (v, least = 0) => Number.isInteger(v) && v >= least && v <= 100000;
+const valid = (v) => Number.isInteger(v) && v >= 0 && v <= 100000;
 const NOT_A_LIMIT = 'not a quality limit';
-const notANumber = (least) => `not a whole number from ${least} to 100000`;
-// A limit of 0 here would fail every change that adds a test, so these start at 1.
-const LEAST_ONE = new Set(['change.test_ratio', 'change.test_files_added']);
+const NOT_A_NUMBER = 'not a whole number from 0 to 100000';
+
+// The limits of the rules the audit of 2026-12-17 removed (benchmarks/quality/records/audit-2026-12-17.md), by group; null is a group
+// that went whole. A config written before then may still set one, and it is passed over without a word, since it names nothing the
+// gate still checks and the user did nothing wrong in setting it.
+const REMOVED_LIMITS = Object.freeze({
+  file: ['functions'],
+  change: ['package_files', 'test_ratio', 'test_files_added'],
+  names: null,
+  design: ['type_tests', 'class_groups', 'surface_unused_percent'],
+  history: ['co_change_support', 'co_change_confidence_percent'],
+});
+const removedLimit = (group, key) => Object.hasOwn(REMOVED_LIMITS, group) && (REMOVED_LIMITS[group] === null || (key !== undefined && REMOVED_LIMITS[group].includes(key)));
 
 // One value from one file. The user's own file may set it either way. A project's may only lower it, since lower is stricter for
 // every limit here.
 function apply(limits, ignored, { where, prefix, group, key, value }) {
   const name = `${prefix}.${group}.${key}`;
+  if (removedLimit(group, key)) return null;
   if (!Object.hasOwn(DEFAULT_LIMITS[group], key)) return ignored.push({ where, key: name, reason: NOT_A_LIMIT });
-  const least = LEAST_ONE.has(`${group}.${key}`) ? 1 : 0;
-  if (!valid(value, least)) return ignored.push({ where, key: name, reason: notANumber(least) });
+  if (!valid(value)) return ignored.push({ where, key: name, reason: NOT_A_NUMBER });
   if (where === 'project' && value > limits[group][key]) return ignored.push({ where, key: name, reason: `a project may only tighten a limit, and ${value} is looser than ${limits[group][key]}` });
   limits[group][key] = value;
   return null;
@@ -160,6 +160,7 @@ function apply(limits, ignored, { where, prefix, group, key, value }) {
 function applyLayer(limits, ignored, { where, prefix, layer }) {
   for (const [group, values] of Object.entries(layer ?? {})) {
     if (prefix === 'quality' && (SCOPES.includes(group) || ['timeout_seconds', 'level', FORBID_KEY].includes(group))) continue;
+    if (removedLimit(group)) continue;
     // Own keys only: a name such as constructor or __proto__ would otherwise reach Object and its prototype.
     if (!Object.hasOwn(DEFAULT_LIMITS, group)) { ignored.push({ where, key: `${prefix}.${group}`, reason: NOT_A_LIMIT }); continue; }
     for (const [key, value] of Object.entries(values ?? {})) apply(limits, ignored, { where, prefix, group, key, value });

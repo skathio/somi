@@ -1,6 +1,7 @@
 // The first sixteen gate candidates of the 2026-12 code quality research, each under the rule name the research gives it, for the
 // languages it names, computed as its "how to compute" field says with the verifier's corrections. Every case is a file of its own,
 // so a test asserts exactly which files a rule fires on. Fail or advice is settled later, so a finding is looked for in both lists.
+// todo-added and empty-function were removed by the audit of 2026-12-17, so they are not tested here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -56,54 +57,6 @@ test('commented-out-code fires on an added comment block that parses as code, in
       'src/doc.js': '/**\n * const total = add(a, b);\n * save(total);\n */\nexport const one = 1;\n',
       'pkg/short.py': '# retries = 3\nONE = 1\n',
       'src/Doc.cs': `/// var total = Add(a, b);\n/// Save(total);\n${cs('    public int One() { return 1; }')}`,
-    },
-  });
-});
-
-test('todo-added fires on an added TODO, FIXME or XXX at the start of a comment with no tracking reference, in every language', async (t) => {
-  await assertFires(t, 'todo-added', {
-    fires: {
-      'src/todo.js': '// TODO: make this faster\nexport const one = 1;\n',
-      'src/xxx.ts': '// XXX make this faster\nexport const one = 1;\n',
-      'pkg/fixme.py': '# FIXME make this faster\nONE = 1\n',
-      'src/Fixme.cs': `// FIXME make this faster\n${cs('    public int One() { return 1; }')}`,
-      'src/todo.css': '/* TODO tidy the spacing */\n.a { color: red; }\n',
-    },
-    quiet: {
-      'src/issue.js': '// TODO #123 make this faster\nexport const one = 1;\n',
-      'src/url.js': '// TODO https://example.com/issues/7 make this faster\nexport const one = 1;\n',
-      'src/key.js': '// TODO ABC-123 make this faster\nexport const one = 1;\n',
-      'src/lower.js': '// todo make this faster\nexport const one = 1;\n',
-      'src/middle.js': '// keeps the TODO list in order\nexport const one = 1;\n',
-    },
-  });
-});
-
-test('empty-function fires on an added named function with an empty body or a not-implemented body, in product code only', async (t) => {
-  await assertFires(t, 'empty-function', {
-    fires: {
-      'src/decl.js': 'export function start() {}\n',
-      'src/method.js': 'export class Job {\n  run() {}\n}\n',
-      'src/arrow.js': 'export const stop = () => {};\n',
-      'src/expr.js': 'export const halt = function () {};\n',
-      'src/decl.ts': 'export function start(): void {}\n',
-      'pkg/pass.py': 'def start():\n    pass\n',
-      'pkg/dots.py': 'def start():\n    ...\n',
-      'pkg/todo.py': 'def start():\n    raise NotImplementedError\n',
-      'src/Empty.cs': cs('    public void Start() { }'),
-      'src/Later.cs': cs('    public void Start() { throw new NotImplementedException(); }'),
-    },
-    quiet: {
-      'src/commented.js': 'export function start() {\n  // Nothing to set up yet.\n}\n',
-      'src/callback.js': 'export function each(xs) {\n  xs.forEach(() => {});\n  return xs;\n}\n',
-      'src/full.js': 'export function start() {\n  return 1;\n}\n',
-      'pkg/abstract.py': 'from abc import ABC, abstractmethod\n\n\nclass Base(ABC):\n    @abstractmethod\n    def start(self):\n        pass\n',
-      'pkg/overload.py': 'from typing import overload\n\n\n@overload\ndef start(x: int) -> int:\n    ...\n',
-      'src/Virtual.cs': cs('    public virtual void Start() { }'),
-      'src/Override.cs': cs('    public override void Start() { }'),
-      'src/Commented.cs': cs('    public void Start() { /* nothing to set up */ }'),
-      'tests/start.test.js': 'function start() {}\nstart();\n',
-      'tests/test_start.py': 'def start():\n    pass\n',
     },
   });
 });
@@ -385,8 +338,8 @@ const OLD = {
   ].join('\n'))}namespace App {\n  public static class Version {\n    public const int Value = 1;\n  }\n}\n`,
 };
 
-test('none of the sixteen candidates fires on what was there before the change', async (t) => {
-  const RULES = ['commented-out-code', 'todo-added', 'empty-function', 'unreachable-code', 'identical-branches', 'identical-functions', 'throw-literal', 'broad-catch', 'rethrow-loses-stack', 'lost-cause', 'mutable-default', 'unused-import', 'unused-binding', 'unused-private-member', 'explicit-any', 'non-null-assertion'];
+test('none of the fourteen candidates still run fires on what was there before the change', async (t) => {
+  const RULES = ['commented-out-code', 'unreachable-code', 'identical-branches', 'identical-functions', 'throw-literal', 'broad-catch', 'rethrow-loses-stack', 'lost-cause', 'mutable-default', 'unused-import', 'unused-binding', 'unused-private-member', 'explicit-any', 'non-null-assertion'];
   const after = {
     'src/old.ts': OLD['src/old.ts'].replace('version = 1', 'version = 2'),
     'pkg/old.py': OLD['pkg/old.py'].replace('VERSION = 1', 'VERSION = 2'),

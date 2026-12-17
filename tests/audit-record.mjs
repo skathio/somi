@@ -18,3 +18,6 @@ export const auditMoved = (rule) => {
   const d = auditDecisions().get(rule);
   return Boolean(d) && d.after !== d.before;
 };
+
+/** Whether the audit removed a rule, so the gate no longer runs it in any mode or scope. */
+export const auditRemoved = (rule) => auditDecisions().get(rule)?.after === 'removed';

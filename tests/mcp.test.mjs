@@ -38,7 +38,7 @@ const call = async (rpc, name, args) => {
 };
 
 test('seven tools, which advise, record and never run project commands', async (t) => {
-  // src/app.js already imports what the change calls, so somi_pr is not failed by io-import-added, a module's first I/O import.
+  // src/app.js already imports what the change calls, so the change only adds the call.
   const dir = makeRepo(t, { 'src/app.js': 'import { exec } from "node:child_process";\nexport const one = 1;\n', 'somi.check.json': JSON.stringify({ fast_cmd: 'touch ran-marker' }), '.gitignore': '.somi\nran-marker\n' });
   const rpc = startServer(t, dir);
   await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {} });

@@ -1,6 +1,8 @@
 // quality/repo.mjs: the whole codebase measured as it stands, for a cleanup or a refactor. Where a change scope asks whether a change made
 // things worse, this asks where the debt is: every function and file over a limit, every copy in product code, every suppression with
-// no reason, worst first. It is a report, not a gate on a change, so there is no before to compare with and no per-change limit.
+// no reason, worst first. It is a report, not a gate on a change, so there is no before to compare with and no per-change limit. It is
+// also the only scope that lists hotspots, the complex files that change most often (history.mjs), since they describe a file and not
+// a change.
 
 import { commitOf, fileAt, headSha, listFiles } from '../git-tree.mjs';
 import { findClones, tokensOf } from './clones.mjs';
@@ -35,7 +37,7 @@ function codeFindings(ctx, { file, lines, parsed }) {
   const units = unitsOf(parsed.tree, { file, isTest: test });
   const readable = (u) => !parsed.errors.some(([a, b]) => a <= u.end && b >= u.start);
   for (const unit of units.filter(readable)) unitFindings(ctx, { file, lines, unit });
-  const sums = { cognitive: total(units, topLevelCognitive(parsed.tree)), lines: codeLines(parsed.tree), functions: units.length };
+  const sums = { cognitive: total(units, topLevelCognitive(parsed.tree)), lines: codeLines(parsed.tree) };
   if (!test) ctx.codeLines += sums.lines;
   if (parsed.errors.length === 0) ctx.fileTotals.push({ file, cognitive: sums.cognitive });
   for (const measure of parsed.errors.length === 0 ? Object.keys(sums) : []) {
@@ -63,11 +65,11 @@ function measured(ctx, file, run) {
   }
 }
 
-// The files over the file complexity limit that change most often, from the history up to `rev`, or to HEAD when `rev` is a tree, as
-// the working tree's snapshot is. With no whole history window there are none, and the warnings say why.
+// The files over the file complexity limit that change most often, by quality.history.hot_percentile, from the history up to `rev`, or
+// to HEAD when `rev` is a tree, as the working tree's snapshot is. With no whole history window there are none, and the warnings say why.
 function hotspots(ctx, root, rev) {
   const history = readHistory(root, commitOf(root, rev) ? rev : headSha(root));
-  if (!history.skipped) return hotspotsOf(history, ctx.fileTotals, ctx.limits.file.cognitive).slice(0, TOP);
+  if (!history.skipped) return hotspotsOf(history, ctx.fileTotals, ctx.limits.file.cognitive, ctx.limits.history.hot_percentile).slice(0, TOP);
   ctx.warnings.push(skippedWarning('hotspot', history.skipped, history.reason));
   return [];
 }

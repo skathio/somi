@@ -16,13 +16,11 @@ import { aliasesFrom } from './path-aliases.mjs';
 import { exportsAdded } from './exports.mjs';
 import { cssRules } from './css.mjs';
 import { scoreCssBlocks } from './css-blocks.mjs';
-import { recordPackages, scoreDependencySpread } from './dependency-spread.mjs';
 import { DESIGN_LANGUAGES, designOf, scoreDesign } from './design.mjs';
 import { isVerifiedGenerated } from './generated.mjs';
 import { pairRenames } from './renames.mjs';
 import { report, overlaps } from './findings.mjs';
 import { pairUnits, scoreUnit } from './functions.mjs';
-import { scoreHistory } from './history.mjs';
 import { scoreInheritance, touchedClasses } from './inheritance.mjs';
 import { codeLines, unitsOf, topLevelCognitive } from './metrics.mjs';
 import { languageOf, parseSource } from './parse.mjs';
@@ -32,7 +30,7 @@ import { findShortCopies, windowsOf } from './short-copies.mjs';
 import { newShapes, recordShapes, scoreShapes, surfaceOf } from './shapes.mjs';
 import { scoreSlop } from './slop.mjs';
 import { scoreComments, scoreLines } from './suppressions.mjs';
-import { keyOf, recordAdded, scoreTestChange, scoreTestWeight, scoreTotals } from './totals.mjs';
+import { keyOf, scoreTestChange, scoreTotals } from './totals.mjs';
 
 export { exemption, METRICS, MAX_EXEMPTION_DAYS, ruleOf } from './functions.mjs';
 export { scoreComments } from './suppressions.mjs';
@@ -67,7 +65,7 @@ function skipReason(file, text) {
 }
 export const skipped = (file, text) => skipReason(file, text) !== null;
 export const total = (units, top) => units.reduce((s, u) => s + u.cognitive, 0) + top;
-const totalsOf = (tree, units) => ({ cognitive: total(units, topLevelCognitive(tree)), lines: codeLines(tree), functions: units.length });
+const totalsOf = (tree, units) => ({ cognitive: total(units, topLevelCognitive(tree)), lines: codeLines(tree) });
 
 // No skip a change could earn holds in a benchmark: an agent must not pass by writing a generated marker, by putting its code under
 // examples/, or by adding it to a file that was skipped already. Only what the change added is new there, so the old code of such a
@@ -103,7 +101,7 @@ export async function withTree(file, text, read) {
   try { return read(parsed); } finally { parsed?.tree?.delete(); }
 }
 
-const NO_VERSION = Object.freeze({ units: [], keys: [], totals: { cognitive: 0, lines: 0, functions: 0 }, tokens: null, windows: null, design: null, surface: null });
+const NO_VERSION = Object.freeze({ units: [], keys: [], totals: { cognitive: 0, lines: 0 }, tokens: null, windows: null, design: null, surface: null });
 async function previousVersion(ctx, file, status, test) {
   const text = status.startsWith('A') ? null : ctx.before.get(file) ?? null;
   // A benchmark scores a skipped file too, so its old version is read as well: only what the change added is new.
@@ -155,12 +153,11 @@ async function scoreCode(ctx, { file, status, added, hunks, lines, tree, languag
   if (family && !test) recordProduct(ctx, { file, family, language, tree, lines, added, toOld: (line) => oldLine(hunks, line) }, old);
 }
 
-// What the rules across files need from a product file the change touched: its copies, its classes, its imports and its size.
+// What the rules across files need from a product file the change touched: its copies, its classes and its size.
 function recordProduct(ctx, { file, family, language, tree, lines, added, toOld }, old) {
   if (language === 'python') ctx.pyCoupling.touched.push(file);
   ctx.productLines += added.reduce((n, [a, b]) => n + b - a + 1, 0);
   ctx.classes.push(...touchedClasses({ file, tree, added }));
-  recordPackages(ctx, { file, family, tree, text: ctx.after.get(file) ?? '' });
   const size = ctx.limits.clones.tokens;
   ctx.cloneAfter.push({ file, family, tokens: tokensOf(tree), size, windows: windowsOf(tree, lines), added, toOld });
   if (old.tokens) ctx.cloneBefore.push({ file, family, tokens: old.tokens, size, windows: old.windows });
@@ -201,7 +198,6 @@ async function scoreParsed(ctx, { file, status, added, hunks, lines, parsed }) {
     return;
   }
   ctx.scored.files += 1;
-  recordAdded(ctx, { file, status, added, lines });
   await scoreCommentRules(ctx, { file, tree: parsed.tree, added, language: parsed.language, test: isTest(file) });
   if (parsed.language === 'css') scoreCss(ctx, file, parsed.tree, added);
   else await scoreCode(ctx, { file, status, added, hunks, lines, ...parsed });
@@ -263,7 +259,7 @@ function beforeTexts(root, from, entries) {
  * Each violation is { rule, file, line, name?, value, limit, before? }.
  */
 export async function qualityGate(root, { from, to, limits, now = new Date().toISOString(), mode = 'project', repoFiles = [], cache = null, maxRepoFiles = MAX_REPO_FILES, maxGraphFiles = MAX_GRAPH_FILES, forbid = [] }) {
-  const ctx = { generatedClaims: new Set(), generatedVerified: new Set(), root, from, to, limits, now, mode, repoFiles, cache, maxRepoFiles, maxGraphFiles, forbid, isTest, coupling: { touched: [], deleted: [], exports: [], removed: [], edited: [], renames: new Map() }, shapes: newShapes(), pyCoupling: { touched: [], deleted: [] }, spread: [], classes: [], productFunctions: 0, productLines: 0, added: { product: 0, test: 0, testFiles: 0 }, violations: [], warnings: [], exemptions: [], unanalyzed: [], skipped: [], uncovered: [], scored: { files: 0, functions: 0 }, cloneAfter: [], cloneBefore: [], totals: [], moves: { before: [], after: [] }, pyExports: [] };
+  const ctx = { generatedClaims: new Set(), generatedVerified: new Set(), root, from, to, limits, now, mode, repoFiles, cache, maxRepoFiles, maxGraphFiles, forbid, isTest, coupling: { touched: [], deleted: [], exports: [], removed: [], renames: new Map() }, shapes: newShapes(), pyCoupling: { touched: [], deleted: [] }, classes: [], productFunctions: 0, productLines: 0, violations: [], warnings: [], exemptions: [], unanalyzed: [], skipped: [], uncovered: [], scored: { files: 0, functions: 0 }, cloneAfter: [], cloneBefore: [], totals: [], moves: { before: [], after: [] }, pyExports: [] };
   const changed = addedRanges(root, from, to);
   pairRenames(root, { from, to }, changed);
   ctx.changedFiles = new Set(changed.keys());
@@ -275,8 +271,6 @@ export async function qualityGate(root, { from, to, limits, now = new Date().toI
   scoreTotals(ctx);
   // A test the change deletes is not a test it touched: deleting one is no reason to let untested code through.
   scoreTestChange(ctx, [...changed].filter(([, c]) => !c.status.startsWith('D')).map(([file]) => file));
-  scoreTestWeight(ctx);
-  scoreHistory(ctx, changed);
   scoreCoverage(ctx, changed);
   await scoreUnusedExports(ctx, { skipped: SKIPPED, maxFiles: ctx.maxRepoFiles });
   // The rest of the repository is only read when the change holds code it is compared with.
@@ -285,7 +279,6 @@ export async function qualityGate(root, { from, to, limits, now = new Date().toI
   if (ctx.coupling.touched.length > 0) scoreCoupling(ctx, texts, renamedFiles(root, from, to), aliasesAt(ctx));
   if (ctx.pyCoupling.touched.length > 0) await scorePythonCoupling(ctx, texts);
   if (ctx.classes.length > 0) await scoreInheritance(ctx, texts, familyOf);
-  if (ctx.spread.length > 0) await scoreDependencySpread(ctx, aliasesAt(ctx), { texts, familyOf: (f) => familyOf(languageOf(f)), skipped: SKIPPED });
   await scoreShapes(ctx, texts, familyOf);
   const rest = ctx.cloneAfter.length > 0 ? await restOfRepo(ctx, touched, texts) : [];
   for (const family of new Set(ctx.cloneAfter.map((f) => f.family))) {

@@ -1,15 +1,13 @@
-// quality/overrides.mjs: three checks on a method a change adds to a class that overrides one of a base class in the repository. The
+// quality/overrides.mjs: two checks on a method a change adds to a class that overrides one of a base class in the repository. The
 // base is found by name, in the same file first and else as the one class of that name in the repository's files of the same family,
 // as inheritance.mjs finds it; a base from outside the repository (Error, Exception, a framework's class) ends the search, so nothing
 // is said about it. In C# only a method marked override is one; elsewhere a method is one when a base declares the same name.
-// Constructors and static methods are not overrides. Which of the three fail a change and which advise is in findings.mjs:
+// Constructors and static methods are not overrides. Both fail a change, by findings.mjs:
 // - degenerate-override (Liskov's substitution rule, LSP-16): the override is empty or only throws while the base method works, so a
 //   caller holding the base type gets less than it was promised. An empty override with a comment saying why, a deliberate no-op, is
 //   left alone. JavaScript, TypeScript, Python and C#.
 // - override-arity (Pylint W0221): the override requires a parameter the base does not, or, in Python, drops one the base takes, so a
 //   call that works on the base fails on it. JavaScript and Python, where no compiler says so.
-// - concrete-override (DIP-9): the override replaces a base method that works, the inheritance that is hardest to read. TypeScript,
-//   Python and C#.
 
 import { inAdded } from './findings.mjs';
 import { MAX_BASES } from './class-model.mjs';
@@ -38,7 +36,7 @@ async function baseMethod(index, { file, family, type, name }, depth = 0) {
   return null;
 }
 
-/** The three checks on the methods recordOverrides kept. index is type-index.mjs's typeIndex; familyOf names a file's family. */
+/** The two checks on the methods recordOverrides kept. index is type-index.mjs's typeIndex; familyOf names a file's family. */
 export async function scoreOverrides(ctx, index, familyOf) {
   for (const { file, language, type, methods } of ctx.shapes.overrides) {
     const family = familyOf(file);

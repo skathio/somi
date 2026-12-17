@@ -1,11 +1,8 @@
-// quality/expressions.mjs: two rules on the expressions a change added, in JavaScript, TypeScript, Python and C#.
-// - nested-ternary (ESLint no-nested-ternary, Sonar S3358): a conditional expression inside another, with or without parentheses. As
-//   SonarJS does, the search for the outer one stops at a function, a lambda, an array, an object or a JSX element, which read as a
-//   unit of their own.
-// - magic-number, in its narrow form (Sonar S109), in magic-numbers.mjs.
+// quality/expressions.mjs: nested-ternary (ESLint no-nested-ternary, Sonar S3358) on the expressions a change added, in JavaScript,
+// TypeScript, Python and C#: a conditional expression inside another, with or without parentheses. As SonarJS does, the search for the
+// outer one stops at a function, a lambda, an array, an object or a JSX element, which read as a unit of their own.
 
 import { inAdded } from './findings.mjs';
-import { scoreMagicNumbers } from './magic-numbers.mjs';
 import { SCOPES, descendants, flag, lineOf } from './nodes.mjs';
 
 const TERNARIES = new Set(['ternary_expression', 'conditional_expression']);
@@ -18,12 +15,7 @@ function insideTernary(node) {
   return false;
 }
 
-function scoreNestedTernaries(ctx, { file, tree, added }) {
+/** nested-ternary on one code file the change touched: { file, tree, added }. */
+export function scoreExpressions(ctx, { file, tree, added }) {
   for (const node of descendants(tree.rootNode, TERNARIES)) if (inAdded(added, lineOf(node)) && insideTernary(node)) flag(ctx, file, node, 'nested-ternary');
-}
-
-/** Both rules on one code file the change touched: { file, tree, added }. */
-export function scoreExpressions(ctx, args) {
-  scoreNestedTernaries(ctx, args);
-  scoreMagicNumbers(ctx, args);
 }

@@ -20,7 +20,7 @@ const CODE = new Set(['lexical_declaration', 'variable_declaration', 'function_d
 const ACTIONS = new Set(['assignment_expression', 'augmented_assignment_expression', 'call_expression', 'await_expression', 'augmented_assignment', 'call', 'invocation_expression']);
 
 /** A comment's lines with their markers taken off. */
-export const textLines = (comment) => comment.text.replace(/\*\/$/, '').split('\n').map((l) => l.replace(MARKER, ''));
+const textLines = (comment) => comment.text.replace(/\*\/$/, '').split('\n').map((l) => l.replace(MARKER, ''));
 
 // A statement that does something. A Python annotation with no value (Note: x) is not one.
 function isCode(statement) {
