@@ -30,7 +30,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 These come from a rule-by-rule audit of the quality gate on 1,010 commits of known-good projects ([record](benchmarks/quality/records/audit-2026-12-17.md)). Each one stops a false alarm and keeps the defect the rule is there for.
 
-- **A moved file counts as a changed file, not a new one.** Only the lines changed in the move are scored, so moving a file no longer fails `file-added-cognitive`, `clone` or `no-test-change`. A copied file is still scored as new.
+- **A moved file counts as a changed file, not a new one.** Only the lines changed in the move are scored, so moving a file no longer fails `file-added-cognitive`, `clone` or `no-test-change`. A copied file is still scored as new, and so is a file moved out of a folder the gate skips, or out of the tests into product code, since its old version was never held to the product rules.
 - **Generated files and test data are recognised.** A file is skipped when its header says it is generated and must not be edited. Files under `tests/data/` are skipped. A file under a `testing/` folder is read as a test.
 - **`css-shorthand-override`** no longer fires on `border` after `border-radius`, `border-collapse` or `border-spacing`, which `border` does not reset. **`css-duplicate-selector`** leaves out a rule block that only sets custom properties.
 - **`sleep-in-test`** fires only on a wait the test blocks on. It leaves out a timer whose handle is kept, a timer whose callback is not a promise's resolver, a zero delay, and type tests.
@@ -38,7 +38,7 @@ These come from a rule-by-rule audit of the quality gate on 1,010 commits of kno
 - **`degenerate-override`** leaves out an empty override that has a comment saying why. **`override-arity`** no longer fires on a JavaScript override that takes fewer parameters than its base.
 - **`contract-changed`** no longer counts a name as removed when the module still offers it: re-exported (`export { a } from`, `export * from`), decorated, imported at the top of a Python module, or assigned at its top level.
 - **`cycle`** no longer fires when a change puts a new file inside an import loop that was already there. An import that only adds an edge inside an existing loop is no longer reported at all; it was `cycle-grown` advice.
-- **`clone` and `repeated-short-copy`** no longer fire when one edit is made across copies that were already there.
+- **`clone` and `repeated-short-copy`** no longer fire when one edit is made across copies that were already there. A copy counts as already there only when both of its ends sit where a copy between the same two files was before, so a new copy that replaces an old one still fails.
 - **`suppression`** accepts a C# `#pragma warning disable` whose reason is a comment ending on the line just above it.
 - **`unused-import`** honours a `# noqa` inside the parentheses of a multi-line Python import.
 

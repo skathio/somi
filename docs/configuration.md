@@ -39,7 +39,7 @@ SoMi has three tiers, `low`, `medium` and `high`, mapped to models for each host
 When the diff shows security signals, the security reviewer runs on medium by default, and any fix stays on `main`. It runs on high when:
 
 - you ask for a security review, such as `/somi review --security`;
-- the work was routed with `sensitive` true, because you called it security-sensitive: `somi_review` is then asked with `sensitive` true (`somi review --sensitive`), which raises the tier and adds no reviewer the diff does not call for;
+- the review is asked with `sensitive` true (`somi review --sensitive`), for work you called security-sensitive: this raises the tier and adds no reviewer the diff does not call for. `/somi-deliver` passes it for work routed with `sensitive` true. Outside it nothing stores the flag: the agent passes it because `somi_route` tells it to, and the review that runs when a turn ends does not know it. If you want the high tier every time, set `review.security_tier` to `high`;
 - your own file, or the project's, sets `review.security_tier` to `high`;
 - it reviews again after a fix of a blocking boundary Major it found on medium.
 

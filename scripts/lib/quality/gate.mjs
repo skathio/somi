@@ -64,6 +64,8 @@ function skipReason(file, text) {
   return GENERATED.test(text.split('\n').slice(0, 5).join('\n')) ? 'generated' : null;
 }
 export const skipped = (file, text) => skipReason(file, text) !== null;
+// Whether the gate reads two paths alike, by path alone: both skipped or both scored, and both tests or both product code.
+const sameReading = (a, b) => (skipReason(a, '') === null) === (skipReason(b, '') === null) && isTest(a) === isTest(b);
 export const total = (units, top) => units.reduce((s, u) => s + u.cognitive, 0) + top;
 const totalsOf = (tree, units) => ({ cognitive: total(units, topLevelCognitive(tree)), lines: codeLines(tree) });
 
@@ -261,7 +263,7 @@ function beforeTexts(root, from, entries) {
 export async function qualityGate(root, { from, to, limits, now = new Date().toISOString(), mode = 'project', repoFiles = [], cache = null, maxRepoFiles = MAX_REPO_FILES, maxGraphFiles = MAX_GRAPH_FILES, forbid = [] }) {
   const ctx = { generatedClaims: new Set(), generatedVerified: new Set(), root, from, to, limits, now, mode, repoFiles, cache, maxRepoFiles, maxGraphFiles, forbid, isTest, coupling: { touched: [], deleted: [], exports: [], removed: [], renames: new Map() }, shapes: newShapes(), pyCoupling: { touched: [], deleted: [] }, classes: [], productFunctions: 0, productLines: 0, violations: [], warnings: [], exemptions: [], unanalyzed: [], skipped: [], uncovered: [], scored: { files: 0, functions: 0 }, cloneAfter: [], cloneBefore: [], totals: [], moves: { before: [], after: [] }, pyExports: [] };
   const changed = addedRanges(root, from, to);
-  pairRenames(root, { from, to }, changed);
+  pairRenames(root, { from, to }, changed, sameReading);
   ctx.changedFiles = new Set(changed.keys());
   // The changed code is read up front, a batch at a time. One git process per file was most of the gate's time on a large branch.
   const code = [...changed].filter(([file]) => languageOf(file));

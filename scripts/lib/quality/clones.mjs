@@ -192,23 +192,38 @@ export function findClones({ after, before = [], rest = [] }) {
   return findings.filter((x) => !around(x).some((y) => y !== x && mirrors(x, y) && later(y, x))).map(({ file, line, last, other, similarity }) => ({ file, line, lines: last - line + 1, other, similarity }));
 }
 
-// How many copied regions each pair of files held, as `file\0other`, among the findings given.
-const pairCounts = (findings) => findings.reduce((m, c) => m.set(`${c.file}\0${c.other.file}`, (m.get(`${c.file}\0${c.other.file}`) ?? 0) + 1), new Map());
+// A line of a file's new version placed in its old one: through the nearest line at or above it that the change kept, at the same
+// distance below it, so a line the change rewrote lands where the line it replaced stood. A file the change did not touch is the same.
+function placeInOld(entry) {
+  if (!entry?.toOld) return (line) => line;
+  return (line) => {
+    for (let at = line; at >= 1; at--) { const was = entry.toOld(at); if (was != null) return was + (line - at); }
+    return line;
+  };
+}
+
+const overlapping = (a, aLines, b, bLines) => a <= b + bLines - 1 && b <= a + aLines - 1;
 
 /**
  * The findings of findClones that the change made, out of those it only edited. Copies two files already shared before the change,
  * rewritten in both by the same edit, such as a change of type-hint style across a codebase, read as new because their windows are
- * new: a pair of files is left out when its old versions held as many copied regions as the change leaves between them. versions is
- * what findClones was given; a file the change added held nothing before.
+ * new. A finding is left out when, placed in the old versions of its two files, both its ends overlap a copied region the two already
+ * shared: a copy that replaces another between the same files, from a different place in the other, is still new. versions is what
+ * findClones was given, its after files with `toOld`; a file the change added held nothing before.
  */
-export function madeByChange(findings, { before = [], rest = [] }) {
+export function madeByChange(findings, { after = [], before = [], rest = [] }) {
   const old = new Map([...rest, ...before].map((f) => [f.file, f]));
-  const now = pairCounts(findings);
-  const was = new Map();
-  for (const key of now.keys()) {
-    const [file, other] = key.split('\0');
-    const pair = [old.get(file), old.get(other)];
-    was.set(key, pair.every(Boolean) && file !== other ? findClones({ after: [pair[0]], rest: [pair[1]] }).length : 0);
-  }
-  return findings.filter((c) => was.get(`${c.file}\0${c.other.file}`) < now.get(`${c.file}\0${c.other.file}`));
+  const touched = new Map(after.map((f) => [f.file, f]));
+  const shared = new Map();
+  const sharedBefore = (file, other) => {
+    const key = `${file}\0${other}`;
+    if (!shared.has(key)) shared.set(key, old.has(file) && old.has(other) && file !== other ? findClones({ after: [old.get(file)], rest: [old.get(other)] }) : []);
+    return shared.get(key);
+  };
+  const wasThere = (c) => {
+    const [here, there] = [placeInOld(touched.get(c.file)), placeInOld(touched.get(c.other.file))];
+    const [line, otherLine] = [here(c.line), there(c.other.line)];
+    return sharedBefore(c.file, c.other.file).some((o) => overlapping(line, c.lines, o.line, o.lines) && overlapping(otherLine, c.lines, o.other.line, o.lines));
+  };
+  return findings.filter((c) => !wasThere(c));
 }
