@@ -17,12 +17,12 @@ const REVIEWER = 'somi-reviewer';
 const SECURITY_REVIEWER = 'somi-security-reviewer';
 const OBJECT_ID = /^[0-9a-f]{40,64}$/;
 const REVIEWER_PROMPT = 'Fresh, read-only review. Run the diff command, read what you need, return only the JSON your instructions define.';
-const TIERS = Object.freeze({ [REVIEWER]: 'medium', [SECURITY_REVIEWER]: 'high' });
+const TIERS = Object.freeze({ [REVIEWER]: 'medium', [SECURITY_REVIEWER]: 'medium' });
 const bare = (agent) => String(agent ?? '').split(':').pop();
 
 // Who reviews is review policy, so only the user's own config chooses the model, and a committed project config can only raise the
-// security reviewer's tier. Judging a diff is judgement work: the code reviewer runs on medium, the security reviewer on high unless
-// the user chose medium for it, and on high whenever the user asks for a security review.
+// security reviewer's tier. Judging a diff is judgement work: both reviewers run on medium, and the security reviewer on high when the
+// user asks for a security review, the work was routed as sensitive, or either config sets review.security_tier to high.
 const seat = (ctx, agent, { diff, asked, request }) => {
   const wanted = agent === SECURITY_REVIEWER ? securityReviewTier({ global: ctx.configLayers?.[0], project: ctx.configLayers?.[1] }, { asked }) : TIERS[agent];
   const { tier, model } = resolveSpawn(ctx.configLayers?.[0] ?? {}, ctx.host, wanted);
@@ -69,6 +69,18 @@ export function reviewPlan(ctx, { base, always = false, security = false } = {})
   const diff = reviewDiffCommand(from, tree);
   const request = agents.length > 0 ? saveRequest(ctx.root, ctx.env) : null;
   return { needed: agents.length > 0, reviewers: agents.map((a) => seat(ctx, a, { diff, asked: security, request })), required: agents, base: from, tree, signals: fired, diff };
+}
+
+// Work the user routed as security-sensitive puts a security reviewer the diff calls for on high, with the words the tier hook keeps on
+// high, as an asked review does. Only a true flag counts, and it adds no reviewer, so what fires a review stays the diff's signals.
+export function sensitiveReviewPlan(ctx, { sensitive = false, ...options } = {}) {
+  const plan = reviewPlan(ctx, options);
+  if (sensitive !== true) return plan;
+  return { ...plan, reviewers: plan.reviewers.map((r) => (bare(r.agent) === SECURITY_REVIEWER && r.tier !== 'high' ? onHigh(ctx, r) : r)) };
+}
+function onHigh(ctx, { model: _medium, ...reviewer }) {
+  const { tier, model } = resolveSpawn(ctx.configLayers?.[0] ?? {}, ctx.host, 'high');
+  return { ...reviewer, tier, ...(model ? { model } : {}), brief: `${ASKED_SECURITY_REVIEW}\n\n${reviewer.brief}` };
 }
 
 // Hosts hand reviewers the absolute path of the working copy, and a report is not worth paying for twice over that.

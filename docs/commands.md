@@ -44,7 +44,7 @@ On Claude Code each one also answers to its namespaced name, such as `/somi:somi
 
 ## /somi-deliver
 
-`/somi-deliver <the work, or a ticket>` runs the work as SoMi's staged workflow: a scout, a plan of milestones, then a build, a check and a review for each, each stage on its tier, through to the end. It calls `somi_route` with `staged` true. With no text after it, it builds the brief `/somi-brief` saved. Only you can start it. On Copilot it needs `/experimental`. See [Workflows](workflows.md#running-work-in-stages-with-somi-deliver).
+`/somi-deliver <the work, or a ticket>` runs the work as SoMi's staged workflow: a plan of milestones, a build that writes tests first and a check for each, then a review, at most one fix and a final check, each step on its tier, through to the end. It calls `somi_route` with `staged` true. With no text after it, it builds the brief `/somi-brief` saved. Only you can start it. On Copilot it needs `/experimental`. See [Workflows](workflows.md#running-work-in-stages-with-somi-deliver).
 
 ## /somi-review
 
@@ -64,7 +64,7 @@ On Claude Code each one also answers to its namespaced name, such as `/somi:somi
 
 ## /somi-resume
 
-`/somi-resume` picks up the work `/somi-pause` stopped. It calls `somi_route` with the hint `resume`. Reopen the same session first (`claude --resume`, or `copilot --resume`), or start a new one in the same project: the note and the checkpoint are on disk. A paused `/somi-deliver` starts again at its next milestone, without scouting or planning again. Only you can start it. Both host CLIs have a built-in `/resume` that reopens a session; this one is SoMi's.
+`/somi-resume` picks up the work `/somi-pause` stopped. It calls `somi_route` with the hint `resume`. Reopen the same session first (`claude --resume`, or `copilot --resume`), or start a new one in the same project: the note and the checkpoint are on disk. A paused `/somi-deliver` starts again at its next milestone, without planning again. Only you can start it. Both host CLIs have a built-in `/resume` that reopens a session; this one is SoMi's.
 
 ## /somi-config
 

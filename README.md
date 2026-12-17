@@ -2,7 +2,7 @@
 
 Tell SoMi what you want, in plain words or as a ticket, and it picks the right workflow and keeps the cost down, on Claude Code and GitHub Copilot CLI. You keep talking to your agent the whole time: it can read, answer and change its mind, and SoMi advises instead of taking over.
 
-> **5.2, measured.** On the registered small recording, plain SoMi with `review.security_tier: medium` solved 89 of 96 draws against a bare agent's 73, at 1.36 times bare's cost per solved task ([record](benchmarks/records/registered-small-security-medium-2026-11-18.md)). With the security reviewer on its default, high, it cost 1.85 times. On the smoke recordings against a bare agent on Sonnet ([records](benchmarks/records/deliver-vs-somi5-vs-bare-2026-11-18.md)), plain SoMi met the strict standard (hidden tests pass, its own tests catch broken code, and the quality limits hold) on 35 of 48 small draws against 23, 16 of 30 medium against 9, and 6 of 16 large against 0, at 1.5 to 1.9 times bare's cost per solved task. `/somi-deliver` met it on 26 of 30 medium and 10 of 16 large, at about three times plain SoMi's cost per success, and on small work it did no better than plain SoMi. These are 2–3 draws per task: directions, not significant results.
+> **5.2, measured.** On the registered small recording, plain SoMi with `review.security_tier: medium` solved 89 of 96 draws against a bare agent's 73, at 1.36 times bare's cost per solved task ([record](benchmarks/records/registered-small-security-medium-2026-11-18.md)). With the security reviewer on high, its default then, it cost 1.85 times. On the smoke recordings against a bare agent on Sonnet ([records](benchmarks/records/deliver-vs-somi5-vs-bare-2026-11-18.md)), plain SoMi met the strict standard (hidden tests pass, its own tests catch broken code, and the quality limits hold) on 35 of 48 small draws against 23, 16 of 30 medium against 9, and 6 of 16 large against 0, at 1.5 to 1.9 times bare's cost per solved task. `/somi-deliver` met it on 26 of 30 medium and 10 of 16 large, at about three times plain SoMi's cost per success, and on small work it did no better than plain SoMi. These are 2–3 draws per task: directions, not significant results.
 
 ## How it works
 
@@ -15,11 +15,12 @@ you talk to one agent, on the medium tier, the same as a bare agent
   -> large work: it does it too, on medium, and tells you that /somi-deliver runs it in stages
   -> /somi-brief <feature>: it reads the code, asks you only what the code cannot settle, and saves a brief of
        numbered requirements, decisions and scope, with whether /somi-deliver or plain SoMi should build it
-  -> /somi-deliver <work or ticket>: a scout, a plan of milestones, and for each one rule tests, a build that
-       steps up a tier if the checks fail, and the checks; the reviews the diff needs, each on its tier, run in
-       code through to the end; a line still unmet gets one build a tier up, and a Blocker or Major the last review
-       finds gets one round of fixes; a blocked or unfinished milestone stops it and comes back to you
-  -> the diff touches a security sink: the security reviewer runs on high, and every fix stays here, on medium
+  -> /somi-deliver <work or ticket>: a plan of milestones, and for each one a build that writes tests first and
+       a check, with one rebuild on high if the check fails; then the reviews the diff needs, at most one fix for
+       a blocking finding, and a final check, run in code through to the end; a blocked or unfinished milestone
+       stops it and comes back to you
+  -> the diff touches a security sink: the security reviewer runs on medium, or on high when you ask for a
+       security review or call the work sensitive, and every fix stays here, on medium
   -> work that needs more, such as design: it goes up to a worker on the high tier
   -> a turn that changed code ends: the quality gate runs, anything over a limit goes back to be fixed,
        and the diff decides if a review is due

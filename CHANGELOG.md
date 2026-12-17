@@ -6,6 +6,26 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ## [Unreleased]
 
+**Major — breaking, for 6.0.0.** `/somi-deliver` is rebuilt lean, the security reviewer runs on medium by default, the code-craft session-start hook is gone, and three routes are merged into others. The cost and wall time of the staged workflow were several times plain SoMi's, and the research on agent harnesses favours fewer stages: tests stated up front, single-threaded writes, one clean-context review and a tier up on failure. The rules digest, the quality gate and `somi_pr` are unchanged, and so are what fires a review, which reviewer each signal names, `MAX_PASSES` and what makes a finding blocking. This ships only once the benchmark shows the lean workflow at most half the 5.9.0 workflow's cost and wall time on the medium set, with no more than 1 fewer strict success per 10 draws, and on a published record that shows no loss on the security tasks against 5.9.0.
+
+### Breaking changes
+
+- **`/somi-deliver` runs plan, build, check, review, at most one fix, and a final check.** The plan is one agent on medium that also runs the suite once; each milestone's build on medium writes its tests before any source file; the check passes only when every command exits 0; a failed check gets one rebuild on high and one more check; the review runs exactly the reviewers `somi_review` names; a Blocker or blocking Major gets one fix on medium, then the final check and one more review. Minor and Nit findings come back as notes. Each step runs at most once. These stages are removed, with everything only they used:
+  - the scout, and check the handoff;
+  - the separate rules stage and its frozen rule files: keep, compare, audit, judge and repair;
+  - the trace, and close open lines on high;
+  - enumerate, harden, check decisions, check safe verdicts and apply defences;
+  - check repro;
+  - the architecture lens added to the reviewer's brief.
+  - **Migration:** none. `/somi-pause` and `/somi-resume` keep working, and a checkpoint saved by 5.9.0 resumes at its next milestone.
+- **The CLI subcommand `somi rules` is removed** (`--keep`, `--same`, `--audit`), with the library behind it, since only the frozen rules stage used it.
+  - **Migration:** drop any script that calls it.
+- **The security reviewer runs on medium by default, not high.** It runs on high when you ask for a security review, when the work is routed with `sensitive` true, when your own config or the project's sets `review.security_tier` to `high`, and for the re-review after a fix of a blocking boundary Major it found on medium. A project's config still cannot lower it.
+  - **Migration:** to keep the 5.x behaviour, set `{ "review": { "security_tier": "high" } }` in your global config.
+  - `somi_review` and `somi review` take `sensitive` (`--sensitive`) for work routed as sensitive: it puts a security reviewer the diff calls for on high and adds no reviewer, so what fires a review is unchanged.
+- **The code-craft rules are no longer injected at session start.** The `hooks/session-start/inject-craft.mjs` hook and its registration are removed. `somi_route` still names the `code-craft` skill for the build, debug, refactor and review routes, so routed work and every reviewer still get it. The rules digest and its session-start hook are unchanged.
+- **The routes `discover`, `atlas` and `incident` are removed.** Requests for `discover` and `atlas` go to `answer`, and `incident` requests go to `debug`. `somi_route` given one of the old names as its `hint` returns the route it now goes to, with no error. Their role files are deleted.
+
 ## [5.9.0] — 2026-12-17 — feat: the history checks run in a shallow checkout that holds their window, and somi_quality reports which checks ran
 
 **Minor — additive.** Closes #100. `hotspot` and `co-change` are advice, so a change 5.8.0 passed still passes; in a shallow checkout that holds their window they now report where 5.8.0 skipped them. The `reason` on each `check-skipped` warning and `somi_quality`'s `coverage` are new. No migration action required.

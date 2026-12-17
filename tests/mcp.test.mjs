@@ -51,7 +51,7 @@ test('seven tools, which advise, record and never run project commands', async (
   writeFiles(dir, { 'src/app.js': 'import { exec } from "node:child_process";\nexport const run = (c) => exec(c);\n' });
   const plan = JSON.parse((await call(rpc, 'somi_review', {})).text);
   assert.equal(plan.needed, true);
-  assert.match(plan.security, /security reviewer runs on the high tier, on the model its seat names, and any fix stays in this conversation/);
+  assert.match(plan.security, /security reviewer runs on the medium tier, on the model its seat names, and any fix stays in this conversation/);
   assert.match(plan.advice, /fresh agent/);
   const reviews = [{ agent: 'somi-reviewer', verdict: 'approve', findings: [] }, { agent: 'somi-security-reviewer', verdict: 'approve', findings: [] }];
   assert.equal(JSON.parse((await call(rpc, 'somi_review', { reviews, tree: plan.tree })).text).verdict, 'clear');

@@ -9,7 +9,7 @@ The project's file is merged over yours: objects merge key by key, and any other
 
 ## A project's config can only make things stricter
 
-A project's config is cloned input, so it cannot loosen what protects you. It may tighten a quality limit, raise the quality level, add import rules, lengthen the gate's time, and put the security reviewer back on high. A looser value there is ignored, and the gate says so. Nothing in it can lower what fires a review, who reviews, or what `somi pr` refuses: those are constants in the code, not configuration. `somi launch` reads only your global file, so a project cannot choose the model a session starts on.
+A project's config is cloned input, so it cannot loosen what protects you. It may tighten a quality limit, raise the quality level, add import rules, lengthen the gate's time, and put the security reviewer on high. A looser value there is ignored, and the gate says so. Nothing in it can lower what fires a review, who reviews, or what `somi pr` refuses: those are constants in the code, not configuration. `somi launch` reads only your global file, so a project cannot choose the model a session starts on.
 
 ## Tiers
 
@@ -30,18 +30,24 @@ SoMi has three tiers, `low`, `medium` and `high`, mapped to models for each host
 | Code work | medium, and one tier up when its checks fail |
 | Finding files and running checks | low |
 | Planning | medium |
-| Design and security review | high |
+| Design review | high |
+| Security review | medium, and high when something [raises it](#the-security-reviewers-tier) |
 | Code review | medium |
 
 ## The security reviewer's tier
 
-When the diff shows security signals, the security reviewer runs on high, and any fix stays on `main`. In your own file, `review.security_tier` set to `medium` puts that reviewer alone on medium, while the high tier stays for work that climbs to it:
+When the diff shows security signals, the security reviewer runs on medium by default, and any fix stays on `main`. It runs on high when:
+
+- you ask for a security review, such as `/somi review --security`;
+- the work was routed with `sensitive` true, because you called it security-sensitive: `somi_review` is then asked with `sensitive` true (`somi review --sensitive`), which raises the tier and adds no reviewer the diff does not call for;
+- your own file, or the project's, sets `review.security_tier` to `high`;
+- it reviews again after a fix of a blocking boundary Major it found on medium.
 
 ```json
-{ "review": { "security_tier": "medium" } }
+{ "review": { "security_tier": "high" } }
 ```
 
-On the benchmark that cost 17–19% less per task but solved fewer small security tasks, so the default stays `high`. A project's config can only set it back to `high`, and a security review you ask for, such as `/somi review --security`, always runs on high.
+A project's config can only raise the tier, never lower it. On the benchmark, the security reviewer on medium cost 17–19% less per task than on high, and solved fewer of the small security tasks; set it to `high` if that tradeoff does not suit your project.
 
 ## Quality limits
 

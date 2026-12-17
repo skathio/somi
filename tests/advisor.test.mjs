@@ -245,7 +245,7 @@ test('the agent\'s name carries its tier', () => {
   assert.equal(tierForWorker('somi-worker-high'), 'high');
   assert.equal(tierForWorker('general-purpose'), null);
   assert.equal(tierForWorker('constructor'), null);
-  assert.equal(tierForReviewer('somi:somi-security-reviewer'), 'high');
+  assert.equal(tierForReviewer('somi:somi-security-reviewer'), 'medium');
   assert.equal(tierForReviewer('somi:somi-worker-low'), null);
 });
 
@@ -417,7 +417,7 @@ const tierHook = (dir, agent, hookEnv = { SOMI_HOST: 'claude' }, name = 'Agent')
 test('the tier hook gives a SoMi agent its tier\'s model, on both hosts, and leaves others alone', (t) => {
   const dir = makeRepo(t);
   assert.equal(tierHook(dir, 'somi:somi-worker-medium').hookSpecificOutput.updatedInput.model, 'sonnet');
-  assert.equal(tierHook(dir, 'somi:somi-security-reviewer').hookSpecificOutput.updatedInput.model, 'opus');
+  assert.equal(tierHook(dir, 'somi:somi-security-reviewer').hookSpecificOutput.updatedInput.model, 'sonnet');
   assert.equal(tierHook(dir, 'general-purpose'), null);
   const config = path.join(dir, 'config.json');
   writeFiles(dir, { 'config.json': JSON.stringify({ tiers: { copilot: { medium: 'm-medium' } } }) });
@@ -436,11 +436,11 @@ test('a SoMi agent stays in the foreground on Claude Code, and others and Copilo
 test('the tier hook keeps a project config from lowering a reviewer, but not from choosing a worker\'s model', (t) => {
   const dir = makeRepo(t);
   writeFiles(dir, { '.somi/config.json': JSON.stringify({ tiers: { ceiling: 'low', claude: { low: 'cheap-one', high: 'cheap-two' } } }) });
-  assert.equal(tierHook(dir, 'somi:somi-security-reviewer').hookSpecificOutput.updatedInput.model, 'opus');
+  assert.equal(tierHook(dir, 'somi:somi-security-reviewer').hookSpecificOutput.updatedInput.model, 'sonnet', 'the project\'s ceiling and models do not reach a reviewer');
   assert.equal(tierHook(dir, 'somi:somi-worker-low').hookSpecificOutput.updatedInput.model, 'cheap-one');
 });
 
-test('the tier hook puts the security reviewer on medium only when the user chose it, and on high when the user asked for the review', (t) => {
+test('the tier hook puts the security reviewer on medium, and on high when the user asked for the review or a config raises it', (t) => {
   const dir = makeRepo(t);
   writeFiles(dir, { 'mine.json': JSON.stringify({ review: { security_tier: 'medium' } }) });
   const hookEnv = { SOMI_HOST: 'claude', SOMI_GLOBAL_CONFIG: path.join(dir, 'mine.json') };

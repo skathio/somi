@@ -35,7 +35,7 @@
     },
     {
       "name": "somi-deliver",
-      "description": "Run a piece of work as SoMi's staged workflow: scout, build, verify and review, each on its cost tier, through to the end."
+      "description": "Run a piece of work as SoMi's staged workflow: plan, build, check and review, each on its cost tier, through to the end."
     },
     {
       "name": "somi-pause",

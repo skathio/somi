@@ -11,7 +11,7 @@ const BRIEF_PATH = '.somi/brief.md';
 // The staged workflow takes the brief's own lines as the request, so its numbering is the brief's, and gets the rest as facts it would
 // otherwise scout for or guess. Every field is a list, so the workflow adds nothing for an empty one without a branch of its own. The
 // decisions are not repeated here: saving the brief put them in the ledger, which reaches every stage. The files and the test command it
-// names are facts for the stages to read, never a command they run: the scout still finds the test command from the code, so a brief that
+// names are facts for the stages to read, never a command they run: the plan still finds the test command from the code, so a brief that
 // did not come from the user can name work but cannot choose what runs.
 const listOf = (value) => [value].flat().filter((v) => typeof v === 'string' && v.trim() !== '');
 const NONE = /^none\.?$/i;

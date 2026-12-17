@@ -50,12 +50,12 @@ test('a small change with a blocker but no security signal can go back to the wo
   assert.match(r.advice, /start the same worker/);
 });
 
-test('a sink in the diff gets one reviewer, the security reviewer on high, read from the real diff', (t) => {
+test('a sink in the diff gets one reviewer, the security reviewer on medium, read from the real diff', (t) => {
   const ctx = makeCtx(makeRepo(t));
   writeFiles(ctx.root, SINK);
   const plan = reviewPlan(ctx);
   assert.equal(plan.needed, true);
-  assert.deepEqual(plan.reviewers.map(({ agent, tier, model }) => ({ agent, tier, model })), [{ agent: 'somi:somi-security-reviewer', tier: 'high', model: 'opus' }], 'it also reviews the rest of the change, so the code reviewer is not paid for twice');
+  assert.deepEqual(plan.reviewers.map(({ agent, tier, model }) => ({ agent, tier, model })), [{ agent: 'somi:somi-security-reviewer', tier: 'medium', model: 'sonnet' }], 'it also reviews the rest of the change, so the code reviewer is not paid for twice');
   for (const r of plan.reviewers) assert.ok(r.brief.endsWith(plan.diff), 'each reviewer\'s whole brief is built here, with the diff command in it');
   assert.match(plan.diff, /^git diff --no-ext-diff --no-textconv [0-9a-f]+ [0-9a-f]+$/);
   assert.equal(plan.tree, snapshotTree(ctx.root));
@@ -89,15 +89,15 @@ test('a project config cannot lower who reviews, and the user\'s own config can'
   const ctx = makeCtx(makeRepo(t), project, [{}, project]);
   writeFiles(ctx.root, SINK);
   const seat = reviewPlan(ctx).reviewers.find((r) => r.agent === 'somi:somi-security-reviewer');
-  assert.equal(seat.tier, 'high');
-  assert.equal(seat.model, 'opus');
-  const mine = { tiers: { ceiling: 'medium' } };
+  assert.equal(seat.tier, 'medium');
+  assert.equal(seat.model, 'sonnet');
+  const mine = { tiers: { ceiling: 'low' } };
   const own = makeCtx(makeRepo(t), mine, [mine, {}]);
   writeFiles(own.root, SINK);
-  assert.equal(reviewPlan(own).reviewers.find((r) => r.agent === 'somi:somi-security-reviewer').tier, 'medium');
+  assert.equal(reviewPlan(own).reviewers.find((r) => r.agent === 'somi:somi-security-reviewer').tier, 'low');
 });
 
-test('the user may put the security reviewer alone on medium; a project may only raise it, and asking always gets high', (t) => {
+test('the security reviewer is on medium; the user or a project may raise it, a project cannot lower it, and asking always gets high', (t) => {
   const mine = { review: { security_tier: 'medium' } };
   const seatOf = (layers, opts) => {
     const ctx = makeCtx(makeRepo(t), {}, layers);
@@ -105,14 +105,15 @@ test('the user may put the security reviewer alone on medium; a project may only
     return reviewPlan(ctx, opts).reviewers.find((r) => r.agent === 'somi:somi-security-reviewer');
   };
   assert.deepEqual((({ tier, model }) => ({ tier, model }))(seatOf([mine, {}])), { tier: 'medium', model: 'sonnet' });
-  assert.equal(seatOf([{}, {}]).tier, 'high', 'high is the default');
-  assert.equal(seatOf([{}, { review: { security_tier: 'medium' } }]).tier, 'high', 'a project cannot lower it');
+  assert.equal(seatOf([{}, {}]).tier, 'medium', 'medium is the default');
+  assert.equal(seatOf([{ review: { security_tier: 'high' } }, {}]).tier, 'high', 'the user can raise it');
+  assert.equal(seatOf([{ review: { security_tier: 'high' } }, { review: { security_tier: 'medium' } }]).tier, 'high', 'a project cannot lower it');
   assert.equal(seatOf([mine, { review: { security_tier: 'high' } }]).tier, 'high', 'a project can raise it');
   const asked = seatOf([mine, {}], { security: true });
   assert.equal(asked.tier, 'high', 'a user asking for a security review gets high');
   assert.ok(asked.brief.startsWith(ASKED_SECURITY_REVIEW), 'and its brief says so, for the tier hook');
   assert.ok(!seatOf([mine, {}]).brief.includes(ASKED_SECURITY_REVIEW));
-  assert.equal(seatOf([{ review: { security_tier: 'low' } }, {}]).tier, 'high', 'a value that is not medium or high is ignored');
+  assert.equal(seatOf([{ review: { security_tier: 'low' } }, {}]).tier, 'medium', 'a value that is not medium or high is ignored');
 });
 
 test('a missing security review is refused, not read as clean, and a report for no reviewer is refused', (t) => {
