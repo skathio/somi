@@ -363,12 +363,11 @@ test('files under a skipped folder do not count as importers before the change',
   assert.deepEqual([spread.map((f) => f.importers_before), established], [[0], []]);
 });
 
-test('files the change moves count as importers before it, at their old place', async (t) => {
+test('files the change moves add no import, so moving them spreads nothing', async (t) => {
   const old = Object.fromEntries(Object.entries(components(4, 'Shell')).map(([f, text]) => [f.replace('src/', 'src/old/'), text]));
   const moved = Object.fromEntries(Object.entries(old).map(([f, text]) => [f.replace('src/old/', 'src/new/'), text]));
   const { spread, established } = await spreadOf(t, moved, old, { remove: Object.keys(old) });
-  assert.deepEqual(spread, []);
-  assert.deepEqual(established.map((f) => [f.value, f.importers_before]), [[4, 4]]);
+  assert.deepEqual([spread, established], [[], []]);
 });
 
 test('components that use a UI library more than the limit of files already import are established-dependency-spread, not dependency-spread', async (t) => {

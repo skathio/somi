@@ -213,7 +213,8 @@
       "tests/quality-followups-f01-f12.test.mjs",
       "tests/quality-followups-f13-f25.test.mjs",
       "tests/quality-history-coverage.test.mjs",
-      "tests/quality-history-coverage-edges.test.mjs"
+      "tests/quality-history-coverage-edges.test.mjs",
+      "tests/quality-precision.test.mjs"
     ],
     "scripts/lib/quality/run.mjs": [
       "tests/quality.test.mjs",
@@ -582,6 +583,9 @@
     "scripts/lib/quality/compare.mjs": [
       "tests/quality.test.mjs",
       "tests/mcp.test.mjs"
+    ],
+    "scripts/lib/quality/renames.mjs": [
+      "tests/quality-precision.test.mjs"
     ]
   }
 }

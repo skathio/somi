@@ -219,6 +219,13 @@ export function addedRanges(root, from, to) {
   return out;
 }
 
+/** What changed between two blobs, as `{ added, hunks }` with lines in the second, such as a file's old and new path across a move. */
+export function blobRanges(root, before, after) {
+  const entry = { added: [], hunks: [] };
+  eachLine(root, { command: 'diff', args: [...DIFF, '-U0', before, after] }, (line) => addHunk(entry, line));
+  return entry;
+}
+
 // Each line of a `git diff` or `git log`, read from a file in fixed-size chunks, so output of any size is read without holding it whole
 // in a buffer: a patch past git's output buffer would otherwise stop the gate with ENOBUFS.
 // `config` is passed to git ahead of the command, and `env`, when given, is git's whole environment.
