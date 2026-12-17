@@ -191,3 +191,24 @@ export function findClones({ after, before = [], rest = [] }) {
   const around = (x) => [-1, 0, 1].flatMap((d) => at.get(`${x.other.file}\0${x.other.line + d}`) ?? []);
   return findings.filter((x) => !around(x).some((y) => y !== x && mirrors(x, y) && later(y, x))).map(({ file, line, last, other, similarity }) => ({ file, line, lines: last - line + 1, other, similarity }));
 }
+
+// How many copied regions each pair of files held, as `file\0other`, among the findings given.
+const pairCounts = (findings) => findings.reduce((m, c) => m.set(`${c.file}\0${c.other.file}`, (m.get(`${c.file}\0${c.other.file}`) ?? 0) + 1), new Map());
+
+/**
+ * The findings of findClones that the change made, out of those it only edited. Copies two files already shared before the change,
+ * rewritten in both by the same edit, such as a change of type-hint style across a codebase, read as new because their windows are
+ * new: a pair of files is left out when its old versions held as many copied regions as the change leaves between them. versions is
+ * what findClones was given; a file the change added held nothing before.
+ */
+export function madeByChange(findings, { before = [], rest = [] }) {
+  const old = new Map([...rest, ...before].map((f) => [f.file, f]));
+  const now = pairCounts(findings);
+  const was = new Map();
+  for (const key of now.keys()) {
+    const [file, other] = key.split('\0');
+    const pair = [old.get(file), old.get(other)];
+    was.set(key, pair.every(Boolean) && file !== other ? findClones({ after: [pair[0]], rest: [pair[1]] }).length : 0);
+  }
+  return findings.filter((c) => was.get(`${c.file}\0${c.other.file}`) < now.get(`${c.file}\0${c.other.file}`));
+}

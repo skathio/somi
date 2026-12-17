@@ -1,7 +1,8 @@
 // quality/coupling.mjs: how a change ties the modules of a repository together. Each rule compares the import graph after the change
 // with the one before it, so a codebase that is already tangled is not failed for it:
 // - cycle: a change may not add an import that closes a loop between modules that did not reach each other before. One that only adds
-//   another edge inside a loop that was already there is advice.
+//   another edge inside a loop that was already there, or puts a new file inside it, is not reported: in a tangled codebase nearly every
+//   new import is inside a loop, and none of those reports was a defect on the calibration projects.
 // - forbidden-import: a project or the user may name folders that must not import others, and a new import across that line fails.
 // - import-fan-out: a module that something imports should not come to depend on too many others. It is advice.
 // Only runtime imports count toward a cycle or the fan-out: a type-only import is gone when the code runs.
@@ -57,10 +58,17 @@ function scoreEdge(ctx, { file, edge, after, before }) {
   if (edge.typeOnly || ctx.isTest(edge.to)) return;
   const loop = pathBetween(after, edge.to, file);
   if (!loop) return;
-  const cycle = [file, ...loop].join(' -> ');
-  // The loop was already there when the two modules reached each other before the change.
-  const tangled = pathBetween(before, edge.to, file) && pathBetween(before, file, edge.to);
-  report(ctx, { rule: tangled ? 'cycle-grown' : 'cycle', file, line: 1, value: loop.length, limit: 0, reason: cycle });
+  if (!wasLoop(before, edge.to, file) && !oldLoop(before, loop)) report(ctx, { rule: 'cycle', file, line: 1, value: loop.length, limit: 0, reason: [file, ...loop].join(' -> ') });
+}
+
+// The loop was already there when the two modules reached each other before the change.
+const wasLoop = (before, a, b) => Boolean(pathBetween(before, a, b) && pathBetween(before, b, a));
+// A loop that runs through files the change added was there before when the modules it holds that were there before, two or more,
+// already reached each other round the ring: a new file put inside an old loop closes no new one. The loop ends at the file it starts
+// from, so that file is read once.
+function oldLoop(before, loop) {
+  const old = loop.filter((n) => before.has(n));
+  return old.length >= 2 && old.length < loop.length && old.every((n, i) => pathBetween(before, n, old[(i + 1) % old.length]));
 }
 
 function fanOut(graph, file, isTest) {

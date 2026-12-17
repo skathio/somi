@@ -88,7 +88,7 @@ test('a change that closes an import cycle fails, one inside a loop that was alr
   r.write('src/c.js', "import { d } from './d.js';\nimport { e } from './e.js';\nexport const c = d + e;\n");
   const grown = await gate(r);
   assert.equal(grown.ok, true);
-  assert.deepEqual(found(grown, 'cycle-grown').map((c) => c.file), ['src/c.js']);
+  assert.deepEqual([...grown.violations, ...grown.warnings].filter((f) => /cycle/.test(f.rule)), [], 'an edge inside a loop that was there');
   r.write('src/c.js', "import { d } from './d.js';\nexport const c = d;\n");
   r.write('src/t.ts', "import type { U } from './u';\nexport type T = U;\nexport const t = 1;\n");
   assert.deepEqual(found(await gate(r), 'cycle'), [], 'a type-only import is gone when the code runs');

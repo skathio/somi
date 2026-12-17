@@ -391,6 +391,8 @@ test('suppression fires on an added C# #pragma warning disable, [SuppressMessage
       'src/Bare.cs': pragmaFile('#pragma warning disable CS0618'),
       'src/Short.cs': pragmaFile('#pragma warning disable CS0618 // obsolete'),
       'src/Everything.cs': pragmaFile('#pragma warning disable // the generated code is noisy here'),
+      'src/EverythingAbove.cs': pragmaFile('// The generated code is noisy here.\n#pragma warning disable'),
+      'src/Gap.cs': pragmaFile('// Calls the old API on purpose.\n\n#pragma warning disable CS0618'),
       'src/Attribute.cs': suppressFile('[SuppressMessage("Design", "CA1031")]'),
       'src/ShortJustification.cs': suppressFile('[SuppressMessage("Design", "CA1031", Justification = "obsolete")]'),
       'src/Unconditional.cs': suppressFile('[UnconditionalSuppressMessage("Trimming", "IL2026")]'),
@@ -398,6 +400,7 @@ test('suppression fires on an added C# #pragma warning disable, [SuppressMessage
     },
     quiet: {
       'src/Reasoned.cs': pragmaFile('#pragma warning disable CS0618 // calls the old API on purpose'),
+      'src/ReasonedAbove.cs': pragmaFile('// The old API is the one the host still\n// calls,\n#pragma warning disable CS0618'),
       'src/Stars.cs': pragmaFile(`#pragma warning disable CS0618 /* the old API, on purpose ${'*'.repeat(100_000)}*/`),
       'src/Nine.cs': pragmaFile('#pragma warning disable CS0618 // deprecate'),
       'src/Restore.cs': pragmaFile('#pragma warning restore CS0618'),
@@ -490,7 +493,7 @@ test('cycle fires on a Python import that closes a loop, and leaves out imports 
   assert.deepEqual(filesWith(await found(t, after, { before }), 'cycle'), ['pkg/b.py', 'pkg/d.py', 'pkg/f.py']);
 });
 
-test('cycle-grown fires on a Python import that adds an edge inside a loop that was already there', async (t) => {
+test('a Python import that adds an edge inside a loop that was already there is not reported', async (t) => {
   const before = {
     'pkg/c.py': 'from pkg.d import d\n\n\ndef c():\n    return d()\n',
     'pkg/d.py': 'from pkg.e import e\n\n\ndef d():\n    return e()\n',
@@ -498,8 +501,7 @@ test('cycle-grown fires on a Python import that adds an edge inside a loop that 
   };
   const after = { 'pkg/c.py': 'from pkg.d import d\nfrom pkg.e import e\n\n\ndef c():\n    return d() + e()\n' };
   const list = await found(t, after, { before });
-  assert.deepEqual(filesWith(list, 'cycle-grown'), ['pkg/c.py']);
-  assert.deepEqual(filesWith(list, 'cycle'), []);
+  assert.deepEqual([filesWith(list, 'cycle-grown'), filesWith(list, 'cycle')], [[], []]);
 });
 
 // ---------------------------------------------------------------------------------------------------------------------------- G-26

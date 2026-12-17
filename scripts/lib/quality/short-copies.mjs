@@ -26,18 +26,33 @@ function merged(found) {
   return out;
 }
 
+// Whether `o`, a window in a touched file, stood where a window was before the change that already occurred `copies` times or more: an
+// edit to a copy that was already repeated, such as one rewrite made across its copies, keeps their number and makes none. The window
+// is placed by the nearest line at or above its end that the change did not add, through `toOld`, the file's map from new lines to old,
+// since a rewrite can change every line of the window itself.
+function editedCopy({ o, toOld, old, was, copies }) {
+  const line = [...Array(o.end).keys()].map((i) => o.end - i).find((l) => toOld?.(l) != null);
+  if (line === undefined || !old) return false;
+  const start = toOld(line) - (line - o.line);
+  const w = old.find((x) => x.line === start);
+  return Boolean(w) && (was.get(w.key)?.length ?? 0) >= copies;
+}
+
 /**
  * The copies a change made occur a third time or more, within one language family. after and before are the touched product files as
- * they are and were, each { file, windows, added? }, and rest the untouched ones. copies is quality.clones.short_copies.
+ * they are and were, each { file, windows, added?, toOld? }, and rest the untouched ones. copies is quality.clones.short_copies.
  */
 export function findShortCopies({ after, before = [], rest = [], copies = DEFAULT_LIMITS.clones.short_copies }) {
   const now = occurrences([...after, ...rest]);
   const was = occurrences([...before, ...rest]);
   const added = new Map(after.map((f) => [f.file, f.added ?? []]));
+  const toOld = new Map(after.map((f) => [f.file, f.toOld]));
+  const oldWindows = new Map(before.map((f) => [f.file, f.windows ?? []]));
+  const made = (o) => added.has(o.file) && overlaps(added.get(o.file), o.line, o.end) && !editedCopy({ o, toOld: toOld.get(o.file), old: oldWindows.get(o.file), was, copies });
   const found = [];
   for (const [key, list] of now) {
     if (list.length < copies || list.length <= (was.get(key)?.length ?? 0)) continue;
-    for (const o of list.filter((x) => added.has(x.file) && overlaps(added.get(x.file), x.line, x.end))) {
+    for (const o of list.filter(made)) {
       const other = list.find((x) => x.file !== o.file || x.line !== o.line);
       found.push({ file: o.file, line: o.line, end: o.end, value: list.length, other: { file: other.file, line: other.line } });
     }

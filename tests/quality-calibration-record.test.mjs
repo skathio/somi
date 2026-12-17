@@ -58,8 +58,9 @@ function rowOf(line, checks = NEW_CHECKS) {
 
 const rowsIn = (text) => text.split('\n').map((line) => rowOf(line)).filter(Boolean);
 
+// The rule audit reads what each rule fired on, not how often it fires, so it is not a calibration record: tests/audit-record.mjs reads it.
 function newRecords() {
-  return fs.readdirSync(RECORDS).filter((f) => f.endsWith('.md') && !EARLIER_RECORDS.has(f))
+  return fs.readdirSync(RECORDS).filter((f) => f.endsWith('.md') && !EARLIER_RECORDS.has(f) && !f.startsWith('audit-'))
     .map((f) => ({ file: f, rows: rowsIn(fs.readFileSync(path.join(RECORDS, f), 'utf8')) }))
     .filter((r) => r.rows.length > 0);
 }

@@ -5,7 +5,7 @@
 const ADVISORY = Object.freeze(new Set([
   'options', 'unanalyzed',
   'empty-catch', 'log-only-catch', 'rethrow-catch', 'skipped-test', 'test-without-assertion', 'console', 'unused-binding', 'pass-through',
-  'unused-export', 'unused-import', 'import-fan-out', 'cycle-grown', 'file-lines', 'file-functions', 'file-added-lines',
+  'unused-export', 'unused-import', 'import-fan-out', 'file-lines', 'file-functions', 'file-added-lines',
   // The checks 5.5.0 added whose share of units or of files flagged at HEAD, or of recent commits reported on, was over 5% on a corpus
   // they apply to, in benchmarks/quality/records/calibration-2026-12.md. The others fail a change. A later release may move one only
   // on a benchmark that shows it pays.

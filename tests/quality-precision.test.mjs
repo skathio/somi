@@ -87,3 +87,77 @@ test('a file under a testing/ folder is a test, held to the test limits only', a
   const files = (await gate(r)).violations.filter((v) => v.rule === 'class-methods').map((v) => v.file);
   assert.deepEqual(files, ['src/suite.js']);
 });
+
+const cssRulesOf = async (t, css) => {
+  const r = repo(t, { 'src/keep.js': 'export const k = 1;\n' });
+  r.write('src/site.css', css);
+  return rulesOf(await gate(r));
+};
+
+test('border after border-radius in one block is not a shorthand override, and border after border-width still is', async (t) => {
+  assert.deepEqual(await cssRulesOf(t, '.card {\n  border-radius: 4px;\n  border: 1px solid;\n}\n'), []);
+  assert.deepEqual(await cssRulesOf(t, '.card {\n  border-width: 2px;\n  border: 1px solid;\n}\n'), ['css-shorthand-override']);
+});
+
+test('a repeated selector whose blocks only set custom properties is not a duplicate, and one with plain properties still is', async (t) => {
+  assert.deepEqual(await cssRulesOf(t, ':root {\n  --a: 1px;\n}\n:root {\n  --b: 2px;\n}\n'), []);
+  assert.deepEqual(await cssRulesOf(t, '.a {\n  color: red;\n}\n.a {\n  margin: 0;\n}\n'), ['css-duplicate-selector']);
+});
+
+const sleepFires = async (t, files) => {
+  const r = repo(t, { 'src/keep.js': 'export const k = 1;\n' });
+  for (const [file, text] of Object.entries(files)) r.write(file, text);
+  return (await gate(r)).violations.filter((v) => v.rule === 'sleep-in-test').map((v) => v.file).sort();
+};
+const inTest = (body) => `import { test } from 'node:test';\n\ntest('t', async () => {\n${body}\n});\n`;
+
+test('a watchdog timer, a timer that runs a callback, a zero-delay yield and a type test are not sleeps in a test', async (t) => {
+  assert.deepEqual(await sleepFires(t, {
+    'tests/watchdog.test.js': inTest('  await new Promise((resolve, reject) => {\n    const hang = setTimeout(reject, 2000);\n    done(() => { clearTimeout(hang); resolve(); });\n  });'),
+    'tests/latency.test.js': inTest('  setTimeout(() => emitter.emit("finish"), 50);\n  await once(emitter, "finish");'),
+    'tests/yield.test.js': inTest('  await new Promise((r) => setTimeout(r, 0));'),
+    'tests/types.test-d.ts': inTest('  const q = () => sleep(10).then(() => 1);'),
+  }), []);
+});
+
+test('a test that sleeps and then asserts still fails, in the promise idiom and as an awaited sleep', async (t) => {
+  assert.deepEqual(await sleepFires(t, {
+    'tests/idiom.test.js': inTest('  await new Promise((r) => setTimeout(r, 20));\n  expect(x).toBe(1);'),
+    'tests/awaited.test.ts': inTest('  await sleep(50);\n  expect(x).toBe(1);'),
+  }), ['tests/awaited.test.ts', 'tests/idiom.test.js']);
+});
+
+test('a new file put inside an import loop that was already there closes no new loop, and a new loop of old modules still fails', async (t) => {
+  const r = repo(t, {
+    'src/a.js': "import { b } from './b.js';\nexport const a = () => b;\n",
+    'src/b.js': "import { a } from './a.js';\nexport const b = () => a;\n",
+    'src/c.js': 'export const c = 1;\n',
+  });
+  r.write('src/a.js', "import { b } from './b.js';\nimport { n } from './n.js';\nexport const a = () => b + n;\n");
+  r.write('src/n.js', "import { b } from './b.js';\nexport const n = () => b;\n");
+  assert.deepEqual(rulesOf(await gate(r)).filter((x) => /cycle/.test(x)), [], 'n sits inside the a-b loop');
+  r.write('src/c.js', "import { a } from './a.js';\nexport const c = () => a;\n");
+  r.write('src/b.js', "import { a } from './a.js';\nimport { c } from './c.js';\nexport const b = () => a + c;\n");
+  assert.ok(rulesOf(await gate(r)).includes('cycle'), 'c joins a loop it was not in');
+});
+
+// A function long enough to be a copy, whose comparisons a codebase-wide edit can rewrite from == to ===.
+const COPYABLE = (name, eq) => `export function ${name}(rows, limit) {\n  const out = [];\n  for (const row of rows) {\n    if (row.kind ${eq} 'a') out.push(row.id + 1);\n    if (row.kind ${eq} 'b') out.push(row.id + 2);\n    if (row.kind ${eq} 'c') out.push(row.id + 3);\n    if (row.size ${eq} limit) out.push(row.id + 4);\n    if (row.size ${eq} 0) out.push(row.id + 5);\n    if (row.flag ${eq} true) out.push(row.id + 6);\n  }\n  return out;\n}\n`;
+const copyRules = async (r) => rulesOf(await gate(r)).filter((x) => x === 'clone' || x === 'repeated-short-copy');
+
+test('one edit made across copies that were already there makes no copy, and a new copy beside them still fails', async (t) => {
+  const r = repo(t, Object.fromEntries(['a', 'b', 'c'].map((n) => [`src/${n}.js`, COPYABLE(n, '==')])));
+  for (const n of ['a', 'b', 'c']) r.write(`src/${n}.js`, COPYABLE(n, '==='));
+  assert.deepEqual(await copyRules(r), [], 'the three old copies, rewritten alike');
+  r.write('src/d.js', COPYABLE('d', '==='));
+  const fresh = await copyRules(r);
+  assert.ok(fresh.includes('clone') || fresh.includes('repeated-short-copy'), fresh.join(','));
+});
+
+test('a multi-line Python import marked noqa inside its parentheses is not unused, and one with no mark still is', async (t) => {
+  const r = repo(t, { 'pkg/keep.py': 'K = 1\n' });
+  r.write('pkg/api.py', 'from pkg.keep import (  # noqa: F401\n    K,\n)\n');
+  r.write('pkg/other.py', 'from pkg.keep import (\n    K,\n)\n');
+  const files = (await gate(r)).warnings.filter((w) => w.rule === 'unused-import').map((w) => w.file);
+  assert.deepEqual(files, ['pkg/other.py']);
+});

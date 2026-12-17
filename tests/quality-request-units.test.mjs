@@ -13,6 +13,7 @@ import { parseSource } from '../scripts/lib/quality/parse.mjs';
 import { listFiles, snapshotTree } from '../scripts/lib/git-tree.mjs';
 import { KINDS, UNITS, countedIn, unitOf, unitShare, unitsIn } from '../benchmarks/quality/check-units.mjs';
 import { REPO, makeRepo, writeFiles } from './helpers.mjs';
+import { auditMoved } from './audit-record.mjs';
 
 const CLOCK = '2031-01-01T00:00:00Z';
 const head = (dir) => execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim();
@@ -285,10 +286,10 @@ test('the five checks that are over 5% only by their share of units are advice',
   }
 });
 
-test('a widened check goes where its row of the record says, in the language of its corpus', () => {
+test('a widened check goes where its row of the record says, in the language of its corpus, unless the rule audit moved it', () => {
   const rows = unitRows().filter((r) => r.candidate !== undefined);
   assert.ok(rows.length >= 14);
-  for (const row of rows) assert.equal(placeOf(row.rule, LANGUAGE[row.corpus]), /^fails/.test(row.verdict) ? 'fails' : 'advice', `${row.rule} on ${row.corpus}: ${row.verdict}`);
+  for (const row of rows.filter((r) => !auditMoved(r.rule))) assert.equal(placeOf(row.rule, LANGUAGE[row.corpus]), /^fails/.test(row.verdict) ? 'fails' : 'advice', `${row.rule} on ${row.corpus}: ${row.verdict}`);
 });
 
 test('the history rows are measured on the window that counts merges, and no unit share is left owed', () => {

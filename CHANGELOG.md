@@ -26,6 +26,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 - **The code-craft rules are no longer injected at session start.** The `hooks/session-start/inject-craft.mjs` hook and its registration are removed. `somi_route` still names the `code-craft` skill for the build, debug, refactor and review routes, so routed work and every reviewer still get it. The rules digest and its session-start hook are unchanged.
 - **The routes `discover`, `atlas` and `incident` are removed.** Requests for `discover` and `atlas` go to `answer`, and `incident` requests go to `debug`. `somi_route` given one of the old names as its `hint` returns the route it now goes to, with no error. Their role files are deleted.
 
+### Fixed
+
+These come from a rule-by-rule audit of the quality gate on 1,010 commits of known-good projects ([record](benchmarks/quality/records/audit-2026-12-17.md)). Each one stops a false alarm and keeps the defect the rule is there for.
+
+- **A moved file counts as a changed file, not a new one.** Only the lines changed in the move are scored, so moving a file no longer fails `file-added-cognitive`, `clone` or `no-test-change`. A copied file is still scored as new.
+- **Generated files and test data are recognised.** A file is skipped when its header says it is generated and must not be edited. Files under `tests/data/` are skipped. A file under a `testing/` folder is read as a test.
+- **`css-shorthand-override`** no longer fires on `border` after `border-radius`, `border-collapse` or `border-spacing`, which `border` does not reset. **`css-duplicate-selector`** leaves out a rule block that only sets custom properties.
+- **`sleep-in-test`** fires only on a wait the test blocks on. It leaves out a timer whose handle is kept, a timer whose callback is not a promise's resolver, a zero delay, and type tests.
+- **`bare-error`** fires only on the language's own error classes thrown with no arguments. A project's own error class carries its meaning in its name.
+- **`degenerate-override`** leaves out an empty override that has a comment saying why. **`override-arity`** no longer fires on a JavaScript override that takes fewer parameters than its base.
+- **`contract-changed`** no longer counts a name as removed when the module still offers it: re-exported (`export { a } from`, `export * from`), decorated, imported at the top of a Python module, or assigned at its top level.
+- **`cycle`** no longer fires when a change puts a new file inside an import loop that was already there. An import that only adds an edge inside an existing loop is no longer reported at all; it was `cycle-grown` advice.
+- **`clone` and `repeated-short-copy`** no longer fire when one edit is made across copies that were already there.
+- **`suppression`** accepts a C# `#pragma warning disable` whose reason is a comment ending on the line just above it.
+- **`unused-import`** honours a `# noqa` inside the parentheses of a multi-line Python import.
+
 ## [5.9.0] — 2026-12-17 — feat: the history checks run in a shallow checkout that holds their window, and somi_quality reports which checks ran
 
 **Minor — additive.** Closes #100. `hotspot` and `co-change` are advice, so a change 5.8.0 passed still passes; in a shallow checkout that holds their window they now report where 5.8.0 skipped them. The `reason` on each `check-skipped` warning and `somi_quality`'s `coverage` are new. No migration action required.

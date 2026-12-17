@@ -42,18 +42,35 @@ const IMPORTS = {
 const IO = { js: JS_IO, python: PY_IO, 'c-sharp': CS_IO };
 const groupOf = (language) => (JS_FAMILY.has(language) ? 'js' : language);
 
+// Names a module still offers without declaring them as its own exports, so taking one out of its exports removes nothing a caller
+// can import: a JavaScript re-export (`export { a } from`, and `export * from` as '*'), and in Python a decorated definition, a name
+// imported at the top or a top-level assignment. Moving a function to a new file and re-exporting it, or decorating it, kept every
+// caller working and still failed contract-changed.
+const nameOfSpec = (spec) => (field(spec, 'alias') ?? field(spec, 'name') ?? spec).text.split('.').pop();
+const OFFERED = {
+  js: (n) => (n.type === 'export_statement' && field(n, 'source') ? (n.namedChildren.find((c) => c.type === 'export_clause')?.namedChildren.map(nameOfSpec) ?? ['*']) : []),
+  python: (n) => {
+    if (n.type === 'decorated_definition') return [field(field(n, 'definition'), 'name')?.text];
+    if (n.type === 'import_from_statement') return n.children.some((c) => c.type === 'wildcard_import') ? ['*'] : n.namedChildren.slice(1).map(nameOfSpec);
+    if (n.type === 'import_statement') return n.namedChildren.map(nameOfSpec);
+    const target = n.type === 'expression_statement' && n.namedChildren[0]?.type === 'assignment' ? field(n.namedChildren[0], 'left') : null;
+    return target?.type === 'identifier' ? [target.text] : [];
+  },
+};
+const offeredBy = (tree, group) => new Set((OFFERED[group] ? tree.rootNode.namedChildren.flatMap(OFFERED[group]) : []).filter(Boolean));
+
 function exportNames(tree, language) {
   if (JS_FAMILY.has(language)) return exportsAdded(tree, EVERY_LINE).map((x) => x.name);
   return language === 'python' ? exportsOf(tree).map((x) => x.name) : [];
 }
 
-/** What a product file's version offers and reaches for: { exports, io, usings, contracts, types }. */
+/** What a product file's version offers and reaches for: { exports, offered, io, usings, contracts, types }. */
 export function surfaceOf(tree, language) {
   const group = groupOf(language);
   const imports = (IMPORTS[group]?.(tree.rootNode) ?? []).filter((x) => x?.spec);
   const types = typesOf(tree);
   return {
-    exports: exportNames(tree, language), io: imports.filter((x) => IO[group].test(x.spec)),
+    exports: exportNames(tree, language), offered: offeredBy(tree, group), io: imports.filter((x) => IO[group].test(x.spec)),
     usings: group === 'c-sharp' ? imports.map((x) => x.spec) : [], contracts: contractsOf(types), types,
   };
 }
@@ -66,7 +83,8 @@ export function scoreSurface(ctx, { file, language, tree, added, now, before }) 
   if (before && before.io.length === 0 && now.io.length > 0) {
     report(ctx, { rule: 'io-import-added', file, line: now.io[0].line, name: now.io[0].spec, value: now.io.length, limit: 0 }, language);
   }
-  const removed = before ? before.exports.filter((n) => !now.exports.includes(n)) : [];
+  const gone = (n) => !now.exports.includes(n) && !now.offered.has(n) && !now.offered.has('*');
+  const removed = before ? before.exports.filter(gone) : [];
   if (removed.length > 0) (language === 'python' ? ctx.shapes.pyRemoved : ctx.coupling.removed).push({ file, names: removed });
   if (before && JS_FAMILY.has(language)) {
     const edited = exportsAdded(tree, added).filter((x) => before.exports.includes(x.name));

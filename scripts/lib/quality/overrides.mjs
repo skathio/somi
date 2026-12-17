@@ -4,9 +4,10 @@
 // is said about it. In C# only a method marked override is one; elsewhere a method is one when a base declares the same name.
 // Constructors and static methods are not overrides. Which of the three fail a change and which advise is in findings.mjs:
 // - degenerate-override (Liskov's substitution rule, LSP-16): the override is empty or only throws while the base method works, so a
-//   caller holding the base type gets less than it was promised. JavaScript, TypeScript, Python and C#.
-// - override-arity (Pylint W0221): the override drops a parameter the base takes, or requires one the base does not, so a call that
-//   works on the base fails on it. JavaScript and Python, where no compiler says so.
+//   caller holding the base type gets less than it was promised. An empty override with a comment saying why, a deliberate no-op, is
+//   left alone. JavaScript, TypeScript, Python and C#.
+// - override-arity (Pylint W0221): the override requires a parameter the base does not, or, in Python, drops one the base takes, so a
+//   call that works on the base fails on it. JavaScript and Python, where no compiler says so.
 // - concrete-override (DIP-9): the override replaces a base method that works, the inheritance that is hardest to read. TypeScript,
 //   Python and C#.
 

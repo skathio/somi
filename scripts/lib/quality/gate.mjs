@@ -8,7 +8,7 @@ import crypto from 'node:crypto';
 import { TEST_FILE } from '../signals.mjs';
 import { addedRanges, filesAt, oldLine, renamedFiles } from '../git-tree.mjs';
 import { scoreAddedCode } from './added-code.mjs';
-import { findClones, tokensOf } from './clones.mjs';
+import { findClones, madeByChange, tokensOf } from './clones.mjs';
 import { scoreCommentRules } from './comments.mjs';
 import { scoreCoverage } from './coverage.mjs';
 import { scoreCoupling } from './coupling.mjs';
@@ -152,17 +152,17 @@ async function scoreCode(ctx, { file, status, added, hunks, lines, tree, languag
   const family = familyOf(language);
   if (family === 'js') ctx.coupling.touched.push(file);
   if (family === 'js' && !test) ctx.coupling.exports.push({ file, names: exportsAdded(tree, added) });
-  if (family && !test) recordProduct(ctx, { file, family, language, tree, lines, added }, old);
+  if (family && !test) recordProduct(ctx, { file, family, language, tree, lines, added, toOld: (line) => oldLine(hunks, line) }, old);
 }
 
 // What the rules across files need from a product file the change touched: its copies, its classes, its imports and its size.
-function recordProduct(ctx, { file, family, language, tree, lines, added }, old) {
+function recordProduct(ctx, { file, family, language, tree, lines, added, toOld }, old) {
   if (language === 'python') ctx.pyCoupling.touched.push(file);
   ctx.productLines += added.reduce((n, [a, b]) => n + b - a + 1, 0);
   ctx.classes.push(...touchedClasses({ file, tree, added }));
   recordPackages(ctx, { file, family, tree, text: ctx.after.get(file) ?? '' });
   const size = ctx.limits.clones.tokens;
-  ctx.cloneAfter.push({ file, family, tokens: tokensOf(tree), size, windows: windowsOf(tree, lines), added });
+  ctx.cloneAfter.push({ file, family, tokens: tokensOf(tree), size, windows: windowsOf(tree, lines), added, toOld });
   if (old.tokens) ctx.cloneBefore.push({ file, family, tokens: old.tokens, size, windows: old.windows });
 }
 
@@ -290,7 +290,8 @@ export async function qualityGate(root, { from, to, limits, now = new Date().toI
   const rest = ctx.cloneAfter.length > 0 ? await restOfRepo(ctx, touched, texts) : [];
   for (const family of new Set(ctx.cloneAfter.map((f) => f.family))) {
     const of = (files) => files.filter((f) => f.family === family);
-    for (const c of findClones({ after: of(ctx.cloneAfter), before: of(ctx.cloneBefore), rest: of(rest) })) ctx.violations.push({ rule: 'clone', file: c.file, line: c.line, value: c.lines, limit: 0, other: c.other, similarity: c.similarity });
+    const versions = { after: of(ctx.cloneAfter), before: of(ctx.cloneBefore), rest: of(rest) };
+    for (const c of madeByChange(findClones(versions), versions)) ctx.violations.push({ rule: 'clone', file: c.file, line: c.line, value: c.lines, limit: 0, other: c.other, similarity: c.similarity });
     for (const c of findShortCopies({ after: of(ctx.cloneAfter), before: of(ctx.cloneBefore), rest: of(rest), copies: ctx.limits.clones.short_copies })) report(ctx, c);
   }
   const { exemptions, scored, unanalyzed, skipped: notScored, uncovered } = ctx;

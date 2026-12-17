@@ -109,6 +109,8 @@ test('degenerate-override fires on an added override that is empty or only throw
     },
     quiet: {
       'src/works.js': jsPair(JS_WORKS, '    return super.save(x) * 2;'),
+      'src/no-op.js': jsPair(JS_WORKS, '    // A read-only store keeps nothing: saving is a no-op on purpose.'),
+      'pkg/no-op.py': pyPair(PY_WORKS, '        # A read-only store keeps nothing: saving is a no-op on purpose.\n        pass'),
       'src/abstract.js': jsPair(JS_THROWS, JS_THROWS),
       'src/works.ts': jsPair(JS_WORKS, '    return x * 2;'),
       'pkg/works.py': pyPair(PY_WORKS, '        return super().save(x) * 2'),
@@ -181,15 +183,29 @@ test('contract-changed fires when an exported name is removed while an untouched
   assert.equal(await firesOn(t, 'contract-changed', moved, { before }), false, 'the importer changed with it');
 });
 
+test('a name the module still offers is not removed: re-exported or star-exported in JavaScript, decorated or imported in Python', async (t) => {
+  const jsBefore = { 'src/api.js': jsApi(['load', 'save']), 'src/use.js': "import { load } from './api.js';\n\nexport const first = () => load(1);\n" };
+  const reexported = { 'src/api.js': `${jsApi(['save'])}export { load } from './load.js';\n`, 'src/load.js': jsApi(['load']) };
+  assert.equal(await firesOn(t, 'contract-changed', reexported, { before: jsBefore }), false, 'export { load } from');
+  const starred = { 'src/api.js': `${jsApi(['save'])}export * from './load.js';\n`, 'src/load.js': jsApi(['load']) };
+  assert.equal(await firesOn(t, 'contract-changed', starred, { before: jsBefore }), false, 'export * from');
+  const pyBefore = { 'pkg/api.py': pyApi(['load', 'save']), 'pkg/use.py': 'from pkg.api import load\n\n\ndef first():\n    return load(1)\n' };
+  const decorated = { 'pkg/api.py': `import functools\n\n\n@functools.cache\n${pyApi(['load'])}\n\n${pyApi(['save'])}` };
+  assert.equal(await firesOn(t, 'contract-changed', decorated, { before: pyBefore }), false, 'decorated');
+  const imported = { 'pkg/api.py': `from pkg.loading import load\n\n\n${pyApi(['save'])}`, 'pkg/loading.py': pyApi(['load']) };
+  assert.equal(await firesOn(t, 'contract-changed', imported, { before: pyBefore }), false, 'imported into the module');
+});
+
 // ---------------------------------------------------------------------------------------------------------- F-05 override-arity
 
 const jsArity = (params) => `export class Base {\n  run(a, b) {\n    return a + b;\n  }\n}\nexport class Child extends Base {\n  run(${params}) {\n    return a;\n  }\n}\n`;
 const pyArity = (params) => `class Base:\n    def run(self, a, b):\n        return a + b\n\n\nclass Child(Base):\n    def run(self, ${params}):\n        return a\n`;
 
-test('override-arity fires on an override that drops a parameter or adds a required one, in Python and JavaScript', async (t) => {
+test('override-arity fires on an override that adds a required parameter, in Python and JavaScript, or drops one, in Python', async (t) => {
   await assertFires(t, 'override-arity', {
-    fires: { 'src/drops.js': jsArity('a'), 'src/adds.js': jsArity('a, b, c'), 'pkg/drops.py': pyArity('a'), 'pkg/adds.py': pyArity('a, b, c') },
+    fires: { 'src/adds.js': jsArity('a, b, c'), 'pkg/drops.py': pyArity('a'), 'pkg/adds.py': pyArity('a, b, c') },
     quiet: {
+      'src/drops.js': jsArity('a'),
       'src/same.js': jsArity('a, b'),
       'src/optional.js': jsArity('a, b, c = 0'),
       'src/other.js': 'export class Base {\n  run(a, b) {\n    return a + b;\n  }\n}\nexport class Child extends Base {\n  walk(a) {\n    return a;\n  }\n}\n',

@@ -249,10 +249,10 @@ test('numbered-sibling-name fires on name2, nameNew, nameCopy or nameTmp beside 
 const jsThrow = (error) => `export function fail() {\n  throw new ${error};\n}\n`;
 const pyRaise = (error) => `def fail():\n    raise ${error}\n`;
 
-test('bare-error fires on a throw of a new error with no arguments, or a raise of the plain Exception class, in JS, TS and Python', async (t) => {
+test('bare-error fires on a throw of a built-in error with no arguments, or a raise of the plain Exception class, in JS, TS and Python', async (t) => {
   await expectFiles(t, 'bare-error', {
-    fires: { 'src/bare.js': jsThrow('Error()'), 'src/custom.js': jsThrow('NotFoundError()'), 'src/bare.ts': jsThrow('Error()'), 'pkg/bare.py': pyRaise('Exception'), 'pkg/called.py': pyRaise("Exception('boom')") },
-    quiet: { 'src/message.js': jsThrow("Error('boom')"), 'src/message.ts': jsThrow("Error('boom')"), 'pkg/specific.py': pyRaise("ValueError('boom')"), 'pkg/plain.py': pyRaise('ValueError') },
+    fires: { 'src/bare.js': jsThrow('Error()'), 'src/type.js': jsThrow('TypeError()'), 'src/bare.ts': jsThrow('Error()'), 'pkg/bare.py': pyRaise('Exception'), 'pkg/called.py': pyRaise("Exception('boom')") },
+    quiet: { 'src/message.js': jsThrow("Error('boom')"), 'src/message.ts': jsThrow("Error('boom')"), 'src/custom.js': jsThrow('NotFoundError()'), 'pkg/specific.py': pyRaise("ValueError('boom')"), 'pkg/plain.py': pyRaise('ValueError') },
   });
 });
 

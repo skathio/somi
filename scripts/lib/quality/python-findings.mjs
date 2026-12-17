@@ -60,14 +60,18 @@ function importedNames(node) {
 
 // An import nothing in the file uses: no identifier outside the imports reads it, and no string names it, which covers __all__ and a
 // type written as a string. A package's __init__.py imports to re-export, so it is not read, and neither is an import marked noqa. Advice, as unused-binding is elsewhere.
+// An import is marked noqa by a comment after it on its last line, or, for one in parentheses over several lines, by one inside it,
+// which is where a formatter puts it.
+const markedNoqa = (n) => (n.nextSibling?.type === 'comment' && n.nextSibling.startPosition.row === n.endPosition.row && /noqa/.test(n.nextSibling.text))
+  || n.namedChildren.some((c) => c.type === 'comment' && /noqa/.test(c.text));
+
 function unusedImports(root) {
   const imports = [];
   const used = new Set();
   const strings = [];
   const visit = (n, inImport) => {
     const here = inImport || n.type === 'import_statement' || n.type === 'import_from_statement';
-    const quiet = n.nextSibling?.type === 'comment' && n.nextSibling.startPosition.row === n.endPosition.row && /noqa/.test(n.nextSibling.text);
-    if ((n.type === 'import_statement' || n.type === 'import_from_statement') && !quiet) imports.push(...importedNames(n));
+    if ((n.type === 'import_statement' || n.type === 'import_from_statement') && !markedNoqa(n)) imports.push(...importedNames(n));
     if (!here && n.type === 'identifier') used.add(n.text);
     if (n.type === 'string') strings.push(n.text);
     for (const c of n.namedChildren) visit(c, here);
