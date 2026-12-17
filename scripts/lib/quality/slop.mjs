@@ -12,6 +12,7 @@
 
 import { scoreDisguises } from './disguise.mjs';
 import { report, inAdded, overlaps } from './findings.mjs';
+import { isProgram } from './programs.mjs';
 
 const field = (node, name) => node.childForFieldName(name);
 const lineOf = (node) => node.startPosition.row + 1;
@@ -52,10 +53,17 @@ function catchRule(clause) {
   return thrown && (thrown.length === 0 || (param && thrown[0].text === param.text)) ? 'rethrow-catch' : null;
 }
 
-function scoreCatches(ctx, { file, tree, added }) {
+// A test's cleanup that logs what it could not remove and carries on is right there, so log-only-catch holds product code only. A
+// rethrow-only catch before another catch of the same try keeps one error away from the broader handler, which is its purpose.
+const HELD = Object.freeze({
+  'log-only-catch': (clause, test) => !test,
+  'rethrow-catch': (clause) => clause.nextNamedSibling?.type !== 'catch_clause',
+});
+
+function scoreCatches(ctx, { file, tree, added, test }) {
   for (const clause of addedNodes(tree, ['catch_clause'], added)) {
     const rule = catchRule(clause);
-    if (rule) flag(ctx, file, clause, rule);
+    if (rule && (HELD[rule]?.(clause, test) ?? true)) flag(ctx, file, clause, rule);
   }
 }
 
@@ -68,9 +76,10 @@ function scoreTests(ctx, { file, tree, added }) {
 }
 
 function scoreDebugging(ctx, { file, tree, added }) {
+  const program = isProgram(file, tree.rootNode.text);
   for (const node of addedNodes(tree, ['call_expression', 'debugger_statement'], added)) {
     if (node.type === 'debugger_statement') flag(ctx, file, node, 'debugger');
-    else if (CONSOLE.test(calleeText(node))) flag(ctx, file, node, 'console');
+    else if (!program && CONSOLE.test(calleeText(node))) flag(ctx, file, node, 'console');
   }
 }
 
@@ -122,13 +131,16 @@ function locals(fn) {
   return out;
 }
 
+// A method of a class that extends another keeps the parameters of the signature it overrides, read or not.
+const overrides = (fn) => fn.type === 'method_definition' && Boolean(fn.parent?.parent?.namedChildren.some((c) => c.type === 'class_heritage'));
+
 function scoreBindings(ctx, { file, fn, added }) {
   const counts = reads(fn);
   const unread = (id) => id && !id.text.startsWith('_') && (counts.get(id.text) ?? 0) <= 1 && inAdded(added, lineOf(id));
   const params = paramNames(fn);
   // A parameter before one that is read holds its place, so only those after the last read one are unused.
   const lastRead = params.findLastIndex((p) => p === null || !unread(p));
-  const unused = counts.has('arguments') || !field(fn, 'body') ? [] : params.slice(lastRead + 1);
+  const unused = counts.has('arguments') || !field(fn, 'body') || overrides(fn) ? [] : params.slice(lastRead + 1);
   for (const id of [...unused, ...locals(fn).filter(unread)]) report(ctx, { rule: 'unused-binding', file, line: lineOf(id), name: id.text, value: 0, limit: 1 });
 }
 
@@ -138,7 +150,7 @@ function scoreFunctions(ctx, { file, tree, added }) {
 
 /** Every habit above, and the disguises in disguise.mjs, in what a change added to one file. C# is checked for its catches only. */
 export function scoreSlop(ctx, { file, tree, added, language, test }) {
-  scoreCatches(ctx, { file, tree, added });
+  scoreCatches(ctx, { file, tree, added, test });
   if (language === 'c-sharp') return;
   if (test) return scoreTests(ctx, { file, tree, added });
   scoreDebugging(ctx, { file, tree, added });

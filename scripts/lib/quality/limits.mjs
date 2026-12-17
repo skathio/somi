@@ -19,9 +19,12 @@ export const SCOPES = Object.freeze([...CHANGE_SCOPES, 'repo']);
 
 export const DEFAULT_LIMITS = Object.freeze({
   // conditions is the most boolean and conditional operators in one expression of a function: Sonar's S1067 default.
-  function: Object.freeze({ cognitive: 15, depth: 4, lines: 60, params: 4, options: 6, conditions: 3 }),
+  // A function fails from 6 parameters: every fire at 5 in the audit of 2026-12-17 was a signature the author could not change, such as
+  // an interface's or an override's. A test's parameters are fixtures, parametrized cases or a theory's data, which no caller passes, so
+  // a test has no params or options limit; nor a conditions limit, since its long conditions were a test's own checks, not its logic.
+  function: Object.freeze({ cognitive: 15, depth: 4, lines: 60, params: 5, options: 6, conditions: 3 }),
   component: Object.freeze({ cognitive: 15, depth: 4, lines: 150, params: 4, options: 12, conditions: 3 }),
-  test: Object.freeze({ cognitive: 8, depth: 3, lines: 150, params: 4, options: 6, conditions: 3 }),
+  test: Object.freeze({ cognitive: 8, depth: 3, lines: 150 }),
   growth: Object.freeze({ cognitive: 10, lines: 40 }),
   file: Object.freeze({ cognitive: 100, added_cognitive: 25, lines: 400, added_lines: 300 }),
   imports: Object.freeze({ fan_out: 15 }),
@@ -61,9 +64,9 @@ export const LEVELS = Object.freeze(['strict', 'standard', 'relaxed']);
 const LEVEL_LIMITS = Object.freeze({
   strict: {},
   standard: {
-    function: { cognitive: 20, depth: 5, lines: 80, params: 5, options: 8, conditions: 4 },
+    function: { cognitive: 20, depth: 5, lines: 80, params: 6, options: 8, conditions: 4 },
     component: { cognitive: 20, depth: 5, lines: 200, params: 5, options: 16, conditions: 4 },
-    test: { cognitive: 12, depth: 4, lines: 200, params: 5, options: 8, conditions: 4 },
+    test: { cognitive: 12, depth: 4, lines: 200 },
     growth: { cognitive: 15, lines: 60 },
     file: { cognitive: 150, added_cognitive: 40, lines: 600, added_lines: 450 },
     imports: { fan_out: 20 },
@@ -75,9 +78,9 @@ const LEVEL_LIMITS = Object.freeze({
     history: { hot_percentile: 93 },
   },
   relaxed: {
-    function: { cognitive: 30, depth: 6, lines: 120, params: 6, options: 10, conditions: 5 },
+    function: { cognitive: 30, depth: 6, lines: 120, params: 7, options: 10, conditions: 5 },
     component: { cognitive: 30, depth: 6, lines: 300, params: 6, options: 20, conditions: 5 },
-    test: { cognitive: 16, depth: 5, lines: 300, params: 6, options: 10, conditions: 5 },
+    test: { cognitive: 16, depth: 5, lines: 300 },
     growth: { cognitive: 25, lines: 100 },
     file: { cognitive: 250, added_cognitive: 60, lines: 1000, added_lines: 600 },
     imports: { fan_out: 30 },
@@ -133,11 +136,12 @@ const valid = (v) => Number.isInteger(v) && v >= 0 && v <= 100000;
 const NOT_A_LIMIT = 'not a quality limit';
 const NOT_A_NUMBER = 'not a whole number from 0 to 100000';
 
-// The limits of the rules the audit of 2026-12-17 removed (benchmarks/quality/records/audit-2026-12-17.md), by group; null is a group
-// that went whole. A config written before then may still set one, and it is passed over without a word, since it names nothing the
+// The limits of the rules the audit of 2026-12-17 removed (benchmarks/quality/records/audit-2026-12-17.md), and the test limits it
+// stopped counting, by group; null is a group that went whole. A config written before then may still set one, and it is passed over without a word, since it names nothing the
 // gate still checks and the user did nothing wrong in setting it.
 const REMOVED_LIMITS = Object.freeze({
   file: ['functions'],
+  test: ['params', 'options', 'conditions'],
   change: ['package_files', 'test_ratio', 'test_files_added'],
   names: null,
   design: ['type_tests', 'class_groups', 'surface_unused_percent'],

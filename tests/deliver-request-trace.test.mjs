@@ -10,7 +10,7 @@ import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { REPO, makeRepo, somi, writeFiles } from './helpers.mjs';
 import { advise } from '../scripts/lib/advisor.mjs';
-import { reviewPlan, sensitiveReviewPlan } from '../scripts/lib/reviews.mjs';
+import { recordReviews, reviewPlan, sensitiveReviewPlan } from '../scripts/lib/reviews.mjs';
 import { ASKED_SECURITY_REVIEW } from '../scripts/lib/workflows.mjs';
 import { resolveSpawn } from '../scripts/lib/tiers.mjs';
 
@@ -221,4 +221,17 @@ test('the documented ship bar for the lean workflow keeps the condition on the s
   assert.match(bar, /no loss on the security tasks against 5\.9\.0/);
   const unreleased = read('CHANGELOG.md').split(/^## /m).find((s) => s.startsWith('[Unreleased]'));
   assert.match(unreleased, /no loss on the security tasks against 5\.9\.0/);
+});
+
+test('a review recorded on medium does not answer a sensitive request for the same tree, and one recorded as sensitive does', (t) => {
+  const ctx = ctxFor(makeRepo(t, BASE));
+  writeFiles(ctx.root, SINK);
+  const clean = [{ agent: 'somi-security-reviewer', verdict: 'approve', findings: [] }];
+  recordReviews(ctx, { reviews: clean });
+  assert.equal(reviewPlan(ctx, {}).needed, false, 'the medium review covers a plain request');
+  const sensitive = sensitiveReviewPlan(ctx, { sensitive: true });
+  assert.equal(sensitive.needed, true);
+  assert.equal(sensitive.reviewers.find((r) => r.agent === SECURITY_REVIEWER)?.tier, 'high');
+  recordReviews(ctx, { reviews: clean, sensitive: true });
+  assert.equal(sensitiveReviewPlan(ctx, { sensitive: true }).needed, false, 'the sensitive review covers it, so it is not asked for again');
 });

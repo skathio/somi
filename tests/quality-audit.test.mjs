@@ -1,6 +1,7 @@
 // The rule audit of 2026-12-17 (benchmarks/quality/records/audit-2026-12-17.md) applied to the gate: a rule it removed is no longer in
-// the gate's code, so it is reported in no mode or scope; hotspot, which it moved to the repo report, is reported there and not on a
-// commit or a pull request; and a config written before the audit, which still sets a removed rule's limit, loads as before.
+// the gate's code, so it is reported in no mode or scope; a rule it made advice is advice in every language, and one it kept failing
+// still fails; hotspot, which it moved to the repo report, is reported there and not on a commit or a pull request; and a config written
+// before the audit, which still sets a removed rule's limit, loads as before.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,6 +10,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { qualityGate } from '../scripts/lib/quality/gate.mjs';
 import { limitsFor, resolveLimits } from '../scripts/lib/quality/limits.mjs';
+import { report } from '../scripts/lib/quality/findings.mjs';
 import { repoQuality } from '../scripts/lib/quality/repo.mjs';
 import { listFiles, snapshotTree } from '../scripts/lib/git-tree.mjs';
 import { REPO, writeFiles } from './helpers.mjs';
@@ -34,6 +36,31 @@ test('no rule the audit removed is named as a string in the gate\'s code, so non
     const holders = files.filter((f) => quoted.test(fs.readFileSync(path.join(dir, f), 'utf8')));
     assert.deepEqual(holders, [], `${rule} is still named in scripts/lib/quality`);
   }
+});
+
+// ------------------------------------------------------------------------------------------------- the moves to and from advice
+
+// Where the gate puts a finding of a rule in a language, as the end-of-turn check and `somi quality` read it.
+function placeOf(rule, language) {
+  const ctx = { mode: 'project', violations: [], warnings: [] };
+  report(ctx, { rule, file: 'x', line: 1, value: 1, limit: 0 }, language);
+  return ctx.violations.length === 1 ? 'fails' : 'advice';
+}
+// Every language the gate scores, and a finding with none, as a change-wide rule has.
+const LANGUAGES = [null, 'javascript', 'typescript', 'tsx', 'python', 'c-sharp', 'css'];
+const placedAs = (place) => [...auditDecisions()].filter(([, d]) => d.after === place).map(([rule]) => rule);
+
+test('every rule the audit made advice is advice in the gate, in every language', () => {
+  const advice = placedAs('advice');
+  assert.deepEqual(advice.sort(), ['css-compound', 'css-ids', 'css-important', 'module-state', 'query-name-writes']);
+  for (const rule of advice) for (const language of LANGUAGES) assert.equal(placeOf(rule, language), 'advice', `${rule} in ${language ?? 'no language'}`);
+});
+
+// Python's cycle and C#'s class and interface limits were advice before the audit, by those languages' own calibration, and stay so.
+test('every rule the audit kept failing still fails in JavaScript and TypeScript', () => {
+  const fails = placedAs('fails');
+  assert.ok(fails.length >= 15, `${fails.length} rules kept failing`);
+  for (const rule of fails) for (const language of ['javascript', 'typescript', 'tsx']) assert.equal(placeOf(rule, language), 'fails', `${rule} in ${language}`);
 });
 
 // ------------------------------------------------------------------------------------------------------------ hotspot's scope
@@ -87,6 +114,8 @@ const OLD_KEYS = {
   names: { short_name_span: 5 },
   design: { type_tests: 1, class_groups: 1, surface_unused_percent: 10 },
   history: { co_change_support: 1, co_change_confidence_percent: 10 },
+  // A test's parameters, options and conditions are not counted any more, so their limits went with them.
+  test: { params: 3, options: 3, conditions: 3 },
 };
 
 test('a config that still sets a removed rule\'s limit loads at every scope, and the limit is passed over without a word', () => {

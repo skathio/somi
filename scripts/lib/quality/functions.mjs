@@ -1,6 +1,7 @@
 // quality/functions.mjs: one touched function against the limits and against its own old version. A change may not take a function over
 // a limit. One that was already over may get a little worse, as SonarQube treats an existing issue, but not by more than the growth
-// limit, so an old function cannot keep taking a branch at a time for ever.
+// limit, so an old function cannot keep taking a branch at a time for ever. An old function's length is held the same way when it
+// crosses the limit.
 
 import { report } from './findings.mjs';
 
@@ -58,18 +59,24 @@ function overLimit(ctx, { file, lines, after, before, metric, limit, grown }) {
   return report(ctx, { rule, file, line: after.start, name: after.name, kind: after.kind, value: after[metric], limit, ...(before ? { before: before[metric] } : {}), ...(grown ? { grown } : {}) });
 }
 
-/** One touched function, paired with its old version or null. */
+// A metric an old function may cross as it may grow once over: by up to growth.lines (40) at once, so a 25-line function a change
+// takes to 65 is advice, as a 58-line one taken to 62 is. A new function over 60, or an old one grown by more than growth.lines at
+// once, still fails. The audit of 2026-12-17 found every crossing of lines by an old function to be lines added to one near the limit.
+const CROSSED_AS_GROWTH = new Set(['lines']);
+
+/** One touched function, paired with its old version or null. A metric a kind has no limit for, such as a test's parameters, is not counted. */
 export function scoreUnit(ctx, { file, lines, after, before }) {
   ctx.scored.functions += 1;
   for (const metric of METRICS) {
     const limit = ctx.limits[after.kind][metric];
-    if (after[metric] <= limit || (before && after[metric] <= before[metric])) continue;
+    if (limit === undefined || after[metric] <= limit || (before && after[metric] <= before[metric])) continue;
     const growth = ctx.limits.growth[metric];
     const already = before && before[metric] > limit;
-    if (already && (growth === undefined || after[metric] - before[metric] <= growth)) {
+    const old = already || (before && CROSSED_AS_GROWTH.has(metric));
+    if (old && (growth === undefined || after[metric] - before[metric] <= growth)) {
       ctx.warnings.push({ rule: ruleOf(metric), file, line: after.start, name: after.name, value: after[metric], limit, before: before[metric] });
       continue;
     }
-    overLimit(ctx, { file, lines, after, before, metric, limit: already ? before[metric] + growth : limit, grown: already });
+    overLimit(ctx, { file, lines, after, before, metric, limit: old ? Math.max(limit, before[metric] + growth) : limit, grown: Boolean(old) });
   }
 }

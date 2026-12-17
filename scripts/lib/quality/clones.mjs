@@ -202,13 +202,17 @@ function placeInOld(entry) {
   };
 }
 
-const overlapping = (a, aLines, b, bLines) => a <= b + bLines - 1 && b <= a + aLines - 1;
+// Whether a region of aLines lines from line a lies, nine tenths of it or more, inside one of bLines lines from line b: a rewrite keeps a
+// copy's extent, while a paste that grows an old copy reaches past it.
+const WITHIN = 0.9;
+const within = (a, aLines, b, bLines) => Math.min(a + aLines, b + bLines) - Math.max(a, b) >= WITHIN * aLines;
 
 /**
  * The findings of findClones that the change made, out of those it only edited. Copies two files already shared before the change,
  * rewritten in both by the same edit, such as a change of type-hint style across a codebase, read as new because their windows are
- * new. A finding is left out when, placed in the old versions of its two files, both its ends overlap a copied region the two already
- * shared: a copy that replaces another between the same files, from a different place in the other, is still new. versions is what
+ * new. A finding is left out when, placed in the old versions of its two files, both its ends lie within a copied region the two
+ * already shared: a copy that replaces another between the same files, from a different place in the other, or that grows an old one, is
+ * still new. versions is what
  * findClones was given, its after files with `toOld`; a file the change added held nothing before.
  */
 export function madeByChange(findings, { after = [], before = [], rest = [] }) {
@@ -223,7 +227,7 @@ export function madeByChange(findings, { after = [], before = [], rest = [] }) {
   const wasThere = (c) => {
     const [here, there] = [placeInOld(touched.get(c.file)), placeInOld(touched.get(c.other.file))];
     const [line, otherLine] = [here(c.line), there(c.other.line)];
-    return sharedBefore(c.file, c.other.file).some((o) => overlapping(line, c.lines, o.line, o.lines) && overlapping(otherLine, c.lines, o.other.line, o.lines));
+    return sharedBefore(c.file, c.other.file).some((o) => within(line, c.lines, o.line, o.lines) && within(otherLine, c.lines, o.other.line, o.lines));
   };
   return findings.filter((c) => !wasThere(c));
 }

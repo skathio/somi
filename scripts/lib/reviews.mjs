@@ -49,8 +49,9 @@ function signalsFor(ctx, from, to) {
   return computeSignals(readDiff(ctx.root, from, to), ctx.configLayers ?? []);
 }
 
-// What this change needs, read from the diff. `always` and `security` come from a user asking, and only ever add a reviewer.
-export function reviewPlan(ctx, { base, always = false, security = false } = {}) {
+// What this change needs, read from the diff. `always` and `security` come from a user asking, and only ever add a reviewer. `uncovered`
+// lets only a review recorded as sensitive answer for a tree that needs a security reviewer; it adds no reviewer.
+export function reviewPlan(ctx, { base, always = false, security = false, uncovered = false } = {}) {
   const from = baseOf(ctx, base);
   const tree = snapshotTree(ctx.root);
   const signals = signalsFor(ctx, from, tree);
@@ -63,8 +64,9 @@ export function reviewPlan(ctx, { base, always = false, security = false } = {})
   if (!empty && (signals.security.length > 0 || security)) agents.push(SECURITY_REVIEWER);
   else if (!empty && (fired.length > 0 || always)) agents.push(REVIEWER);
   // A clean review still vouches for a change until something new fires, so acting on its comments does not pay for it again. A user asking
-  // is the exception, and so is an open blocking finding, whose fix needs a look.
-  const covered = agents.length > 0 && !always && !security && coveringReview(ctx, tree, agents);
+  // is the exception, and so is an open blocking finding, whose fix needs a look. A sensitive request is answered only by a sensitive review,
+  // since a review on medium does not stand for the one on high it asks for.
+  const covered = agents.length > 0 && !always && !security && coveringReview(ctx, tree, agents, uncovered && agents.includes(SECURITY_REVIEWER));
   if (covered && (covered.findings ?? []).filter(isBlocking).length === 0) return { needed: false, covered: true, reviewers: [], required: agents, base: from, tree, signals: fired };
   const diff = reviewDiffCommand(from, tree);
   const request = agents.length > 0 ? saveRequest(ctx.root, ctx.env) : null;
@@ -73,8 +75,9 @@ export function reviewPlan(ctx, { base, always = false, security = false } = {})
 
 // Work the user routed as security-sensitive puts a security reviewer the diff calls for on high, with the words the tier hook keeps on
 // high, as an asked review does. Only a true flag counts, and it adds no reviewer, so what fires a review stays the diff's signals.
+// A review recorded for the tree on a lower tier does not answer a sensitive request, so the flag passes through as `security` would.
 export function sensitiveReviewPlan(ctx, { sensitive = false, ...options } = {}) {
-  const plan = reviewPlan(ctx, options);
+  const plan = reviewPlan(ctx, { ...options, uncovered: sensitive === true });
   if (sensitive !== true) return plan;
   return { ...plan, reviewers: plan.reviewers.map((r) => (bare(r.agent) === SECURITY_REVIEWER && r.tier !== 'high' ? onHigh(ctx, r) : r)) };
 }
@@ -101,7 +104,7 @@ const ADVICE = Object.freeze({
   close: 'Nothing here blocks the change. Pass the logged findings on to the user briefly, and do not act on them unless the user asks.',
 });
 
-export function recordReviews(ctx, { reviews, base, tree: reviewed, always = false, security = false }) {
+export function recordReviews(ctx, { reviews, base, tree: reviewed, always = false, security = false, sensitive = false }) {
   const plan = reviewPlan(ctx, { base, always, security });
   const tree = OBJECT_ID.test(String(reviewed)) ? reviewed : plan.tree;
   const list = normalized(ctx, reviews);
@@ -116,7 +119,7 @@ export function recordReviews(ctx, { reviews, base, tree: reviewed, always = fal
   const decision = decideAfterReview({ findings, pass, previousBlocking });
   const blocking = findings.filter(isBlocking);
   const securityFired = plan.signals.some((s) => SECURITY_SIGNALS.includes(s));
-  const record = { v: 1, at: ctx.now(), base: plan.base, tree, pass, verdicts, findings, blocking: blocking.map((f) => f.fingerprint) };
+  const record = { v: 1, at: ctx.now(), base: plan.base, tree, pass, verdicts, findings, blocking: blocking.map((f) => f.fingerprint), ...(sensitive === true ? { sensitive: true } : {}) };
   appendStateFile(ctx.root, statePaths(ctx.root, ctx.env).reviews, `${JSON.stringify(record)}\n`, ctx.env);
   const decisions = findings.filter((f) => f.requested);
   const logged = findings.filter((f) => !isBlocking(f) && !f.requested);
@@ -142,7 +145,7 @@ function covers(ctx, record, tree, needed) {
   try { return triggers(signalsFor(ctx, record.tree, tree)).length === 0; } catch { return false; }
 }
 
-const coveringReview = (ctx, tree, needed) => [...readReviews(ctx.root, ctx.env)].reverse().find((r) => covers(ctx, r, tree, needed)) ?? null;
+const coveringReview = (ctx, tree, needed, sensitive = false) => [...readReviews(ctx.root, ctx.env)].reverse().find((r) => (!sensitive || r.sensitive === true) && covers(ctx, r, tree, needed)) ?? null;
 
 // The review gate. Findings are taken from the newest review that covers the tree, so a clean re-review clears an earlier blocker.
 export function prGate(ctx, { base } = {}) {

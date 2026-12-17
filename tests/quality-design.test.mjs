@@ -66,13 +66,13 @@ test('each guardrail passes at its limit and fails just past it', async () => {
   assert.deepEqual((await score('src/a.ts', tsInterface(16))).violations, ['interface-members:16']);
 });
 
-test('a class or interface already over its limit warns only when it grew, and one that crossed it fails', async () => {
+test('a class or interface already over its limit warns only when it grew, an old one that crossed it warns, and a new one fails', async () => {
   const before = { classes: [{ name: 'C', methods: 22, lines: 30 }], interfaces: [{ name: 'Port', members: 18 }] };
   assert.deepEqual(await score('src/a.js', jsClass(22), { before }), { violations: [], warnings: [] }, 'touched but no bigger');
   assert.deepEqual(await score('src/a.js', jsClass(23), { before }), { violations: [], warnings: ['class-methods:23<-22'] });
   assert.deepEqual(await score('src/a.ts', tsInterface(19), { before }), { violations: [], warnings: ['interface-members:19<-18'] });
   const under = { classes: [{ name: 'C', methods: 20, lines: 30 }], interfaces: [] };
-  assert.deepEqual((await score('src/a.js', jsClass(21), { before: under })).violations, ['class-methods:21<-20']);
+  assert.deepEqual(await score('src/a.js', jsClass(21), { before: under }), { violations: [], warnings: ['class-methods:21<-20'] }, 'the audit of 2026-12-17: an old class that crosses is advice');
   assert.deepEqual((await score('src/a.js', jsClass(21, { name: 'Renamed' }), { before })).violations, ['class-methods:21'], 'a new name is a new class');
 });
 

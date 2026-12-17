@@ -65,19 +65,22 @@ const pyNames = (n, prefix = '') => Array.from({ length: n }, (_, i) => `def ${p
 const csMembers = (n) => Array.from({ length: n }, (_, i) => `    public int ${LETTERS[i].toUpperCase()}(int x) {\n      return x + ${i};\n    }\n`).join('');
 const csClass = (name, n) => `  public class ${name} {\n${csMembers(n)}  }\n`;
 
+// Every file of a change as it was before: there, and holding only a comment, so what the change wrote into it is growth. A file the
+// change creates is not held to export-growth (the audit of 2026-12-17).
+const existing = (...groups) => Object.fromEntries(groups.flatMap((g) => Object.keys(g)).map((file) => [file, file.endsWith('.py') ? '# module\n' : '// module\n']));
+
 test('export-growth fires past 5 exported or public names added to one module or class, and not at 5, 1 or none', async (t) => {
-  await expectFiles(t, 'export-growth', {
-    fires: { 'src/six.js': jsExports(6), 'src/six.ts': jsExports(6), 'pkg/six.py': pyNames(6), 'src/Six.cs': inNamespace(csClass('Six', 6)) },
-    quiet: {
-      'src/five.js': jsExports(5),
-      'src/one.ts': jsExports(1),
-      'src/none.js': 'function hidden(x) {\n  return x;\n}\n\nhidden(1);\n',
-      'pkg/five.py': pyNames(5),
-      'pkg/private.py': pyNames(6, '_'),
-      'src/Five.cs': inNamespace(csClass('Five', 5)),
-      'src/Split.cs': inNamespace(csClass('Left', 3) + csClass('Right', 3)),
-    },
-  });
+  const fires = { 'src/six.js': jsExports(6), 'src/six.ts': jsExports(6), 'pkg/six.py': pyNames(6), 'src/Six.cs': inNamespace(csClass('Six', 6)) };
+  const quiet = {
+    'src/five.js': jsExports(5),
+    'src/one.ts': jsExports(1),
+    'src/none.js': 'function hidden(x) {\n  return x;\n}\n\nhidden(1);\n',
+    'pkg/five.py': pyNames(5),
+    'pkg/private.py': pyNames(6, '_'),
+    'src/Five.cs': inNamespace(csClass('Five', 5)),
+    'src/Split.cs': inNamespace(csClass('Left', 3) + csClass('Right', 3)),
+  };
+  await expectFiles(t, 'export-growth', { fires, quiet, start: existing(fires, quiet) });
 });
 
 test('export-growth counts only the names the change added, not those the module already had', async (t) => {

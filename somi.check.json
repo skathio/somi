@@ -192,7 +192,8 @@
     "scripts/lib/quality/css.mjs": [
       "tests/quality.test.mjs",
       "tests/quality-rules.test.mjs",
-      "tests/quality-candidates-g17-g34.test.mjs"
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality-audit-moves.test.mjs"
     ],
     "scripts/lib/quality/limits.mjs": [
       "tests/quality.test.mjs",
@@ -200,7 +201,9 @@
       "tests/quality-coupling.test.mjs",
       "tests/quality-candidates-g17-g34.test.mjs",
       "tests/quality-followups-f01-f12.test.mjs",
-      "tests/quality-audit.test.mjs"
+      "tests/quality-audit.test.mjs",
+      "tests/quality-audit-moves.test.mjs",
+      "tests/quality-precision.test.mjs"
     ],
     "scripts/lib/quality/gate.mjs": [
       "tests/quality.test.mjs",
@@ -216,7 +219,8 @@
       "tests/quality-history-coverage.test.mjs",
       "tests/quality-history-coverage-edges.test.mjs",
       "tests/quality-precision.test.mjs",
-      "tests/quality-audit.test.mjs"
+      "tests/quality-audit.test.mjs",
+      "tests/quality-audit-moves.test.mjs"
     ],
     "scripts/lib/quality/run.mjs": [
       "tests/quality.test.mjs",
@@ -230,7 +234,8 @@
       "tests/quality-candidates-g30-g31.test.mjs",
       "tests/quality-history-coverage.test.mjs",
       "tests/quality-history-coverage-edges.test.mjs",
-      "tests/quality-audit.test.mjs"
+      "tests/quality-audit.test.mjs",
+      "tests/quality-audit-moves.test.mjs"
     ],
     "scripts/lib/quality/findings.mjs": [
       "tests/quality.test.mjs",
@@ -241,12 +246,17 @@
       "tests/quality-followups-f13-f25.test.mjs",
       "tests/quality-history-coverage.test.mjs",
       "tests/quality-history-coverage-edges.test.mjs",
-      "tests/quality-audit.test.mjs"
+      "tests/quality-audit.test.mjs",
+      "tests/quality-audit-moves.test.mjs"
+    ],
+    "scripts/lib/quality/programs.mjs": [
+      "tests/quality-precision.test.mjs"
     ],
     "scripts/lib/quality/functions.mjs": [
       "tests/quality.test.mjs",
       "tests/quality-rules.test.mjs",
-      "tests/quality-candidates-g17-g34.test.mjs"
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality-audit-moves.test.mjs"
     ],
     "scripts/lib/quality/suppressions.mjs": [
       "tests/quality.test.mjs",
@@ -264,7 +274,8 @@
       "tests/quality-design.test.mjs",
       "tests/quality-candidates-g17-g34.test.mjs",
       "tests/quality-candidates-g30-g31.test.mjs",
-      "tests/quality-followups-f01-f12.test.mjs"
+      "tests/quality-followups-f01-f12.test.mjs",
+      "tests/quality-audit-moves.test.mjs"
     ],
     "scripts/lib/quality/coupling.mjs": [
       "tests/quality-coupling.test.mjs",
@@ -275,10 +286,12 @@
     ],
     "scripts/lib/quality/exports.mjs": [
       "tests/quality-coupling.test.mjs",
-      "tests/quality-followups-f01-f12.test.mjs"
+      "tests/quality-followups-f01-f12.test.mjs",
+      "tests/quality-precision.test.mjs"
     ],
     "scripts/lib/quality/slop.mjs": [
-      "tests/quality-slop.test.mjs"
+      "tests/quality-slop.test.mjs",
+      "tests/quality-precision.test.mjs"
     ],
     "scripts/lib/quality/disguise.mjs": [
       "tests/quality-slop.test.mjs"
@@ -290,12 +303,14 @@
       "tests/quality-python-gate.test.mjs",
       "tests/quality-python.test.mjs",
       "tests/quality-followups-f01-f12.test.mjs",
-      "tests/quality-followups-f13-f25.test.mjs"
+      "tests/quality-followups-f13-f25.test.mjs",
+      "tests/quality-precision.test.mjs"
     ],
     "scripts/lib/quality/python-findings.mjs": [
       "tests/quality-python-gate.test.mjs",
       "tests/quality-python.test.mjs",
-      "tests/quality-candidates-g17-g34.test.mjs"
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality-precision.test.mjs"
     ],
     "scripts/lib/quality/python-exports.mjs": [
       "tests/quality-python-gate.test.mjs",
@@ -333,7 +348,8 @@
       "tests/quality-candidates-g01-g16.test.mjs"
     ],
     "scripts/lib/quality/declarations.mjs": [
-      "tests/quality-candidates-g01-g16.test.mjs"
+      "tests/quality-candidates-g01-g16.test.mjs",
+      "tests/quality-precision.test.mjs"
     ],
     "scripts/lib/quality/unused.mjs": [
       "tests/quality-candidates-g01-g16.test.mjs"
@@ -342,7 +358,8 @@
       "tests/quality-candidates-g01-g16.test.mjs"
     ],
     "scripts/lib/quality/branches.mjs": [
-      "tests/quality-candidates-g01-g16.test.mjs"
+      "tests/quality-candidates-g01-g16.test.mjs",
+      "tests/quality-precision.test.mjs"
     ],
     "scripts/lib/quality/added-code.mjs": [
       "tests/quality-candidates-g01-g16.test.mjs",
@@ -351,7 +368,8 @@
       "tests/quality-followups-f13-f25.test.mjs"
     ],
     "scripts/lib/quality/expressions.mjs": [
-      "tests/quality-candidates-g17-g34.test.mjs"
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality-precision.test.mjs"
     ],
     "scripts/lib/quality/test-rules.mjs": [
       "tests/quality-candidates-g17-g34.test.mjs"
@@ -420,7 +438,8 @@
       "tests/quality-followups-f13-f25.test.mjs"
     ],
     "scripts/lib/quality/query-writes.mjs": [
-      "tests/quality-followups-f13-f25.test.mjs"
+      "tests/quality-followups-f13-f25.test.mjs",
+      "tests/quality-precision.test.mjs"
     ],
     "scripts/lib/quality/sleeps.mjs": [
       "tests/quality-followups-f13-f25.test.mjs"
@@ -432,7 +451,8 @@
       "tests/quality-followups-f13-f25.test.mjs"
     ],
     "scripts/lib/quality/export-growth.mjs": [
-      "tests/quality-followups-f13-f25.test.mjs"
+      "tests/quality-followups-f13-f25.test.mjs",
+      "tests/quality-precision.test.mjs"
     ],
     "scripts/lib/quality/follow-ups.mjs": [
       "tests/quality-followups-f13-f25.test.mjs"

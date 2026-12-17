@@ -36,6 +36,8 @@ function swallowed(node, test) {
 // An except whose only statement raises what it caught again, bare or by its alias, only adds nesting (Sonar S2737, Ruff TRY203). Advice,
 // as rethrow-catch is in the other languages. A raise with `from` chains a cause, so it is not the same error.
 function rethrown(node) {
+  // One that comes before another except of the same try keeps its error away from the broader handler, which is its purpose.
+  if (EXCEPT.has(node.nextNamedSibling?.type)) return null;
   const body = node.namedChildren.find((c) => c.type === 'block');
   const inside = body ? body.namedChildren.filter((c) => c.type !== 'comment') : [];
   if (inside.length !== 1 || inside[0].type !== 'raise_statement' || field(inside[0], 'cause')) return null;
@@ -83,14 +85,14 @@ function unusedImports(root) {
 
 /**
  * Leftover debugging, swallowed errors and unused imports in one file: [{ rule, level, line, name }]. reexports is true for a package's
- * __init__.py, whose imports are its interface. A test may print and may pass on one named error,
+ * __init__.py, whose imports are its interface. A test, and a program (programs.mjs), may print, a test may pass on one named error,
  * but a debugger stops the suite and a catch-all that does nothing hides what failed, in a test as anywhere.
  */
-export function pythonFindings(tree, { test = false, reexports = false } = {}) {
+export function pythonFindings(tree, { test = false, reexports = false, program = false } = {}) {
   const out = [];
   const visit = (n) => {
     const handler = EXCEPT.has(n.type) ? swallowed(n, test) ?? rethrown(n) : null;
-    const found = n.type === 'call' ? debugCall(n, test) : handler;
+    const found = n.type === 'call' ? debugCall(n, test || program) : handler;
     if (found) out.push(found);
     for (const c of n.namedChildren) visit(c);
   };

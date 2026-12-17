@@ -57,21 +57,23 @@ The defaults:
 
 | Kind | Cognitive | Nesting | Lines | Parameters |
 |---|---|---|---|---|
-| `function` | 15 | 4 | 60 | 4 |
+| `function` | 15 | 4 | 60 | 5 |
 | `component` (a UI component) | 15 | 4 | 150 | 4 |
-| `test` | 8 | 3 | 150 | 4 |
+| `test` | 8 | 3 | 150 | not counted |
+
+A test's parameters are fixtures, parametrized cases or a theory's data, which no caller passes, so a test has no parameter, options or condition limit. A new function over 60 lines fails. An old function that crosses 60 lines, or grows while already over, fails only when the change added more than 40 lines to it at once (`growth.lines`); otherwise its length is advice. A config that still sets `test.params`, `test.options` or `test.conditions` loads as before, and the key is ignored.
 
 A file may hold at most 100 in cognitive complexity, and one change may add at most 25 to a file in a commit or 100 in a pull request (`file.added_cognitive`). A copy is 100 tokens (`clones.tokens`), and a new suppression fails unless it states a reason (`suppressions.added` is 0).
 
-Three design guardrails hold the shape of product code in JavaScript, TypeScript and Python, under `design`: a class may have at most 20 methods (`class_methods`) and 400 lines of code (`class_lines`), and an interface, object type or abstract class at most 15 members (`interface_members`). Each fires on at most 5% of what it checks in the gate's calibration projects. A class or interface that was already over its limit only warns, and only when a change makes it bigger.
+Three design guardrails hold the shape of product code in JavaScript, TypeScript and Python, under `design`: a class may have at most 20 methods (`class_methods`) and 400 lines of code (`class_lines`), and an interface, object type or abstract class at most 15 members (`interface_members`). Each fires on at most 5% of what it checks in the gate's calibration projects. Only a class or interface the change creates over its limit fails. One that was there before is advice when a change takes it over the limit, or makes it bigger while it is over, and says nothing otherwise: splitting a long-standing class is a refactor of its own, not part of the change that tipped it over ([the rule audit](../benchmarks/quality/records/audit-2026-12-17.md)).
 
-In C# the interface limit fails as it does elsewhere, while the class limits are advice, because C#'s calibration projects went over 5% on them; a new Python import loop is advice for the same reason.
+In C# a new interface over its limit fails as it does elsewhere, while the class limits are advice, because C#'s calibration projects went over 5% on them; a new Python import loop is advice for the same reason.
 
 ### Checks added in 5.5.0
 
 5.5.0 adds 55 checks from the 2026-12 code quality research. Each was measured on the gate's calibration projects, in [the calibration record](../benchmarks/quality/records/calibration-2026-12.md). A check **fails** a change only when it flagged at most 5% of what it checks there, counted in its own unit and in files, and of recent commits, on every corpus it applies to. Every other check is **advice**: always reported, never failing a change. Which is which is fixed in the code and is not configuration, so a project cannot turn a failing check into advice.
 
-The [rule audit of 2026-12-17](../benchmarks/quality/records/audit-2026-12-17.md) read what each check fired on, and removed the checks that blocked good changes more often than they caught real problems. The table lists the checks the gate still runs. `hotspot` describes a file rather than a change, so it is listed only by `somi quality --scope repo`. A config that still sets a limit of a removed check, such as `change.package_files`, `change.test_ratio`, `change.test_files_added`, `names.short_name_span`, `design.type_tests`, `design.class_groups`, `design.surface_unused_percent`, `history.co_change_support`, `history.co_change_confidence_percent` or `file.functions`, loads as before, and the key is ignored.
+The [rule audit of 2026-12-17](../benchmarks/quality/records/audit-2026-12-17.md) read what each check fired on, and removed the checks that blocked good changes more often than they caught real problems. It moved five checks from failing to advice, because none of their fires was a defect: `module-state`, `query-name-writes`, and the stylesheet limits `css.ids`, `css.important` and `css.compound`, of which only `css.nesting` still fails. `!important` inside `@media (prefers-reduced-motion: ...)` is not reported at all, since the reduced-motion reset needs it. The table lists the checks the gate still runs. `hotspot` describes a file rather than a change, so it is listed only by `somi quality --scope repo`. A config that still sets a limit of a removed check, such as `change.package_files`, `change.test_ratio`, `change.test_files_added`, `names.short_name_span`, `design.type_tests`, `design.class_groups`, `design.surface_unused_percent`, `history.co_change_support`, `history.co_change_confidence_percent` or `file.functions`, loads as before, and the key is ignored.
 
 A check with a threshold has one value per level, given as strict / standard / relaxed: strict is the calibrated value, standard is about a third looser, and relaxed is near the 99th percentile of the calibration projects. Like every limit, a project's config may only tighten it.
 
@@ -106,10 +108,10 @@ A check with a threshold has one value per level, given as strict / standard / r
 | `degenerate-override` | JavaScript, TypeScript, Python, C# | fails | — |
 | `contract-changed` | JavaScript, TypeScript, Python | fails | — |
 | `override-arity` | JavaScript, Python | fails | — |
-| `module-state` | JavaScript, TypeScript, Python, C# | fails | — |
+| `module-state` | JavaScript, TypeScript, Python, C# | advice | — |
 | `base-names-derived` | JavaScript, TypeScript, Python, C# | advice | — |
 | `export-growth` | JavaScript, TypeScript, Python, C# | advice | `change.exports_added` 5 / 7 / 7 |
-| `query-name-writes` | JavaScript, TypeScript, Python, C# | fails | — |
+| `query-name-writes` | JavaScript, TypeScript, Python, C# | advice | — |
 | `sleep-in-test` | JavaScript, TypeScript, Python, C# | fails | — |
 | `numbered-sibling-name` | JavaScript, TypeScript, Python, C# | advice | — |
 | `bare-error` | JavaScript, TypeScript, Python | fails | — |
@@ -123,7 +125,7 @@ A check with a threshold has one value per level, given as strict / standard / r
 Set your own under `quality` in your global file:
 
 ```json
-{ "quality": { "function": { "cognitive": 15, "depth": 4, "lines": 60, "params": 4 } } }
+{ "quality": { "function": { "cognitive": 15, "depth": 4, "lines": 60, "params": 5 } } }
 ```
 
 Ask `/somi-config` to change one, and SoMi asks you before an agent writes a looser value. A project's `.somi/config.json` can only make a limit stricter.

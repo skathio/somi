@@ -80,12 +80,12 @@ test('the quality gate runs from the chat at every scope, and says what to do wi
   assert.equal(branch.ok, false);
   assert.equal(branch.complete, undefined);
   assert.deepEqual([branch.compared.changed_files, branch.compared.files], [1, ['src/app.js']]);
-  assert.deepEqual(branch.failures, ['params src/app.js:1 pick: 6 over 4']);
+  assert.deepEqual(branch.failures, ['params src/app.js:1 pick: 6 over 5']);
   assert.equal(branch.most_complex, undefined, 'a change is not ranked against the codebase');
   assert.match(branch.advice, /worst first[\s\S]*code you changed in this conversation[\s\S]*never add a somi-gate-allow exemption[\s\S]*hint config/);
   assert.equal(JSON.parse((await call(rpc, 'somi_quality', { scope: 'commit' })).text).failures.length, 1);
   const repo = JSON.parse((await call(rpc, 'somi_quality', { scope: 'repo' })).text);
-  assert.deepEqual([repo.scope, repo.ok, repo.failures, repo.most_findings[0].file], ['repo', false, ['params src/app.js:1 pick: 6 over 4'], 'src/app.js'], 'the codebase as it stands, uncommitted work included, worst first');
+  assert.deepEqual([repo.scope, repo.ok, repo.failures, repo.most_findings[0].file], ['repo', false, ['params src/app.js:1 pick: 6 over 5'], 'src/app.js'], 'the codebase as it stands, uncommitted work included, worst first');
   const wrong = await call(rpc, 'somi_quality', { scope: 'everything' });
   assert.equal(wrong.error, true);
   assert.match(wrong.text, /scope is one of commit, pr, repo/);
@@ -188,7 +188,7 @@ test('a pull request scored by its own revisions, in a detached checkout with no
   assert.equal(passed.scored.files, 1);
   const failed = JSON.parse((await call(rpc, 'somi_quality', { base, head: bad })).text);
   assert.equal(failed.ok, false);
-  assert.deepEqual(failed.failures, ['params src/app.js:1 pick: 6 over 4']);
+  assert.deepEqual(failed.failures, ['params src/app.js:1 pick: 6 over 5']);
   assert.deepEqual(failed.compared.files, ['src/app.js', 'src/ok.js']);
   const prose = JSON.parse((await call(rpc, 'somi_quality', { base: bad, head: docs })).text);
   assert.deepEqual([prose.ok, prose.complete, prose.scored.files, prose.compared.files], [true, undefined, 0, ['README.md']], 'a docs-only change is a comparison with nothing to score, not an empty one');

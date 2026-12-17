@@ -104,7 +104,7 @@ function review(ctx, args) {
   if (!values.record) return print(sensitiveReviewPlan(ctx, values));
   let reviews;
   try { reviews = JSON.parse(fs.readFileSync(values.input ?? 0, 'utf8')); } catch { throw new ReviewInputError('the reviews are not valid JSON'); }
-  return print(recordReviews(ctx, { reviews, base: values.base, tree: values.tree, always: values.always, security: values.security }));
+  return print(recordReviews(ctx, { reviews, base: values.base, tree: values.tree, always: values.always, security: values.security, sensitive: values.sensitive }));
 }
 
 function pr(ctx, args) {

@@ -181,3 +181,118 @@ test('a copy that replaces an old copy between the same two files, from another 
   const clones = (await gate(r)).violations.filter((v) => v.rule === 'clone');
   assert.deepEqual(clones.map((c) => c.file), ['src/a.js']);
 });
+
+// ------------------------------------------------------------------------------------------ the narrowings of rules that stay advice
+
+// The files of one change, scored against a repository holding `base`, and the findings of `rule` as their files, sorted.
+const firing = async (t, rule, files, base = { 'src/keep.js': 'export const k = 1;\n' }) => {
+  const r = repo(t, base);
+  for (const [file, text] of Object.entries(files)) r.write(file, text);
+  const result = await gate(r);
+  return [...result.violations, ...result.warnings].filter((f) => f.rule === rule).map((f) => f.file).sort();
+};
+
+test('a test fake taking many named overrides has no options limit, and a product function with as many is still reported', async (t) => {
+  const fake = (name) => `export function ${name}({ a = 1, b = 2, c = 3, d = 4, e = 5, f = 6, g = 7, h = 8 } = {}) {\n  return [a, b, c, d, e, f, g, h];\n}\n`;
+  assert.deepEqual(await firing(t, 'options', { 'tests/fakes.test.js': fake('fakeStore'), 'src/store.js': fake('makeStore') }), ['src/store.js']);
+});
+
+test('a long condition in a test is not held to condition-complexity, and one in product code still is', async (t) => {
+  const check = (name) => `export function ${name}(a, b, c, d, e) {\n  return a && b || c && d || e;\n}\n`;
+  assert.deepEqual(await firing(t, 'condition-complexity', { 'tests/check.test.js': check('expectAll'), 'src/check.js': check('isAll') }), ['src/check.js']);
+});
+
+test('a query that fills the list it returns or sets the cache it returns early is not a write, and one that sets a field still is', async (t) => {
+  assert.deepEqual(await firing(t, 'query-name-writes', {
+    'src/dirs.js': 'export function findDirs(dir, found = []) {\n  found.push(dir);\n  return found;\n}\n',
+    'src/cache.js': 'let cache = null;\n\nexport function getModified() {\n  if (cache) return cache;\n  cache = Date.now();\n  return cache;\n}\n',
+    'pkg/cache.py': 'class Repo:\n    def get_root(self):\n        if self._root is not None:\n            return self._root\n        self._root = 1\n        return self._root\n',
+    'tests/helpers.test.js': 'export function getLast(state) {\n  state.last = 1;\n  return 1;\n}\n',
+    'src/field.js': 'export class Users {\n  getUser(id) {\n    this.last = id;\n    return id;\n  }\n}\n',
+  }), ['src/field.js']);
+});
+
+test('arms that only pass, or sit under different C# #if blocks, are not identical branches, and a plain repeated arm still is', async (t) => {
+  const split = 'class W {\n  void M(object x) {\n    if (x == 1) {\n      Write(x);\n      Write(x);\n    }\n#if B\n    else if (x == 2) {\n      Write(x);\n      Write(x);\n    }\n#endif\n  }\n}\n';
+  const plain = 'export function m(x) {\n  if (x === 1) {\n    write(x);\n    write(x);\n  } else if (x === 2) {\n    write(x);\n    write(x);\n  }\n}\n';
+  assert.deepEqual(await firing(t, 'identical-branches', {
+    'pkg/case.py': 'def m(x):\n    if x:\n        pass\n    else:\n        pass\n',
+    'src/W.cs': split,
+    'src/plain.js': plain,
+  }), ['src/plain.js']);
+});
+
+test('an unread trailing parameter of a method overriding a base is kept, and one of a plain function is still reported', async (t) => {
+  assert.deepEqual(await firing(t, 'unused-binding', {
+    'src/child.js': 'class Base {\n  show(file) {\n    return file;\n  }\n}\nexport class Child extends Base {\n  show(file) {\n    return 1;\n  }\n}\n',
+    'src/plain.js': 'export function show(file) {\n  return 1;\n}\n',
+  }), ['src/plain.js']);
+});
+
+test('console output in a script, a command-line program or a Python entry point is not reported, and in library code still is', async (t) => {
+  assert.deepEqual(await firing(t, 'console', {
+    'scripts/icons.mjs': 'export const run = () => console.log("done");\n',
+    'src/cli.js': 'export const main = () => console.log(process.argv.length);\n',
+    'src/tool.js': '#!/usr/bin/env node\nexport const main = () => console.log(1);\n',
+    'pkg/main.py': 'def main():\n    print(1)\n\n\nif __name__ == "__main__":\n    main()\n',
+    'src/lib.js': 'export const add = (a, b) => { console.log(a); return a + b; };\n',
+    'pkg/lib.py': 'def add(a, b):\n    print(a)\n    return a + b\n',
+  }), ['pkg/lib.py', 'src/lib.js']);
+});
+
+test('a test cleanup that logs its error is not log-only-catch, and a product catch that only logs still is', async (t) => {
+  const cleanup = (name) => `export function ${name}(dir) {\n  try {\n    remove(dir);\n  } catch (err) {\n    console.warn(err);\n  }\n}\n`;
+  assert.deepEqual(await firing(t, 'log-only-catch', { 'tests/clean.test.js': cleanup('cleanUp'), 'src/clean.js': cleanup('clean') }), ['src/clean.js']);
+});
+
+test('a rethrow that keeps one error from a broader handler after it is not rethrow-catch, and a lone rethrow still is', async (t) => {
+  assert.deepEqual(await firing(t, 'rethrow-catch', {
+    'pkg/keep.py': 'def run(f):\n    try:\n        f()\n    except KeyboardInterrupt:\n        raise\n    except Exception as e:\n        log(e)\n',
+    'src/Keep.cs': 'class K {\n  void Run() {\n    try { Work(); }\n    catch (OperationCanceledException) { throw; }\n    catch (Exception e) { Log(e); }\n  }\n}\n',
+    'pkg/lone.py': 'def run(f):\n    try:\n        f()\n    except ValueError:\n        raise\n',
+  }), ['pkg/lone.py']);
+});
+
+test('any in a conditional type\'s extends clause or in a .d.ts file is not explicit-any, and a value annotated any still is', async (t) => {
+  assert.deepEqual(await firing(t, 'explicit-any', {
+    'src/types.ts': 'export type Fn<T> = T extends (...args: any[]) => any ? T : never;\nexport type All<T> = T extends any ? T[] : never;\n',
+    'src/lib.d.ts': 'export declare function load(value: any): void;\n',
+    'src/value.ts': 'export function load(value: any) {\n  return value;\n}\n',
+  }), ['src/value.ts']);
+});
+
+test('a chain of ternaries and a ternary in a call\'s arguments are not nested, and a ternary in another\'s then branch still is', async (t) => {
+  assert.deepEqual(await firing(t, 'nested-ternary', {
+    'src/chain.js': 'export const order = (a, b) => (a < b ? -1 : a > b ? 1 : 0);\n',
+    'src/call.js': 'export const pick = (a, b) => (a ? f(b ? 1 : 2) : 3);\n',
+    'pkg/chain.py': 'def order(a, b):\n    return -1 if a < b else 1 if a > b else 0\n',
+    'src/then.js': 'export const pick = (a, b) => (a ? (b ? 1 : 2) : 3);\n',
+  }), ['src/then.js']);
+});
+
+const manyExports = (n, body = 'return 1;') => Array.from({ length: n }, (_, i) => `export function e${i}() {\n  ${body}\n}\n`).join('');
+
+test('a new module is not export-growth, and an old module that gains more names than the limit at once still is', async (t) => {
+  const many = DEFAULT_LIMITS.change.exports_added + 1;
+  assert.deepEqual(await firing(t, 'export-growth', {
+    'src/fresh.js': manyExports(many),
+    'src/old.js': `export const k = 1;\n${manyExports(many)}`,
+  }, { 'src/old.js': 'export const k = 1;\n' }), ['src/old.js']);
+});
+
+test('an old export whose body alone the change edited is not an unused export, and a new export nothing imports still is', async (t) => {
+  const base = { 'src/lib.js': 'export function used() {\n  return 1;\n}\nexport function old() {\n  return 1;\n}\n', 'src/app.js': "import { used } from './lib.js';\nexport const app = used;\n" };
+  assert.deepEqual(await firing(t, 'unused-export', {
+    'src/lib.js': 'export function used() {\n  return 1;\n}\nexport function old() {\n  return 2;\n}\n',
+  }, base), []);
+  assert.deepEqual(await firing(t, 'unused-export', {
+    'src/lib.js': 'export function used() {\n  return 1;\n}\nexport function old() {\n  return 1;\n}\nexport function fresh() {\n  return 3;\n}\n',
+  }, base), ['src/lib.js']);
+});
+
+test('a paste that grows a copy two files already shared is a new copy', async (t) => {
+  const r = repo(t, { 'src/a.js': COPYABLE('a', '=='), 'src/b.js': `${COPYABLE('b', '==')}\n${OTHER_COPY('bOther')}` });
+  r.write('src/a.js', `${COPYABLE('a', '==')}\n${OTHER_COPY('aOther')}`);
+  const clones = (await gate(r)).violations.filter((v) => v.rule === 'clone');
+  assert.deepEqual(clones.map((c) => c.file), ['src/a.js']);
+});

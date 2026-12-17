@@ -22,7 +22,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
   - **Migration:** drop any script that calls it.
 - **The security reviewer runs on medium by default, not high.** It runs on high when you ask for a security review, when the work is routed with `sensitive` true, when your own config or the project's sets `review.security_tier` to `high`, and for the re-review after a fix of a blocking boundary Major it found on medium. A project's config still cannot lower it.
   - **Migration:** to keep the 5.x behaviour, set `{ "review": { "security_tier": "high" } }` in your global config.
-  - `somi_review` and `somi review` take `sensitive` (`--sensitive`) for work routed as sensitive: it puts a security reviewer the diff calls for on high and adds no reviewer, so what fires a review is unchanged.
+  - `somi_review` and `somi review` take `sensitive` (`--sensitive`) for work routed as sensitive: it puts a security reviewer the diff calls for on high and adds no reviewer, so what fires a review is unchanged. A review recorded without it, on medium, does not answer a sensitive request for the same change; one recorded with it does.
 - **The code-craft rules are no longer injected at session start.** The `hooks/session-start/inject-craft.mjs` hook and its registration are removed. `somi_route` still names the `code-craft` skill for the build, debug, refactor and review routes, so routed work and every reviewer still get it. The rules digest and its session-start hook are unchanged.
 - **The routes `discover`, `atlas` and `incident` are removed.** Requests for `discover` and `atlas` go to `answer`, and `incident` requests go to `debug`. `somi_route` given one of the old names as its `hint` returns the route it now goes to, with no error. Their role files are deleted.
 
@@ -38,7 +38,7 @@ These come from a rule-by-rule audit of the quality gate on 1,010 commits of kno
 - **`degenerate-override`** leaves out an empty override that has a comment saying why. **`override-arity`** no longer fires on a JavaScript override that takes fewer parameters than its base.
 - **`contract-changed`** no longer counts a name as removed when the module still offers it: re-exported (`export { a } from`, `export * from`), decorated, imported at the top of a Python module, or assigned at its top level.
 - **`cycle`** no longer fires when a change puts a new file inside an import loop that was already there. An import that only adds an edge inside an existing loop is no longer reported at all; it was `cycle-grown` advice.
-- **`clone` and `repeated-short-copy`** no longer fire when one edit is made across copies that were already there. A copy counts as already there only when both of its ends sit where a copy between the same two files was before, so a new copy that replaces an old one still fails.
+- **`clone` and `repeated-short-copy`** no longer fire when one edit is made across copies that were already there. A copy counts as already there only when both of its ends sit where a copy between the same two files was before, so a new copy that replaces an old one, or grows it, still fails.
 - **`suppression`** accepts a C# `#pragma warning disable` whose reason is a comment ending on the line just above it.
 - **`unused-import`** honours a `# noqa` inside the parentheses of a multi-line Python import.
 
@@ -71,6 +71,18 @@ The same audit removed the rules below: on the known-good commits they blocked o
 - **`speculative-interface`**: it fired on factory return types implemented by object literals.
 - **`cycle-grown`**: in a tangled codebase nearly every new import is inside a loop (see Fixed, under `cycle`).
 - **`hotspot` runs only at repo scope.** It describes the file, not the change, and fired on a two-line fix, so `somi quality --scope repo` reports it and a commit or a pull request no longer does. A commit or a pull request reads no history, so a shallow checkout no longer reports a `hotspot` skip there.
+
+### Changed
+
+The last stage of the same audit: rules that stay, moved to advice or given a narrower trigger. The cognitive complexity limits are unchanged.
+
+- **`module-state`, `query-name-writes`, `css-ids`, `css-important` and `css-compound` are advice.** None of their fires on the known-good commits was a defect: a React external store, the reset of existing state, accumulator and cache idioms, the `#root` mount point and theme overrides. `css.nesting` still fails.
+- **`css-important` says nothing inside `@media (prefers-reduced-motion: ...)`.** The reduced-motion reset is written with `!important`, and failing it failed the accessibility change SoMi's own checklist asks for.
+- **A function fails from 6 parameters, not 5.** `function.params` is 5 (standard 6, relaxed 7); `component.params` stays 4. Every fire at 5 was a signature the author could not change, such as an interface's or an override's.
+- **A test's parameters, options and conditions are not counted,** in any language: pytest fixtures and parametrize, xunit theories and test fakes taking named overrides. A config that still sets `test.params`, `test.options` or `test.conditions` loads, and the key is ignored.
+- **An old function that crosses 60 lines is advice unless the change added more than 40 to it** (`growth.lines`). A new function over 60 lines still fails. All 9 false `lines` fires were an existing function crossing the limit by 1 to 9 lines.
+- **`class-methods`, `class-lines` and `interface-members` fail only a class or interface the change creates over the limit.** An old one that crosses the limit, or grows while over it, is advice: the failing fires were a helper extracted into a class at 20 methods and a long-standing builder crossing 400 lines. In C# the class limits stay advice.
+- **Narrower triggers for advice rules,** each from a false-alarm cause the audit named: `options` and `condition-complexity` leave tests alone; `query-name-writes` leaves out tests, a parameter the function fills and returns, and a cache it returns early once set; `identical-branches` leaves out arms that only `pass` and C# arms under different `#if` blocks; `unused-binding` keeps the parameters of a method overriding a base; `console` leaves out programs (`bin/`, `scripts/`, `tools/`, `.github/`, a shebang, `process.argv` or `__main__`); `log-only-catch` leaves out tests; `rethrow-catch` leaves out a rethrow before another handler of the same try; `explicit-any` leaves out `any` in a conditional type's `extends`, in a type parameter's constraint and in `.d.ts` files; `nested-ternary` leaves out a chain of ternaries and one in a call's arguments; `export-growth` leaves out a file the change created; and `unused-export` reports only an export whose naming line the change added.
 
 ## [5.9.0] — 2026-12-17 — feat: the history checks run in a shallow checkout that holds their window, and somi_quality reports which checks ran
 

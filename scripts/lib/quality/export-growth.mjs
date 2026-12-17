@@ -1,8 +1,9 @@
 // quality/export-growth.mjs: export-growth (Clean Code G8: too much information), in product code. How many names a change adds to
 // what one module or class offers: a JavaScript or TypeScript module's exports, a Python module's public names (its __all__, or else
 // its top-level functions and classes without a leading underscore), and a C# class's public members, each class counted on its own.
-// Names the module or class already offered before the change are not counted, so moving or rewriting them is not growth. More than
-// quality.change.exports_added in one change is reported.
+// Names the module or class already offered before the change are not counted, so moving or rewriting them is not growth. A file the
+// change created is not held to it: a new module offers what it is for, and that was 5 of its 7 fires in the audit of 2026-12-17. More
+// than quality.change.exports_added in one change is reported.
 
 import { exportsAdded } from './exports.mjs';
 import { inAdded, report } from './findings.mjs';
@@ -38,7 +39,8 @@ async function offeredBefore(ctx, file, language) {
 /** export-growth on one product file the change touched: { file, tree, added, language, test }. */
 export async function scoreExportGrowth(ctx, { file, tree, added, language, test }) {
   const limit = ctx.limits.change.exports_added;
-  const grown = test ? [] : growthOf(language)(tree, added).filter((g) => g.names.length > limit);
+  const created = typeof ctx.before?.get(file) !== 'string';
+  const grown = test || created ? [] : growthOf(language)(tree, added).filter((g) => g.names.length > limit);
   const before = grown.length > 0 ? await offeredBefore(ctx, file, language) : new Map();
   for (const { key, line, name, names } of grown) {
     const count = names.filter((n) => !before.get(key)?.has(n)).length;

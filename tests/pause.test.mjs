@@ -194,7 +194,7 @@ test('the turn ends without the quality gate or a review while work is paused, a
   askPause(dir, { env, now });
   assert.equal(stop(), null, 'sending the turn on to fix it would undo the pause');
   resumePause(dir, { env, now });
-  assert.match(stop()?.reason ?? '', /over the quality limits:\nparams src\/app\.js:1 pick: 6 over 4/, 'the same tree is checked after resuming');
+  assert.match(stop()?.reason ?? '', /over the quality limits:\nparams src\/app\.js:1 pick: 6 over 5/, 'the same tree is checked after resuming');
 });
 
 test('a resumed pause keeps its checkpoint for /somi-resume until it is cleared, and a new pause after it starts afresh', (t) => {

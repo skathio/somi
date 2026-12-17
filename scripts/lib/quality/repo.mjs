@@ -24,7 +24,7 @@ const EVERY_LINE = [[1, Number.MAX_SAFE_INTEGER]];
 function unitFindings(ctx, { file, lines, unit }) {
   ctx.scored.functions += 1;
   ctx.functions.push({ file, line: unit.start, name: unit.name, kind: unit.kind, cognitive: unit.cognitive, lines: unit.lines });
-  for (const metric of METRICS.filter((m) => unit[m] > ctx.limits[unit.kind][m])) {
+  for (const metric of METRICS.filter((m) => ctx.limits[unit.kind][m] !== undefined && unit[m] > ctx.limits[unit.kind][m])) {
     const allowed = exemption(ctx, lines, unit, ruleOf(metric));
     if (allowed) ctx.exemptions.push({ rule: ruleOf(metric), file, line: unit.start, name: unit.name, ...allowed });
     else report(ctx, { rule: ruleOf(metric), file, line: unit.start, name: unit.name, kind: unit.kind, value: unit[metric], limit: ctx.limits[unit.kind][metric] });

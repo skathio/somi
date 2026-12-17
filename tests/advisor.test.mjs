@@ -592,14 +592,14 @@ test('when a turn ends, a change over the quality limits is sent back once with 
   writeFiles(dir, { 'src/app.js': 'export const pick = (a, b, c, d, e, f) => [a, b, c, d, e, f];\n' });
   const sent = stop();
   assert.equal(sent.out.decision, 'block');
-  assert.match(sent.out.reason, /^SoMi: this change is over the quality limits:\nparams src\/app\.js:1 pick: 6 over 4\nRefactor until `node "[^"]+somi\.mjs" quality --scope pr` passes/);
+  assert.match(sent.out.reason, /^SoMi: this change is over the quality limits:\nparams src\/app\.js:1 pick: 6 over 5\nRefactor until `node "[^"]+somi\.mjs" quality --scope pr` passes/);
   assert.match(sent.out.reason, /Do not add a somi-gate-allow exemption[\s\S]*not code you wrote in this conversation, tell the user/);
   assert.doesNotMatch(sent.out.reason, /needs a review/, 'no signal fired');
   assert.equal(stop().out, null, 'asked once for this tree');
-  writeFiles(dir, { 'src/app.js': 'import { exec } from "node:child_process";\nexport const run = (a, b, c, d, e) => exec(a + b + c + d + e);\n' });
+  writeFiles(dir, { 'src/app.js': 'import { exec } from "node:child_process";\nexport const run = (a, b, c, d, e, f) => exec(a + b + c + d + e + f);\n' });
   const both = stop().out.reason.split('\n\n');
   assert.equal(both.length, 2);
-  assert.match(both[0], /over the quality limits:\nparams src\/app\.js:2 run: 5 over 4/, 'the code is fixed first');
+  assert.match(both[0], /over the quality limits:\nparams src\/app\.js:2 run: 6 over 5/, 'the code is fixed first');
   assert.match(both[1], /^SoMi: this change needs a review/, 'and then reviewed');
   writeFiles(dir, { 'src/app.js': 'export const pick = (a, b) => [a, b];\n' });
   assert.equal(stop().out, null, 'a change within the limits that needs no review ends the turn');
@@ -616,12 +616,12 @@ test('a turn that changed nothing ends without the gate, and a background task f
   assert.equal(stop().out, null, 'the code over the limit was there before the turn, and the turn only answered a question');
   assert.equal(stop('s2').out.decision, 'block', 'another session did not start from that tree, so the change is new to it');
   prompt('Add a total.');
-  writeFiles(dir, { 'src/total.js': 'export const total = (a, b, c, d, e) => a + b + c + d + e;\n' });
-  assert.match(stop().out.reason, /params src\/total\.js:1 total: 5 over 4/, 'a turn that changed something is checked');
+  writeFiles(dir, { 'src/total.js': 'export const total = (a, b, c, d, e, f) => a + b + c + d + e + f;\n' });
+  assert.match(stop().out.reason, /params src\/total\.js:1 total: 6 over 5/, 'a turn that changed something is checked');
   prompt('Start a worker on the export.');
-  writeFiles(dir, { 'src/export.js': 'export const row = (a, b, c, d, e) => [a, b, c, d, e];\n' });
+  writeFiles(dir, { 'src/export.js': 'export const row = (a, b, c, d, e, f) => [a, b, c, d, e, f];\n' });
   prompt('<task-notification>\n<task-id>w1</task-id>\n<status>completed</status>');
-  assert.match(stop().out.reason, /params src\/export\.js:1 row: 5 over 4/, 'what the worker changed counts in the turn its notice opens');
+  assert.match(stop().out.reason, /params src\/export\.js:1 row: 6 over 5/, 'what the worker changed counts in the turn its notice opens');
 });
 
 test('the config route shows the quality limits, which project values were ignored, and where a change goes', (t) => {

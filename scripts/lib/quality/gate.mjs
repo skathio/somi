@@ -91,7 +91,7 @@ export function scoreCss(ctx, file, tree, added) {
   scoreCssBlocks(ctx, file, tree, added);
   for (const r of cssRules(tree).filter((x) => overlaps(added, x.line, x.end))) {
     for (const rule of ['nesting', 'compound', 'ids', 'important']) {
-      if (r[rule] > ctx.limits.css[rule]) ctx.violations.push({ rule: `css-${rule}`, file, line: r.line, value: r[rule], limit: ctx.limits.css[rule] });
+      if (r[rule] > ctx.limits.css[rule]) report(ctx, { rule: `css-${rule}`, file, line: r.line, value: r[rule], limit: ctx.limits.css[rule] });
     }
   }
 }

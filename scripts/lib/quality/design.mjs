@@ -5,9 +5,10 @@
 // - class-lines: a class of more than 400 lines of code (single responsibility), 4.7% of classes.
 // - interface-members: an interface, an object type or an abstract class's abstract members over 15 (interface segregation), 2.7%.
 // The rules hold product code in JavaScript, TypeScript and Python, the languages they were calibrated on, and in C#, where a struct and
-// a record are classes too and the two class limits are advice, by C#'s own calibration (findings.mjs). A class or interface that was
-// over its limit before the change is a warning when the change makes it worse, as a function already over a limit is. Each is matched to its old version by where its first line was before
-// the change, or by a name that is real and unique on both sides.
+// a record are classes too and the two class limits are advice, by C#'s own calibration (findings.mjs). Only a class or interface the
+// change creates over its limit fails; one that was there before is a warning when the change takes it over the limit or makes it worse
+// while over. Each is matched to its old version by where its first line was before the change, or by a name that is real and unique on
+// both sides.
 
 import { overlaps, report } from './findings.mjs';
 import { nodeLines } from './metrics.mjs';
@@ -73,14 +74,16 @@ function oldVersion(item, now, before, toOld) {
   return named(now).length === 1 && named(before).length === 1 ? named(before)[0] : undefined;
 }
 
-// One declaration the change touched, against its old version: over the limit fails, unless it was over already, which warns when it
-// grew and is left alone when it did not.
+// One declaration the change touched, against its old version: one the change created over the limit fails. One that was there before
+// is advice when the change takes it over or makes it worse while over, and is left alone when it did not grow. The audit of 2026-12-17
+// found every crossing by an old class to be a helper or a few lines added to a long-standing class, where splitting it is a refactor
+// of its own and not part of the change.
 function holdShape(ctx, { file, rule, item, key, limit, old }, language) {
   const value = item[key];
   if (value <= limit) return;
   const was = old?.[key];
   const finding = { rule, file, line: item.start, ...(item.name ? { name: item.name } : {}), value, limit, ...(was === undefined ? {} : { before: was }) };
-  if (was === undefined || was <= limit) report(ctx, finding, language);
+  if (was === undefined) report(ctx, finding, language);
   else if (value > was) ctx.warnings.push(finding);
 }
 

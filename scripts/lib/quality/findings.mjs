@@ -15,6 +15,10 @@ const ADVISORY = Object.freeze(new Set([
   // These four are over 5% only by their share of units: the catch clauses, raises in a handler, conditional expressions and base
   // classes they flag are few files and commits, and more than one in twenty of their kind.
   'broad-catch', 'lost-cause', 'nested-ternary', 'base-names-derived',
+  // The rules the audit of 2026-12-17 moved from failing to advice: none of their fires there was a defect. module-state flagged a React
+  // external store and the reset of state that already existed, query-name-writes an accumulator and a cache, css-ids the `#root` mount
+  // point, css-important theme overrides and the reduced-motion reset, and css-compound over-qualified selectors that work.
+  'module-state', 'query-name-writes', 'css-ids', 'css-important', 'css-compound',
 ]));
 
 // Rules that fail in the languages they were calibrated on and are advice in a language the gate has only now extended them to, because
