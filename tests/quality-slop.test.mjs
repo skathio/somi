@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { scoreSlop } from '../scripts/lib/quality/slop.mjs';
+import { scoreDisguises } from '../scripts/lib/quality/disguise.mjs';
 import { parseSource } from '../scripts/lib/quality/parse.mjs';
 
 const EVERY_LINE = [[1, 1e9]];
@@ -101,4 +102,21 @@ test('a TypeScript cast that switches the checker off fails in product code, onc
   const ctx = { mode: 'project', violations: [], warnings: [] };
   try { scoreSlop(ctx, { file: 'src/a.tsx', tree: parsed.tree, added: EVERY_LINE, language: parsed.language, test: false }); } finally { parsed.tree.delete(); }
   assert.deepEqual(ctx.violations.map((v) => v.rule), ['unsafe-cast'], 'it fails, in TSX too');
+});
+
+async function disguises(code, file = 'src/a.js') {
+  const parsed = await parseSource(file, code);
+  const ctx = { mode: 'project', violations: [], warnings: [] };
+  try { scoreDisguises(ctx, { file, tree: parsed.tree, added: EVERY_LINE }); } finally { parsed.tree.delete(); }
+  return [...ctx.violations, ...ctx.warnings].map((f) => `${f.rule}:${f.line}:${f.operator ?? f.method}`);
+}
+
+test('a list passed to every(Boolean) or some(Boolean) is a disguised && or ||, and every(Boolean) on a variable is not', async () => {
+  const code = ['const a = [x, y].every(Boolean);', 'const b = [x, y].some(Boolean);', 'const c = xs.every(Boolean);'].join('\n');
+  assert.deepEqual(await disguises(code), ['disguised-condition:1:&&', 'disguised-condition:2:||']);
+});
+
+test('a one-item list that only feeds an array method is a single-item chain, and a spread or two items is not', async () => {
+  const code = ["const a = [x.trim()].filter(f).join('');", 'const b = [...xs].map(f);', 'const c = [x, y].map(f);'].join('\n');
+  assert.deepEqual(await disguises(code, 'src/a.ts'), ['single-item-chain:1:filter']);
 });

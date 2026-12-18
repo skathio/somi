@@ -64,11 +64,11 @@ function measured(ctx, file, run) {
 }
 
 // The files over the file complexity limit that change most often, from the history up to `rev`, or to HEAD when `rev` is a tree, as
-// the working tree's snapshot is. With no full history there are none, and the warnings say why.
+// the working tree's snapshot is. With no whole history window there are none, and the warnings say why.
 function hotspots(ctx, root, rev) {
   const history = readHistory(root, commitOf(root, rev) ? rev : headSha(root));
   if (!history.skipped) return hotspotsOf(history, ctx.fileTotals, ctx.limits.file.cognitive).slice(0, TOP);
-  ctx.warnings.push(skippedWarning('hotspot', history.skipped));
+  ctx.warnings.push(skippedWarning('hotspot', history.skipped, history.reason));
   return [];
 }
 

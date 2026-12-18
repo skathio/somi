@@ -281,6 +281,12 @@
     "scripts/lib/quality/slop.mjs": [
       "tests/quality-slop.test.mjs"
     ],
+    "scripts/lib/quality/disguise.mjs": [
+      "tests/quality-slop.test.mjs"
+    ],
+    "scripts/lib/quality/generated.mjs": [
+      "tests/quality.test.mjs"
+    ],
     "scripts/lib/quality/python.mjs": [
       "tests/quality-python-gate.test.mjs",
       "tests/quality-python.test.mjs",
@@ -576,6 +582,10 @@
     ],
     "scripts/lib/rules-snapshot.mjs": [
       "tests/rules-snapshot.test.mjs"
+    ],
+    "scripts/lib/quality/compare.mjs": [
+      "tests/quality.test.mjs",
+      "tests/mcp.test.mjs"
     ]
   }
 }

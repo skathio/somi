@@ -30,8 +30,9 @@ export const DEFAULT_LIMITS = Object.freeze({
   css: Object.freeze({ nesting: 3, compound: 3, ids: 0, important: 0 }),
   suppressions: Object.freeze({ added: 0 }),
   // What one change may do at once: names added to one module or class (export-growth), product files it makes import one new
-  // third-party package (dependency-spread), and product lines it may add with no test file touched (no-test-change).
-  change: Object.freeze({ exports_added: 5, package_files: 3, untested_lines: 300 }),
+  // third-party package (dependency-spread), product lines it may add with no test file touched (no-test-change), how many times its
+  // added product lines its added test lines may be (test-heavy-change), and test files it may create (test-files-added).
+  change: Object.freeze({ exports_added: 5, package_files: 3, untested_lines: 300, test_ratio: 3, test_files_added: 2 }),
   // The most of a comment above an added function that may only repeat the function's name, in percent (trivial-comment).
   comments: Object.freeze({ trivial_percent: 50 }),
   // The most lines a name of one or two characters may stay in scope after it is declared (scoped-short-name).
@@ -76,7 +77,7 @@ const LEVEL_LIMITS = Object.freeze({
     imports: { fan_out: 20 },
     clones: { tokens: 150, short_copies: 4 },
     css: { nesting: 4, compound: 4 },
-    change: { exports_added: 7, package_files: 4, untested_lines: 400 },
+    change: { exports_added: 7, package_files: 4, untested_lines: 400, test_ratio: 4, test_files_added: 3 },
     comments: { trivial_percent: 67 },
     names: { short_name_span: 20 },
     design: { class_methods: 27, class_lines: 530, interface_members: 20, type_tests: 3, inheritance_depth: 7, class_groups: 2, surface_unused_percent: 87 },
@@ -91,7 +92,7 @@ const LEVEL_LIMITS = Object.freeze({
     imports: { fan_out: 30 },
     clones: { tokens: 250, short_copies: 4 },
     css: { nesting: 5, compound: 5 },
-    change: { exports_added: 7, package_files: 4, untested_lines: 400 },
+    change: { exports_added: 7, package_files: 4, untested_lines: 400, test_ratio: 6, test_files_added: 5 },
     comments: { trivial_percent: 67 },
     names: { short_name_span: 317 },
     design: { class_methods: 40, class_lines: 800, interface_members: 30, type_tests: 5, inheritance_depth: 7, class_groups: 9, surface_unused_percent: 99 },
@@ -138,16 +139,19 @@ function resolveSetting({ global, project }, { name, start, valid, invalid, proj
   return { value, ignored };
 }
 
-const valid = (v) => Number.isInteger(v) && v >= 0 && v <= 100000;
+const valid = (v, least = 0) => Number.isInteger(v) && v >= least && v <= 100000;
 const NOT_A_LIMIT = 'not a quality limit';
-const NOT_A_NUMBER = 'not a whole number from 0 to 100000';
+const notANumber = (least) => `not a whole number from ${least} to 100000`;
+// A limit of 0 here would fail every change that adds a test, so these start at 1.
+const LEAST_ONE = new Set(['change.test_ratio', 'change.test_files_added']);
 
 // One value from one file. The user's own file may set it either way. A project's may only lower it, since lower is stricter for
 // every limit here.
 function apply(limits, ignored, { where, prefix, group, key, value }) {
   const name = `${prefix}.${group}.${key}`;
   if (!Object.hasOwn(DEFAULT_LIMITS[group], key)) return ignored.push({ where, key: name, reason: NOT_A_LIMIT });
-  if (!valid(value)) return ignored.push({ where, key: name, reason: NOT_A_NUMBER });
+  const least = LEAST_ONE.has(`${group}.${key}`) ? 1 : 0;
+  if (!valid(value, least)) return ignored.push({ where, key: name, reason: notANumber(least) });
   if (where === 'project' && value > limits[group][key]) return ignored.push({ where, key: name, reason: `a project may only tighten a limit, and ${value} is looser than ${limits[group][key]}` });
   limits[group][key] = value;
   return null;

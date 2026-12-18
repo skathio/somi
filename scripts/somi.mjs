@@ -13,7 +13,8 @@ import { advise } from './lib/advisor.mjs';
 import { runCheck } from './lib/check.mjs';
 import { ConfigFileError, globalConfigPath, loadConfig, readConfigFile } from './lib/config-files.mjs';
 import { duplicateHookWarnings, runDoctor } from './lib/doctor.mjs';
-import { commitBase, listFiles, repoRoot, resolveRef, snapshotTree, stateIsTracked, workBase } from './lib/git-tree.mjs';
+import { changedPaths, listFiles, repoRoot, stateIsTracked } from './lib/git-tree.mjs';
+import { comparison } from './lib/quality/compare.mjs';
 import { copilotHomeExists, installCopilotExtension, projectExtensionWarnings } from './lib/init.mjs';
 import { LAUNCH_HOSTS, launchPlan, spawnPlan } from './lib/launch.mjs';
 import { briefStatus, closeBrief, readBrief, saveBrief } from './lib/brief.mjs';
@@ -40,7 +41,7 @@ const USAGE = [
   ['review', 'somi review [--always] [--security] [--base REF]        which reviewers a change needs'],
   ['review', 'somi review --record [--input FILE] [--tree T]          records what reviewers returned, from stdin by default'],
   ['check', 'somi check [--full] [--scope commit|pr]                 the fast pre-commit gate; --full is the push gate'],
-  ['quality', 'somi quality [--scope pr|commit|repo] [--from REF] [--benchmark]   the quality gate: the branch, a commit, or the whole codebase'],
+  ['quality', 'somi quality [--scope pr|commit|repo] [--from REF | --base REF [--head REF]] [--benchmark]   the quality gate: the branch, a commit, the whole codebase, or a pull request by its revisions'],
   ['status', 'somi status                                             the plan, brief, ledger, reviews and last check'],
   ['pr', 'somi pr [--base REF] [--unreviewed]                     writes the pull request text; a change that needed a review and has none is refused'],
   ['plan', 'somi plan | --done N | --close                          saves the plan text from stdin, marks a milestone done, or ends the plan'],
@@ -52,7 +53,7 @@ const USAGE = [
   ['ledger', 'somi ledger --kind decision|constraint|pointer --text T'],
   ['migrate', 'somi migrate                                            imports what is still open from a 4.x .somi/ tree'],
   ['doctor', 'somi doctor [--host claude|copilot] [--profile]         checks the setup and the sandbox; --profile prints the sandbox profile'],
-  ['rules', 'somi rules --keep|--same [--hex HEX | -- FILE]          copies a rule test file aside, or exits 1 unless it still matches the copy'],
+  ['rules', 'somi rules --keep|--same|--audit [--hex HEX | -- FILE]  copies a rule test file aside, exits 1 unless it matches, or audits a change'],
   ['init', 'somi init [--host copilot]                              registers the staged workflow with Copilot CLI, once for every project'],
   ['launch', 'somi launch claude|copilot [args...]                    starts the host with SoMi\'s agent, on the model set for its tier'],
 ];
@@ -122,24 +123,27 @@ function pr(ctx, args) {
 // The quality gate. --scope pr, the default, scores the work since this branch left the shared history, uncommitted files included, as
 // the review check sees it. --scope commit scores what a commit adds to the last one. --scope repo reports on the whole codebase as it
 // stands, worst first, for a cleanup or a refactor. --benchmark scores with the default limits and
-// counts an agent's own exemptions as violations.
+// counts an agent's own exemptions as violations. --base, with --head or the working tree, scores a pull request by its own revisions,
+// as a hosted review's checkout needs: such a checkout has no default branch to find the base from.
 async function quality(ctx, args) {
-  const { values } = parseArgs({ args, options: { from: { type: 'string' }, scope: { type: 'string' }, benchmark: { type: 'boolean' } } });
+  const { values } = parseArgs({ args, options: { from: { type: 'string' }, scope: { type: 'string' }, benchmark: { type: 'boolean' }, base: { type: 'string' }, head: { type: 'string' } } });
   const scope = values.scope ?? 'pr';
   if (!SCOPES.includes(scope)) throw new StateError(`quality takes --scope ${SCOPES.join(', ')}`);
-  const to = snapshotTree(ctx.root);
+  const { from, to, revisions } = comparison(ctx.root, { scope, from: values.from, base: values.base, head: values.head });
   const { limits, level, ignored } = values.benchmark ? { limits: limitsFor(scope), level: 'strict', ignored: [] } : resolveLimits({ global: ctx.configLayers[0], project: ctx.configLayers[1], scope });
   if (scope === 'repo') {
     const report = await repoQuality(ctx.root, { rev: to, limits, now: ctx.now() });
     print({ ...report, scope, level, tree: to, ...(ignored.length ? { ignored_config: ignored } : {}) });
     return report.ok ? 0 : 1;
   }
-  const from = values.from ? resolveRef(ctx.root, values.from) : scope === 'commit' ? commitBase(ctx.root) : workBase(ctx.root);
   const rules = values.benchmark ? { forbid: [], ignored: [] } : resolveForbidden({ global: ctx.configLayers[0], project: ctx.configLayers[1] });
   const result = await qualityGate(ctx.root, { from, to, limits, forbid: rules.forbid, now: ctx.now(), mode: values.benchmark ? 'benchmark' : 'project', repoFiles: listFiles(ctx.root, to) });
   const notApplied = [...ignored, ...rules.ignored];
-  print({ ...result, scope, level, from, to, ...(notApplied.length ? { ignored_config: notApplied } : {}) });
-  return result.ok ? 0 : 1;
+  const changed = changedPaths(ctx.root, from, to);
+  // A pull request named by its revisions with nothing between them was compared wrongly or not at all, so it fails rather than pass.
+  const ok = result.ok && !(revisions && changed.count === 0);
+  print({ ...result, ok, scope, level, from, to, revisions, changed, ...(notApplied.length ? { ignored_config: notApplied } : {}) });
+  return ok ? 0 : 1;
 }
 
 function plan(ctx, args) {
@@ -203,9 +207,10 @@ function slotCommand(ctx, args) {
 
 // The staged workflow guards a milestone's rule tests with these, by exit code, in any shell.
 function rulesCommand(args) {
-  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { keep: { type: 'boolean' }, same: { type: 'boolean' }, hex: { type: 'string' } } });
-  const { value, ok } = rulesSnapshot(process.cwd(), { ...values, positionals });
-  return printed(value, ok);
+  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { keep: { type: 'boolean' }, same: { type: 'boolean' }, audit: { type: 'boolean' }, hex: { type: 'string' } } });
+  const { value, ok, code } = rulesSnapshot(process.cwd(), { ...values, positionals });
+  const exit = printed(value, ok);
+  return code ?? exit;
 }
 
 // The session-start hook does this on its own, so init is for a session that started before the plugin was installed. Without --host it

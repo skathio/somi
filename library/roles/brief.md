@@ -28,6 +28,6 @@ What the work is for, in the user's words.
 ## Handoff
 deliver or somi, then why.
 
-Choose deliver when the work is more than a small, contained change: about 150 changed lines or more, several modules, or many cases to get right at a boundary. Choose somi for a small change, where the staged workflow costs several times more and buys nothing.
+Choose deliver when the work is about 400 changed lines or more, or the request names stages. Choose somi otherwise: below that size the staged workflow costs several times more and writes more code than the work needs.
 
 Before you save, read every requirement once as the builder: if two builders could read it two ways, settle it with the user or under Decisions. Show the user the brief and wait for their approval. Then save it with somi_brief, or by piping it to `somi brief` where the tool is not available; it refuses a brief that is not ready and says why. Finally tell the user how to hand it off: typing /somi-deliver runs it in stages, and asking SoMi to build the brief runs it in this conversation.

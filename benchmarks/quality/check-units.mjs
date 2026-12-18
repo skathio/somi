@@ -42,6 +42,7 @@ export const UNITS = Object.freeze({
   'test-without-assertion': { kind: 'test function', files: TEST }, 'rethrow-catch': { kind: 'catch clause' }, 'log-only-catch': { kind: 'catch clause' },
   console: { kind: 'call' }, suppression: { kind: 'suppression' }, 'class-methods': { kind: 'class' }, 'class-lines': { kind: 'class' },
   'interface-members': { kind: 'interface' }, 'type-switch': { kind: 'function' },
+  'disguised-condition': { kind: 'call' }, 'single-item-chain': { kind: 'call' },
 });
 
 const SCRIPT = new Set(['javascript', 'typescript', 'tsx']);

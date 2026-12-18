@@ -33,9 +33,19 @@ the docs. `check-dist` lets those three kit files be absent and still checks eve
 
 ## With each release
 
-Add the release to [`src/content/roadmap.json`](src/content/roadmap.json): a new entry, or the
-version added to an existing entry's `covers`. Every CHANGELOG release must be covered exactly once,
-and the last entry is shown as the current release. `npm test` checks this too, so a release cannot be dispatched with the roadmap behind.
+Add the release to [`src/content/roadmap.json`](src/content/roadmap.json): a new entry for a new
+minor line, or, for a patch release, the version added to the `covers` of its minor line's entry, with
+`version` moved to it. Rewrite that entry's sentence to take in the patch; do not extend it. Every
+CHANGELOG release must be covered exactly once, and the last entry is shown as the current release. `npm test` checks this too, so a release cannot be dispatched with the roadmap behind.
+
+The roadmap stays short because `npm --prefix site test` fails, naming the entry, era or line, when:
+
+- an entry's `title` is missing, empty or over 60 characters, or its `body` over 160;
+- an era's `summary` is missing, empty or over 240;
+- releases of one minor line (the same `x.y`) are covered by more than one entry.
+
+Lengths count the characters in `roadmap.json`, markup included. The detail belongs in the CHANGELOG,
+which every entry links to.
 
 ## Deploying
 

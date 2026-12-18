@@ -126,11 +126,16 @@ const TOOLS = [
   },
   {
     name: 'somi_quality',
-    description: 'Checks code against the quality limits: the branch by default, one commit, or the whole codebase for a cleanup. Use when the user asks about code quality.',
+    description: 'Checks code against the quality limits: the branch by default, one commit, or the whole codebase for a cleanup. Use when the user asks about code quality. To review a pull request, give its base and head.',
     inputSchema: {
       type: 'object',
       additionalProperties: false,
-      properties: { scope: { type: 'string', enum: [...SCOPES], description: 'pr, the default, is the branch; commit is what a commit adds; repo is the whole codebase.' }, project_dir: PROJECT_DIR },
+      properties: {
+        scope: { type: 'string', enum: [...SCOPES], description: 'pr, the default, is the branch; commit is what a commit adds; repo is the whole codebase.' },
+        base: { type: 'string', description: "A pull request's base revision: its change is what head adds to their merge base." },
+        head: { type: 'string', description: "The pull request's head revision. Leave it out when the working tree is the head." },
+        project_dir: PROJECT_DIR,
+      },
     },
     // The gate snapshots through a temporary index and keeps no state, so it changes no file, index, ref or SoMi record. Hosts that let
     // only read-only tools through, such as Copilot code review, need the hint to offer it. The other tools write state and carry none.
@@ -203,17 +208,43 @@ const QUALITY_ADVICE = 'Tell the user what failed, worst first, in a few lines. 
 
 const QUALITY_PASS = 'Everything is within the limits. Say so in one line. Warnings are advice: mention any in code you changed in this conversation, and fix one only if the user asks. Skipped and uncovered files were not scored.';
 
+// A revision is a name git resolves: no space, no control character, and no leading dash, which git would read as an option.
+const REVISION = /^[^\s\-\p{Cc}][^\s\p{Cc}]{0,199}$/u;
+const EMPTY_ADVICE = 'Nothing differs between the revisions compared, so nothing was scored: this is not a pass. On a pull request, call again with base and head set to its revisions.';
+
+// Why a call's revisions cannot be used, or null.
+function revisionsRefused(scope, a) {
+  const bad = ['base', 'head'].find((k) => a[k] !== undefined && !(typeof a[k] === 'string' && REVISION.test(a[k])));
+  if (bad) return `${bad} is a revision: a branch, tag or commit id, at most 200 characters, with no space and no leading dash.`;
+  const given = a.base !== undefined || a.head !== undefined;
+  return given && (scope !== 'pr' || a.base === undefined) ? 'base and head score a pull request: give base, and head unless the working tree is the head, with scope pr.' : null;
+}
+
+// The revisions and files a change scope compared, so an empty comparison cannot pass for a clean one.
+const comparedOf = (r) => (r.changed ? { compared: { from: r.from, to: r.to, ...r.revisions, changed_files: r.changed.count, files: r.changed.files.slice(0, 20) } } : {});
+
+// Which checks did not run, each once, with the reason and message of its first skip. A skipped check is advice and never changes ok.
+function coverageOf(warnings = []) {
+  const skipped = new Map();
+  for (const w of warnings) if (w.rule === 'check-skipped' && !skipped.has(w.name)) skipped.set(w.name, { check: w.name, reason: w.reason, message: w.message });
+  return { complete: skipped.size === 0, skipped: [...skipped.values()] };
+}
+
 function qualityTool(ctx, a) {
   const scope = a.scope ?? 'pr';
   if (!SCOPES.includes(scope)) return textResult(`scope is one of ${SCOPES.join(', ')}.`, true);
-  const r = runQuality(ctx.root, { scope, env: ctx.env });
+  const refused = revisionsRefused(scope, a);
+  if (refused) return textResult(refused, true);
+  const r = runQuality(ctx.root, { scope, base: a.base, head: a.head, env: ctx.env });
   if (r.timed_out) return textResult({ ok: false, scope, error: r.error, advice: 'Tell the user the gate ran out of time on this change, and that a longer quality.timeout_seconds in their own config gives it more. It is not a pass. Do not change code for it.' }, true);
   if (r.error) return textResult(r.error, true);
   const worst = CHANGE_SCOPES.includes(scope) ? {} : { most_complex: r.summary.most_complex.slice(0, 5), most_findings: r.summary.most_findings.slice(0, 5) };
   const ignored = r.ignored_config ? { ignored_config: r.ignored_config } : {};
   const advice = r.warnings?.length ? { warnings: describeAll(r.warnings, scope) } : {};
   const notScored = { ...(r.skipped?.length ? { skipped: r.skipped.length } : {}), ...(r.uncovered?.length ? { uncovered: r.uncovered.length } : {}) };
-  return textResult({ ok: r.ok, scope, failures: describeAll(r.violations, scope), ...advice, scored: r.scored, unanalyzed: r.unanalyzed.length, ...notScored, ...worst, ...ignored, advice: r.ok ? QUALITY_PASS : QUALITY_ADVICE });
+  const compared = comparedOf(r);
+  const empty = r.changed?.count === 0;
+  return textResult({ ok: r.ok, ...(empty ? { complete: false } : {}), scope, failures: describeAll(r.violations, scope), ...advice, coverage: coverageOf(r.warnings), scored: r.scored, unanalyzed: r.unanalyzed.length, ...notScored, ...worst, ...compared, ...ignored, advice: empty ? EMPTY_ADVICE : r.ok ? QUALITY_PASS : QUALITY_ADVICE });
 }
 
 function reviewAdvice(plan) {

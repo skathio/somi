@@ -44,11 +44,11 @@ function corpusOf(cells) {
   return found.length === 1 ? found[0] : null;
 }
 
-// One table row of a record as { rule, corpus, shares }, or null when it names no new check or no single corpus.
-function rowOf(line) {
+// One table row of a record as { rule, corpus, shares }, or null when it names none of the checks or no single corpus.
+function rowOf(line, checks = NEW_CHECKS) {
   if (!line.trim().startsWith('|')) return null;
   const cells = line.split('|').slice(1, -1);
-  const at = cells.findIndex((c) => Object.hasOwn(NEW_CHECKS, ruleOf(c) ?? ''));
+  const at = cells.findIndex((c) => Object.hasOwn(checks, ruleOf(c) ?? ''));
   if (at < 0) return null;
   const rest = cells.slice(at + 1);
   const corpus = corpusOf(rest);
@@ -56,7 +56,7 @@ function rowOf(line) {
   return corpus ? { rule: ruleOf(cells[at]), corpus, shares } : null;
 }
 
-const rowsIn = (text) => text.split('\n').map(rowOf).filter(Boolean);
+const rowsIn = (text) => text.split('\n').map((line) => rowOf(line)).filter(Boolean);
 
 function newRecords() {
   return fs.readdirSync(RECORDS).filter((f) => f.endsWith('.md') && !EARLIER_RECORDS.has(f))
@@ -123,4 +123,18 @@ test('no new check is dropped: every one is still produced by the gate', () => {
   const dir = path.join(REPO, 'scripts', 'lib', 'quality');
   const source = fs.readdirSync(dir).filter((f) => f.endsWith('.mjs')).map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
   for (const rule of Object.keys(NEW_CHECKS)) assert.ok(source.includes(`'${rule}'`), `${rule} is still in the gate`);
+});
+
+// The disguise and test-size checks, calibrated in a record of their own after the 5.5.0 one.
+const DELIVER_CHECKS = Object.freeze({ 'disguised-condition': ['js'], 'single-item-chain': ['js'], 'test-heavy-change': ALL, 'test-files-added': ALL });
+
+test('the disguise and test-size checks fail or advise as their own record\'s shares say', () => {
+  const text = fs.readFileSync(path.join(RECORDS, 'calibration-2026-12-deliver.md'), 'utf8');
+  const rows = text.split('\n').map((line) => rowOf(line, DELIVER_CHECKS)).filter(Boolean);
+  for (const [rule, corpora] of Object.entries(DELIVER_CHECKS)) {
+    const mine = rows.filter((r) => r.rule === rule);
+    assert.deepEqual(mine.map((r) => r.corpus).sort(), [...corpora].sort(), `${rule} has one row per corpus`);
+    const place = mine.every(atMost5) ? 'fails' : 'advises';
+    for (const corpus of corpora) for (const language of CORPUS_LANGUAGES[corpus]) assert.equal(placeOf(rule, language), place, `${rule} in ${language}`);
+  }
 });

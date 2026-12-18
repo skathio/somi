@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { App, NAV } from '../src/App';
 import { Rich } from '../src/components/ui';
-import { FACTS } from '../src/lib/facts';
+import { ROADMAP, type RoadmapEntry } from '../src/content/roadmap';
+import { changelogUrl, FACTS, formatDate, formatSpan, releaseDate } from '../src/lib/facts';
 
 const html = renderToString(<App />);
 const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
@@ -46,6 +47,55 @@ describe('the rendered page', () => {
     const local = [...html.matchAll(/<a\b[^>]*\shref="(\/[^"]*)"/g)].map((m) => m[1]);
     expect(local).toContain('/somi/docs/BENCHMARK.html');
     for (const href of local) expect(href).toMatch(/^\/somi\/docs\//);
+  });
+});
+
+describe('the roadmap section', () => {
+  const section = html.match(/<section id="roadmap"[\s\S]*?<\/section>/)![0];
+  const eras = section.split(/(?=<li class="grid )/).slice(1);
+  const newestFirst = [...ROADMAP.eras].reverse();
+  const current = ROADMAP.eras.at(-1)!.entries.at(-1)!;
+  const rich = (text: string) => renderToString(<Rich text={text} />);
+  const textOf = (markup: string) => markup.replace(/<[^>]+>/g, '');
+  const foldedOf = (era: string) => era.match(/<details\b[\s\S]*?<\/details>/)![0];
+
+  function expectEntry(markup: string, e: RoadmapEntry) {
+    for (const part of [formatDate(releaseDate(e.version)), rich(e.title), rich(e.body)]) expect(markup, e.version).toContain(part);
+    const link = markup.match(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/)!;
+    expect(link[1]).toBe(changelogUrl(e.version));
+    expect(textOf(link[2])).toBe(`${e.label ?? e.version} in the CHANGELOG`);
+  }
+
+  it('has one row per era, newest first, with its versions, dates, name and summary', () => {
+    expect(eras).toHaveLength(newestFirst.length);
+    const ranges = eras.map((era) => textOf(era.match(/<p class="font-mono[^>]*>.*?<\/p>/)![0]));
+    expect(ranges.slice(-4)).toEqual(['5.x', '4.x', '1.x–3.x', '0.x']);
+    eras.forEach((era, i) => {
+      const { label, summary, entries } = newestFirst[i];
+      const covered = entries.flatMap((e) => e.covers);
+      const dates = formatSpan(releaseDate(covered[0]), releaseDate(covered.at(-1)!));
+      for (const part of [dates, `>${label}</h3>`, rich(summary)]) expect(era, label).toContain(part);
+    });
+  });
+
+  it('shows the current release open in its own era, and nowhere else', () => {
+    const open = eras[0].slice(0, eras[0].indexOf('<details'));
+    expect(open).toContain('>Current release<');
+    expectEntry(open.slice(open.indexOf('>Current release<')), current);
+    expect(section.split(changelogUrl(current.version))).toHaveLength(2);
+    expect(section.split('>Current release<')).toHaveLength(2);
+  });
+
+  it('folds every other release under its era, closed, newest first, one row each', () => {
+    eras.forEach((era, i) => {
+      const folded = foldedOf(era);
+      const entries = newestFirst[i].entries.filter((e) => e !== current).reverse();
+      expect(folded.match(/<details\b[^>]*>/)![0]).not.toMatch(/\sopen\b/);
+      expect(textOf(folded.match(/<summary\b[\s\S]*?<\/summary>/)![0])).toMatch(new RegExp(`^${entries.length} (earlier )?versions? in `));
+      const rows = folded.match(/<li\b[\s\S]*?<\/li>/g)!;
+      expect(rows).toHaveLength(entries.length);
+      entries.forEach((e, j) => expectEntry(rows[j], e));
+    });
   });
 });
 

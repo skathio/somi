@@ -92,6 +92,10 @@ A check with a threshold has one value per level, given as strict / standard / r
 | `async-void` | C# | fails | — |
 | `inheritance-depth` | JavaScript, TypeScript, Python, C# | fails | `design.inheritance_depth` 5 / 7 / 7 |
 | `no-test-change` | JavaScript, TypeScript, Python, C# | fails | `change.untested_lines` 300 / 400 / 400 |
+| `test-heavy-change` | JavaScript, TypeScript, Python, C# | advice | `change.test_ratio` 3 / 4 / 6 |
+| `test-files-added` | JavaScript, TypeScript, Python, C# | advice | `change.test_files_added` 2 / 3 / 5 |
+| `disguised-condition` | JavaScript, TypeScript | fails | — |
+| `single-item-chain` | JavaScript, TypeScript | fails | — |
 | `css-duplicate-property` | CSS | fails | — |
 | `css-duplicate-selector` | CSS | fails | — |
 | `css-empty-block` | CSS | advice | — |
@@ -128,7 +132,7 @@ A check with a threshold has one value per level, given as strict / standard / r
 | `co-change` | JavaScript, TypeScript, Python, C# | advice | `history.co_change_support` 3 / 4 / 5, `history.co_change_confidence_percent` 90 / 93 / 99 |
 | `uncovered-added-lines` | every language, with a coverage report | advice | — |
 
-`hotspot` and `co-change` read at most the last 1,000 commits. When the history is shallow or missing, the gate says in its warnings that they were skipped, and they fail nothing. `uncovered-added-lines` runs only when the project has an `lcov.info` or `coverage.xml`, and is silent otherwise. It looks for one at the project's root and in each folder above a changed file, directly or in a `coverage/` folder there, so a package of a monorepo is read from its own report.
+`hotspot` and `co-change` read at most the last 1,000 commits, back from the merge base at pr and commit scope and from the head at repo scope. Full history is not required: a shallow clone runs them when it holds 1,001 commits from there, or a history that ends at its first commit, as `git fetch --deepen=1001 origin <base>` gives a CI or cloud checkout. When the window reaches a shallow boundary, the clone is partial, there is no history, or the window cannot be read, the gate says in its warnings that they were skipped, with a `reason` (`shallow`, `partial`, `no-history` or `unreadable`), and they fail nothing; a stale or unreadable coverage report is `coverage-report`. `somi_quality` lists the skips as `coverage: { complete, skipped: [{ check, reason, message }] }`, `complete` true only when no check was skipped, as [Hosts](hosts.md#the-history-window) describes. `uncovered-added-lines` runs only when the project has an `lcov.info` or `coverage.xml`, and is silent otherwise. It looks for one at the project's root and in each folder above a changed file, directly or in a `coverage/` folder there, so a package of a monorepo is read from its own report.
 
 5.5.0 also widens checks that were there before: `log-only-catch` reads a C# catch that only logs, a C# `params` parameter is counted once, a new `#pragma warning disable` or `[SuppressMessage]` in C# and a new `@SuppressWarnings` or `# pylint: skip-file` count as suppressions, `unused-import` reads JavaScript and TypeScript, `unused-binding` reads Python and C#, and the `repo` report gives the risk profile of the codebase.
 

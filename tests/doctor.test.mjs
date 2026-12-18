@@ -106,3 +106,44 @@ test('the extension points at a module that exists and exports the entry', async
   assert.equal(typeof lib.registerCopilotWorkflows, 'function');
   assert.match(copilotExtension(REPO), /from '@github\/copilot-sdk\/extension'/);
 });
+
+test('on claude the advisor is reported, the last settings file that sets it wins, and with none the high model is suggested', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'somi-doctor-advisor-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const none = doctor(results(blocked, blocked));
+  assert.equal(none.advisor, null);
+  assert.equal(none.warnings.filter((w) => w.includes('/advisor opus')).length, 1);
+  assert.equal(none.verdict, 'PASS', 'the advisor is advice only');
+  fs.mkdirSync(path.join(dir, '.claude'));
+  fs.writeFileSync(path.join(dir, '.claude', 'settings.json'), JSON.stringify({ advisorModel: 'sonnet' }));
+  fs.writeFileSync(path.join(dir, '.claude', 'settings.local.json'), JSON.stringify({ advisorModel: 'opus' }));
+  const set = doctor(results(blocked, blocked), { root: dir });
+  assert.equal(set.advisor, 'opus');
+  assert.ok(!set.warnings.some((w) => w.includes('/advisor')));
+  assert.equal(doctor(results(blocked, blocked), { root: dir, env: { CLAUDE_CODE_DISABLE_ADVISOR_TOOL: '1' } }).advisor, 'disabled');
+  assert.equal(Object.hasOwn(doctor(results(blocked, blocked), { host: 'copilot' }), 'advisor'), false);
+});
+
+function advisorOf(t, { user, project }) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'somi-doctor-advisor-value-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const home = path.join(dir, 'home');
+  const root = path.join(dir, 'repo');
+  for (const [file, body] of [[path.join(home, '.claude', 'settings.json'), user], [path.join(root, '.claude', 'settings.json'), project]]) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    if (body !== undefined) fs.writeFileSync(file, typeof body === 'string' ? body : JSON.stringify(body));
+  }
+  return runDoctor({ root, home, host: 'claude', platform: 'linux', env: {}, exec: () => ({ status: 1 }), removeFile: () => {} }).advisor;
+}
+
+test('an advisorModel that is empty, not a string or in an unreadable file is no advisor, and an earlier file then still counts', (t) => {
+  for (const advisorModel of ['', 42, null, ['opus']]) assert.equal(advisorOf(t, { user: { advisorModel } }), null, JSON.stringify(advisorModel));
+  assert.equal(advisorOf(t, { user: { advisorModel: 'opus' }, project: '{ not json' }), 'opus');
+});
+
+test('advisorModel is cut to 100 characters, and never leaves half of a two-unit character', (t) => {
+  const pair = '\u{1F600}';
+  assert.equal(advisorOf(t, { user: { advisorModel: 'a'.repeat(101) } }), 'a'.repeat(100));
+  assert.equal(advisorOf(t, { user: { advisorModel: `${'a'.repeat(99)}${pair}` } }), 'a'.repeat(99));
+  assert.equal(advisorOf(t, { user: { advisorModel: `${'a'.repeat(98)}${pair}b` } }), `${'a'.repeat(98)}${pair}`);
+});
