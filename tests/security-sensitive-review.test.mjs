@@ -54,7 +54,8 @@ async function runWorkflow({ seats, firstReview, sensitive }) {
   const agent = async (prompt, opts = {}) => {
     const props = opts.schema?.properties ?? {};
     if (opts.agentType) { reviewers.push({ agent: opts.agentType, model: opts.model, brief: String(prompt) }); return answers.shift() ?? { verdict: 'approve', findings: [] }; }
-    if (props.ran) { const listed = [...String(prompt).matchAll(/^\d+\. (.+)$/gm)].map((m) => m[1]); commands.push(...listed); return { ran: listed.map(() => ({ exit: 0 })), review: plan }; }
+    if (props.ran) { const listed = [...String(prompt).matchAll(/^\d+\. (.+)$/gm)].map((m) => m[1]); commands.push(...listed); return { ran: listed.map(() => ({ exit: 0 })) }; }
+    if (props.needed) { commands.push(String(prompt).match(/`([^`]+)`/)[1]); return plan; }
     if (props.milestones) return { milestones: [{ title: 'Only', scope: 'All.' }], files: [], test_command: 'npm test' };
     if (props.status) return { status: 'done', summary: 'built', left: [], tests_command: 'node --test t.mjs' };
     return null;

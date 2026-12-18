@@ -15,8 +15,8 @@ you talk to one agent, on the medium tier, the same as a bare agent
   -> large work: it does it too, on medium, and tells you that /somi-deliver runs it in stages
   -> /somi-brief <feature>: it reads the code, asks you only what the code cannot settle, and saves a brief of
        numbered requirements, decisions and scope, with whether /somi-deliver or plain SoMi should build it
-  -> /somi-deliver <work or ticket>: a plan of milestones, and for each one a build that writes tests first and
-       a check, with one rebuild on high if the check fails; then the reviews the diff needs, at most one fix for
+  -> /somi-deliver <work or ticket>: a plan of milestones, and for each one tests written from the request, a
+       build that makes them pass and a check, with one rebuild on high if the check fails; then the reviews the diff needs, at most one fix for
        a blocking finding, and a final check, run in code through to the end; a blocked or unfinished milestone
        stops it and comes back to you
   -> the diff touches a security sink: the security reviewer runs on medium, or on high when you ask for a

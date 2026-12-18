@@ -44,7 +44,7 @@ On Claude Code each one also answers to its namespaced name, such as `/somi:somi
 
 ## /somi-deliver
 
-`/somi-deliver <the work, or a ticket>` runs the work as SoMi's staged workflow: a plan of milestones, a build that writes tests first and a check for each, then a review, at most one fix and a final check, each step on its tier, through to the end. It calls `somi_route` with `staged` true. With no text after it, it builds the brief `/somi-brief` saved. Only you can start it. On Copilot it needs `/experimental`. See [Workflows](workflows.md#running-work-in-stages-with-somi-deliver).
+`/somi-deliver <the work, or a ticket>` runs the work as SoMi's staged workflow: a plan of milestones, and for each one tests written from the request, a build that makes them pass and a check, then a review, at most one fix and a final check, each step on its tier, through to the end. It calls `somi_route` with `staged` true. With no text after it, it builds the brief `/somi-brief` saved. Only you can start it. On Copilot it needs `/experimental`. See [Workflows](workflows.md#running-work-in-stages-with-somi-deliver).
 
 ## /somi-review
 

@@ -12,9 +12,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ### Breaking changes
 
-- **`/somi-deliver` runs plan, build, check, review, at most one fix, and a final check.** The plan is one agent on medium that also runs the suite once; each milestone's build on medium writes its tests before any source file; the check passes only when every command exits 0; a failed check gets one rebuild on high and one more check; the review runs exactly the reviewers `somi_review` names; a Blocker or blocking Major gets one fix on medium, then the final check and one more review. Minor and Nit findings come back as notes. Each step runs at most once. These stages are removed, with everything only they used:
+- **`/somi-deliver` runs plan, tests, build, check, review, at most one fix, and a final check.** The plan is one agent on medium that also runs the suite once; each milestone's tests are written on medium by an agent that does not build it, and the build on medium makes them pass; the check passes only when every command exits 0, and the review plan comes from a relay of its own, so what the project's tests print cannot change it; a failed check gets one rebuild on high and one more check; the review runs exactly the reviewers `somi_review` names; a Blocker or blocking Major gets one fix on medium, then the final check and one more review. Minor and Nit findings come back as notes. Each step runs at most once. These stages are removed, with everything only they used:
   - the scout, and check the handoff;
-  - the separate rules stage and its frozen rule files: keep, compare, audit, judge and repair;
+  - the frozen rule files and their keep, compare, audit, judge and repair stages;
   - the trace, and close open lines on high;
   - enumerate, harden, check decisions, check safe verdicts and apply defences;
   - check repro;
@@ -40,7 +40,7 @@ These come from a rule-by-rule audit of the quality gate on 1,010 commits of kno
 - **`degenerate-override`** leaves out an empty override that has a comment saying why. **`override-arity`** no longer fires on a JavaScript override that takes fewer parameters than its base.
 - **`contract-changed`** no longer counts a name as removed when the module still offers it: re-exported (`export { a } from`, `export * from`), decorated, imported at the top of a Python module, or assigned at its top level.
 - **`cycle`** no longer fires when a change puts a new file inside an import loop that was already there. An import that only adds an edge inside an existing loop is no longer reported at all; it was `cycle-grown` advice.
-- **`clone` and `repeated-short-copy`** no longer fire when one edit is made across copies that were already there. A copy counts as already there only when both of its ends sit where a copy between the same two files was before, so a new copy that replaces an old one, or grows it, still fails.
+- **`clone` and `repeated-short-copy`** no longer fire when one edit is made across copies that were already there. A copy counts as already there only when it spans as many old lines as it has, and both of its ends sit where a copy between the same two files was before, so a new copy that replaces an old one, grows it, or is inserted alike into copies already there, still fails.
 - **`suppression`** accepts a C# `#pragma warning disable` whose reason is a comment ending on the line just above it.
 - **`unused-import`** honours a `# noqa` inside the parentheses of a multi-line Python import.
 

@@ -179,7 +179,7 @@
           "label": "6.0",
           "covers": ["6.0.0"],
           "title": "A lean workflow and a gate that pays",
-          "body": "`/somi-deliver` plans, builds tests first, checks and reviews once, and the gate drops 26 rules that failed good changes."
+          "body": "`/somi-deliver` plans, writes tests first, builds, checks and reviews once, and the gate drops 26 rules that failed good changes."
         }
       ]
     }

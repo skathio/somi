@@ -5,6 +5,7 @@
 // lines is not enough. A copy is reported where the change added it, when the change raised how often it occurs. Copies are compared
 // in product code only, as clones are.
 
+import { placeInOld } from './clones.mjs';
 import { overlaps } from './findings.mjs';
 import { DEFAULT_LIMITS } from './limits.mjs';
 
@@ -27,14 +28,15 @@ function merged(found) {
 }
 
 // Whether `o`, a window in a touched file, stood where a window was before the change that already occurred `copies` times or more: an
-// edit to a copy that was already repeated, such as one rewrite made across its copies, keeps their number and makes none. The window
-// is placed by the nearest line at or above its end that the change did not add, through `toOld`, the file's map from new lines to old,
-// since a rewrite can change every line of the window itself.
+// edit to a copy that was already repeated, such as one rewrite made across its copies, keeps their number and makes none. The window is
+// placed in the old file through `toOld`, the file's map from new lines to old, by placeInOld, since a rewrite can change every line of
+// the window itself. A window that spans fewer old lines than it has holds lines the change inserted, so it is a new copy.
 function editedCopy({ o, toOld, old, was, copies }) {
-  const line = [...Array(o.end).keys()].map((i) => o.end - i).find((l) => toOld?.(l) != null);
-  if (line === undefined || !old) return false;
-  const start = toOld(line) - (line - o.line);
-  const w = old.find((x) => x.line === start);
+  if (!toOld || !old) return false;
+  const lines = o.end - o.line + 1;
+  const span = placeInOld(toOld)(o.line, lines);
+  if (span.lines < lines) return false;
+  const w = old.find((x) => x.line === span.line);
   return Boolean(w) && (was.get(w.key)?.length ?? 0) >= copies;
 }
 

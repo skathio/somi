@@ -290,6 +290,30 @@ test('an old export whose body alone the change edited is not an unused export, 
   }, base), ['src/lib.js']);
 });
 
+// Two more functions long enough to be copies, unlike the others and each other in every line.
+const THIRD = (name) => `export async function ${name}(store, key, retries) {\n  let attempt = 0;\n  try {\n    switch (key.type) {\n      case 'one': return await store.get(key.id);\n      case 'many': return (await store.list(key.ids)).filter(Boolean);\n      default: break;\n    }\n    do {\n      attempt++;\n      const hit = await store.find({ id: key.id, deep: attempt > 1 });\n      if (hit?.value !== undefined) return hit.value ?? null;\n    } while (attempt < retries);\n  } catch (err) {\n    throw new Error(\`lookup failed: \${err.message}\`);\n  } finally {\n    store.release?.(key);\n  }\n  return null;\n}\n`;
+const WALKER = (name) => `export function ${name}(tree, depth = 0) {\n  const seen = new Set();\n  const walk = (node, level) => {\n    if (!node || seen.has(node) || level > depth) return 0;\n    seen.add(node);\n    let count = node.children?.length ?? 0;\n    for (const child of node.children ?? []) count += walk(child, level + 1);\n    return count * (node.weight || 1);\n  };\n  return Object.entries(tree).reduce((total, [, root]) => total + walk(root, 0), 0);\n}\n`;
+
+test('a new function inserted alike into two files that already shared copies is a new copy, and fails', async (t) => {
+  const rest = (n) => `${OTHER_COPY(`${n}Other`)}\n${THIRD(`${n}Third`)}`;
+  const r = repo(t, { 'src/a.js': `${COPYABLE('a', '==')}\n${rest('a')}`, 'src/b.js': `${COPYABLE('b', '==')}\n${rest('b')}` });
+  for (const n of ['a', 'b']) r.write(`src/${n}.js`, `${COPYABLE(n, '==')}\n${WALKER(`${n}Added`)}\n${rest(n)}`);
+  const clones = (await gate(r)).violations.filter((v) => v.rule === 'clone');
+  assert.deepEqual(clones.map((c) => c.line), [9], 'the inserted function, placed in the old files, spans no old line');
+});
+
+test('a function of six lines added alike above a short copy three files already held is a new short copy, and fails', async (t) => {
+  const held = ['const total = cart.items.reduce((sum, item) => sum + item.price * item.count, 0);', 'const tax = Math.round(total * rates.tax * 100) / 100;', 'const shipping = total > rates.free ? 0 : rates.shipping;', 'const discount = cart.coupon ? Math.min(cart.coupon.amount, total) : 0;', 'const grand = total + tax + shipping - discount;', 'return { total, tax, shipping, grand };'];
+  const added = ['const seen = new Set(cart.items.map((item) => item.sku));', 'if (seen.size !== cart.items.length) throw new Error(`duplicate sku in ${cart.id}`);', 'const stale = cart.items.filter((item) => item.updatedAt < rates.since);', 'if (stale.length > 0) cart.warnings.push({ kind: "stale", skus: stale.map((i) => i.sku) });', 'const heavy = cart.items.some((item) => item.weight * item.count > rates.maxWeight);', 'if (heavy) cart.warnings.push({ kind: "heavy", limit: rates.maxWeight });'];
+  const fn = (name, body) => `export function ${name}(cart, rates) {\n${body.map((l) => `  ${l}`).join('\n')}\n}\n`;
+  const first = (n) => `export const name${n} = '${n}';\n`;
+  const names = ['a', 'b', 'c'];
+  const r = repo(t, Object.fromEntries(names.map((n) => [`src/${n}.js`, `${first(n)}\n${fn(`price${n}`, held)}`])));
+  for (const n of names) r.write(`src/${n}.js`, `${first(n)}\n${fn(`check${n}`, added)}\n${fn(`price${n}`, held)}`);
+  const files = (await gate(r)).violations.filter((v) => v.rule === 'repeated-short-copy').map((v) => v.file).sort();
+  assert.deepEqual(files, ['src/a.js', 'src/b.js', 'src/c.js']);
+});
+
 test('a paste that grows a copy two files already shared is a new copy', async (t) => {
   const r = repo(t, { 'src/a.js': COPYABLE('a', '=='), 'src/b.js': `${COPYABLE('b', '==')}\n${OTHER_COPY('bOther')}` });
   r.write('src/a.js', `${COPYABLE('a', '==')}\n${OTHER_COPY('aOther')}`);

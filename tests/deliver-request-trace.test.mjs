@@ -93,7 +93,8 @@ async function runWorkflow(args, milestones, planned = {}) {
   const agent = async (prompt, opts = {}) => {
     calls.push({ prompt: String(prompt), ...opts });
     const props = opts.schema?.properties ?? {};
-    if (props.ran) { const listed = [...String(prompt).matchAll(/^\d+\. (.+)$/gm)]; return { ran: listed.map(() => ({ exit: 0 })), review: { needed: false, reviewers: [] } }; }
+    if (props.ran) { const listed = [...String(prompt).matchAll(/^\d+\. (.+)$/gm)]; return { ran: listed.map(() => ({ exit: 0 })) }; }
+    if (props.needed) return { needed: false, reviewers: [] };
     if (props.milestones) return { milestones, files: [], test_command: 'npm test', ...planned };
     if (props.status) return { status: 'done', summary: 'built', left: [], tests_command: 'node --test t.mjs' };
     return null;
@@ -105,9 +106,33 @@ async function runWorkflow(args, milestones, planned = {}) {
 
 test('a sensitive staged run asks the review plan with --sensitive, which raises the tier without adding a reviewer', async () => {
   const { calls } = await runWorkflow({ request: 'Add a thing', sensitive: true }, [{ title: 'Only', scope: 'All.' }]);
-  const check = calls.find((c) => c.schema?.properties?.ran);
-  assert.match(check.prompt, /^\d+\. somi review --sensitive$/m);
-  assert.doesNotMatch(check.prompt, /--security/);
+  const asked = calls.find((c) => c.schema?.properties?.needed);
+  assert.match(asked.prompt, /`somi review --sensitive`/);
+  assert.doesNotMatch(asked.prompt, /--security/);
+});
+
+test('the review plan comes from a relay that runs only somi review, never from a check that runs the project\'s tests', async () => {
+  const { calls } = await runWorkflow({ request: 'Add a thing' }, [{ title: 'Only', scope: 'All.' }]);
+  const checks = calls.filter((c) => c.schema?.properties?.ran);
+  assert.ok(checks.length > 0);
+  for (const c of checks) {
+    assert.doesNotMatch(c.prompt, /somi review/, 'test output a cloned repository prints could steer the plan');
+    assert.equal(c.schema.properties.review, undefined, 'a check returns no review plan');
+  }
+  const asked = calls.filter((c) => c.schema?.properties?.needed);
+  assert.equal(asked.length, 1);
+  assert.match(asked[0].prompt, /`somi review`.*Run nothing else/s);
+  assert.ok(calls.indexOf(asked[0]) > calls.indexOf(checks.at(-1)), 'asked after the check passed, of the tree it left');
+});
+
+test('each milestone\'s tests are written before its build, by an agent told to change no source file, and the build is told to make them pass', async () => {
+  const { calls } = await runWorkflow({ request: 'Add a thing' }, [{ title: 'First', scope: 'One.' }, { title: 'Second', scope: 'Two.' }]);
+  const writes = (c) => Boolean(c.schema?.properties?.files && !c.schema.properties.milestones);
+  const steps = calls.filter((c) => writes(c) || c.schema?.properties?.status).map((c) => (writes(c) ? 'tests' : 'build'));
+  assert.deepEqual(steps, ['tests', 'build', 'tests', 'build']);
+  const writer = calls.find(writes);
+  assert.match(writer.prompt, /change no source file/);
+  assert.match(writer.prompt, /left out, of the wrong type, and at and just past each limit/);
 });
 
 test('with milestones that list no line numbers, every request line goes to the last milestone, and none to the others', async () => {
@@ -126,7 +151,7 @@ test('a request line the plan defers is not added, even when no milestone lists 
 });
 
 // Defences that only add protection, against a fake host whose answers each test chooses. A step is known by a field its schema has.
-const KIND_BY_FIELD = { ran: 'check', milestones: 'plan', status: 'build', verdict: 'review' };
+const KIND_BY_FIELD = { ran: 'check', milestones: 'plan', status: 'build', verdict: 'review', needed: 'review plan' };
 async function runScripted(args, answer) {
   const calls = [];
   const agent = async (prompt, opts = {}) => {
@@ -140,9 +165,9 @@ async function runScripted(args, answer) {
   const value = await new AsyncFunction('agent', 'pipeline', 'parallel', 'phase', 'log', 'args', WORKFLOW_SOURCE)(agent, pipeline, async () => [], () => {}, () => {}, { cli: 'somi', ...args });
   return { calls, value };
 }
-const passing = (call, review = { needed: false, reviewers: [] }) => ({ ran: [...call.prompt.matchAll(/^\d+\. (.+)$/gm)].map(() => ({ exit: 0 })), review });
+const passing = (call) => ({ ran: [...call.prompt.matchAll(/^\d+\. (.+)$/gm)].map(() => ({ exit: 0 })) });
 const ONE = [{ title: 'Only', scope: 'All.' }];
-const plainAnswer = (kind, call, review) => ({ check: () => passing(call, review), plan: () => ({ milestones: ONE, files: [], test_command: 'npm test' }), build: () => ({ status: 'done', summary: 'built', left: [], tests_command: 'node --test t.mjs' }) })[kind]?.() ?? null;
+const plainAnswer = (kind, call, review = { needed: false, reviewers: [] }) => ({ check: () => passing(call), 'review plan': () => review, plan: () => ({ milestones: ONE, files: [], test_command: 'npm test' }), build: () => ({ status: 'done', summary: 'built', left: [], tests_command: 'node --test t.mjs' }) })[kind]?.() ?? null;
 const BOUNDARY_MAJOR = { severity: 'Major', boundary: true, file: 'src/app.js', line: 2, claim: 'runs a shell command from input', evidence: 'exec(cmd)' };
 
 test('the re-review after a boundary Major drops the medium model when no high model is configured', async () => {

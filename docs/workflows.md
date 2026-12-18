@@ -8,7 +8,7 @@ you talk to one agent, on the medium tier, the same as a bare agent
   -> a small, clear change: it does it, as a bare agent would
   -> a ticket, large work, or a request that fits no obvious workflow: it asks somi_route once
   -> /somi-brief <feature>: a brief of numbered requirements, decisions and scope
-  -> /somi-deliver <work or ticket>: a plan, each milestone built tests-first and checked, one review and at most one fix
+  -> /somi-deliver <work or ticket>: a plan, each milestone's tests written first, then built and checked, one review and at most one fix
   -> a turn that changed code ends: the quality gate runs, and the diff decides if a review is due
   -> somi_pr: refuses clean text for a change that needed a review and has none, or that fails the quality gate
 ```
@@ -36,11 +36,12 @@ A brief holds at most 200 lines, 16 KB and 40 requirements. SoMi refuses to save
 `/somi-deliver <work or ticket>` runs large work as SoMi's staged workflow. Only you can start it. Typed with nothing after it, it builds the open brief. The steps run in code, so each one gets its tier and none can be skipped or repeated:
 
 1. **Plan:** one agent on medium reads the request, or the open brief, lists the files to change, and runs the project's whole test suite once to return its command. It keeps to one milestone unless it estimates more than 400 changed lines or the request names stages; then it makes at most 8, each naming the request lines it covers. A request line no milestone covers, and that the request does not defer, is added to the last one.
-2. **Build:** for each milestone in turn, one agent on medium first writes tests for each request line the milestone covers, including each new input left out, of the wrong type, and at and just past each limit the request states, then writes the code and runs the tests. It returns `done` or `blocked`, what it left undone, and the command that runs only its tests. Milestones run one after another, so no two agents write at once.
-3. **Check:** a relay on low runs the milestone's tests, the project's suite and `somi quality --scope pr`, and reports each command's exit code. The check passes only when every exit code is 0. A failed check gets one rebuild on high, given the failures, and the check runs once more.
-4. **Review:** `somi_review` says which reviewers the diff needs, and exactly those run, each with the brief it returns. When none is needed, no reviewer runs.
-5. **Fix:** a Blocker, or a Major that the review policy counts as blocking, gets one fix on medium. Minor and Nit findings, and an approve or approve-with-comments verdict, get no fix: they come back to you as notes.
-6. **Final check:** after a fix, the tests, the suite and the quality gate run again, and the reviewers `somi_review` named read the change once more.
+2. **Tests:** for each milestone in turn, one agent on medium that does not build it writes tests for each rule the milestone's request lines state, including each new input left out, of the wrong type, and at and just past each limit the request states. It changes no source file. On the deliver benchmark, tests a builder wrote for itself missed a fifth of the reference's mutants that tests written apart killed.
+3. **Build:** one agent on medium makes those tests pass, changing a test only where it contradicts the request and saying so, and adds a test for any rule they miss. It returns `done` or `blocked`, what it left undone, and the command that runs only its tests. Milestones run one after another, so no two agents write at once.
+4. **Check:** a relay on low runs the milestone's tests, the project's suite and `somi quality --scope pr`, and reports each command's exit code. The check passes only when every exit code is 0. A failed check gets one rebuild on high, given the failures, and the check runs once more.
+5. **Review:** `somi_review` says which reviewers the diff needs, and exactly those run, each with the brief it returns. When none is needed, no reviewer runs. The plan comes from a relay on low that runs only `somi review`, never from the check, so what the project's tests print cannot change it.
+6. **Fix:** a Blocker, or a Major that the review policy counts as blocking, gets one fix on medium. Minor and Nit findings, and an approve or approve-with-comments verdict, get no fix: they come back to you as notes.
+7. **Final check:** after a fix, the tests, the suite and the quality gate run again, and the reviewers `somi_review` named read the change once more.
 
 Each of these runs at most once, so the run cannot loop. A second failed check, or a build that is blocked or leaves work undone, stops the run and returns the milestone, the failures and what was left to you. The run is done only when every milestone is built, the final check passes and no blocking finding is open.
 

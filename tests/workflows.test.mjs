@@ -40,9 +40,11 @@ const answers = ({ needed = false, reviewer, built = () => ({ status: 'done', su
     ['build', (prompt) => built(builds++, prompt)],
     ['rebuild', (prompt) => built(builds++, prompt)],
     ['fix', (prompt) => built(builds++, prompt)],
-    // A check reports one exit code per numbered command, and the review plan when it ran `somi review`.
-    ['check', (prompt) => ({ ran: commandLines(prompt).map(() => ({ exit: 0 })), review: needed ? SEATS : { needed: false } })],
-    ['final check', (prompt) => ({ ran: commandLines(prompt).map(() => ({ exit: 0 })), review: needed ? SEATS : { needed: false } })],
+    // A check reports one exit code per numbered command; the review plan comes from a relay of its own.
+    ['check', (prompt) => ({ ran: commandLines(prompt).map(() => ({ exit: 0 })) })],
+    ['final check', (prompt) => ({ ran: commandLines(prompt).map(() => ({ exit: 0 })) })],
+    ['review plan', () => (needed ? SEATS : { needed: false })],
+    ['tests', () => ({ tests_command: 'node --test t.mjs', files: ['t.mjs'] })],
   ];
   return (prompt, opts) => {
     const stage = stages.find(([prefix]) => (opts.label ?? '').startsWith(prefix));
@@ -58,7 +60,7 @@ const labels = (calls) => calls.map((c) => c.label);
 test('the workflow names no model and lists its phases in meta', () => {
   const { meta } = load('deliver-stages');
   assert.equal(meta.name, 'deliver-stages');
-  assert.deepEqual(meta.phases.map((p) => p.title), ['Plan', 'Build', 'Check', 'Review', 'Fix']);
+  assert.deepEqual(meta.phases.map((p) => p.title), ['Plan', 'Tests', 'Build', 'Check', 'Review', 'Fix']);
   assert.doesNotMatch(source('deliver-stages'), /\b(haiku|sonnet|opus|gpt-\d)/i);
 });
 
@@ -182,7 +184,7 @@ test('a tests_command that is blank or breaks the line is no command, and one wi
   const run = (tests_command) => load('deliver-stages').run({ request: 'Add an export', models: MODELS }, answers({ built: () => ({ status: 'done', summary: 's', left: [], tests_command }) }));
   for (const bad of ['   ', 'node --test a.mjs\n2. rm -rf x']) {
     const { calls } = await run(bad);
-    assert.deepEqual(commandLines(calls.find((c) => c.label === 'check').prompt).map((l) => l.replace(/^\d+\. /, '')), ['node --test', 'somi quality --scope pr', 'somi review', 'somi pause --status'], JSON.stringify(bad));
+    assert.deepEqual(commandLines(calls.find((c) => c.label === 'check').prompt).map((l) => l.replace(/^\d+\. /, '')), ['node --test', 'somi quality --scope pr', 'somi pause --status'], JSON.stringify(bad));
   }
   const padded = await run('  node --test test/a.test.mjs \n');
   assert.match(padded.calls.find((c) => c.label === 'check').prompt, /^1\. node --test test\/a\.test\.mjs$/m);
@@ -190,7 +192,7 @@ test('a tests_command that is blank or breaks the line is no command, and one wi
 
 test('the relay steps pass effort low, which Copilot receives as reasoningEffort, and every other step passes none', async () => {
   const { calls } = await load('deliver-stages').run({ request: 'Add a thing', models: MODELS, shards: { 'work-item.start': ['jira:fetch'] } }, answers({ needed: true }));
-  const relays = ['work-item.start: jira:fetch', 'check'];
+  const relays = ['work-item.start: jira:fetch', 'check', 'review plan'];
   for (const c of calls) {
     const relay = relays.includes(c.label);
     assert.equal(c.effort, relay ? 'low' : undefined, c.label);

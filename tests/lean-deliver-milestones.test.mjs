@@ -3,9 +3,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TIER_MODELS, SUITE_COMMAND, MILESTONE_TESTS_COMMAND, QUALITY_COMMAND_PART, FAILURE_MARK, milestonesOf, BUILT_DONE, commandsIn, scenario, runWorkflow, baseArgs, ofKind, countOf, failsWhen } from './lean-deliver-harness.mjs';
 
-test('a one-milestone run whose checks pass and that needs no review starts exactly three agents: plan, build and check', async () => {
+test('a one-milestone run whose checks pass and that needs no review starts exactly five agents: plan, tests, build, check and review plan', async () => {
   const { value, kinds } = await runWorkflow(baseArgs(), scenario());
-  assert.deepEqual(kinds, ['plan', 'build', 'check']);
+  assert.deepEqual(kinds, ['plan', 'tests', 'build', 'check', 'review-plan']);
   assert.equal(value.status, 'done');
 });
 
@@ -47,10 +47,17 @@ test('a request line that no milestone covers is added to the last milestone', a
   assert.ok(last > first, `the last builder is given the line on top of the request: ${first} vs ${last}`);
 });
 
-test('the build is told to write tests first, for an input left out, of the wrong type, and at and just past each limit', async () => {
+test('the tests are written first, for an input left out, of the wrong type, and at and just past each limit, and the build makes them pass', async () => {
   const { calls } = await runWorkflow(baseArgs(), scenario());
+  const writer = ofKind(calls, 'tests')[0].prompt;
+  for (const phrase of [/before anyone builds/i, /left out/i, /wrong type/i, /just past/i]) assert.match(writer, phrase);
+  assert.match(ofKind(calls, 'build')[0].prompt, /Make them pass/);
+});
+
+test('when no tests come back from the writer, the build is told to write them first, for the same cases', async () => {
+  const { calls } = await runWorkflow(baseArgs(), scenario({ tests: () => null }));
   const prompt = ofKind(calls, 'build')[0].prompt;
-  for (const phrase of [/before/i, /left out/i, /wrong type/i, /just past/i]) assert.match(prompt, phrase);
+  for (const phrase of [/before you change any source file/i, /left out/i, /wrong type/i, /just past/i]) assert.match(prompt, phrase);
 });
 
 test('a check passes only when every command it runs exits 0', async () => {
@@ -84,7 +91,7 @@ test('a failed check gets one rebuild on the high tier, given the failures, and 
   const builds = ofKind(calls, 'build');
   assert.deepEqual(builds.map((c) => c.model), [TIER_MODELS.medium, TIER_MODELS.high]);
   assert.ok(builds[1].prompt.includes(FAILURE_MARK));
-  assert.deepEqual(kinds.filter((k) => k !== 'reviewer'), ['plan', 'build', 'check', 'build', 'check']);
+  assert.deepEqual(kinds.filter((k) => k !== 'reviewer'), ['plan', 'tests', 'build', 'check', 'build', 'check', 'review-plan']);
   assert.equal(value.status, 'done');
 });
 

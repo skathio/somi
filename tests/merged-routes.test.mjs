@@ -72,7 +72,8 @@ function standIn(fixAnswer) {
   let reviews = 0;
   const numbered = (prompt) => [...prompt.matchAll(/^\s*\d+[.)]\s+.+$/gm)];
   const byField = [
-    ['ran', (prompt) => ({ ran: numbered(prompt).map(() => ({ exit: 0, output: 'ok' })), review: REVIEW_PLAN })],
+    ['ran', (prompt) => ({ ran: numbered(prompt).map(() => ({ exit: 0, output: 'ok' })) })],
+    ['needed', () => REVIEW_PLAN],
     ['milestones', () => PLANNED],
     ['status', (prompt, opts) => (/fix/i.test(String(opts.label ?? '')) ? fixAnswer : BUILT)],
   ];
