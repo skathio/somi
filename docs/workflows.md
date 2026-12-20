@@ -70,7 +70,7 @@ The same end-of-turn hook reads the real diff and says whether a review is due. 
 | Diff | Reviewer |
 |---|---|
 | A review signal, such as a schema change, weakened tests or a new dependency | The code reviewer, on medium |
-| A security signal, such as a sink, secrets, network or access control | The security reviewer, on medium, or on high when [something raises it](configuration.md#the-security-reviewers-tier), which also reviews the rest of the change |
+| A security signal, such as a sink, secrets, network or access control | The security reviewer, on medium, or on high when [something raises it](configuration.md#the-security-reviewers-tier), which also reviews the rest of the change. Code that breaks a line of the request is a Major; a protection the request does not mention never counts as one |
 
 When the diff touches a security sink, the security reviewer runs, and every fix stays in the conversation, on medium. A Blocker, or a Major with a boundary flag, a line and evidence, blocks the change. A Minor, a Nit, an unconfirmed Major or an approve-with-comments never does. After two passes, or when the same blocking finding comes back, the agent takes it to you. The full policy is in [the architecture](ARCHITECTURE.md#review-policy).
 
