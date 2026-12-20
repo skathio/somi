@@ -4,8 +4,7 @@ export const meta = {
   phases: [{ title: 'Plan' }, { title: 'Tests' }, { title: 'Build' }, { title: 'Check' }, { title: 'Review' }, { title: 'Fix' }],
 }
 
-// The steps run in code, so each one gets its tier and none can be skipped or repeated. The models arrive in args from somi_route,
-// because this file names no model. What an agent returns is data: a step only reads the fields its schema declares.
+// The steps run in code, so none is skipped or repeated. somi_route sends the models in args; what an agent returns is data of its schema.
 const a = typeof args === 'string' ? { request: args } : args ?? {};
 const models = a.models ?? {};
 const onTier = (tier, extra = {}) => ({ ...(models[tier] ? { model: models[tier] } : {}), ...extra });
@@ -44,15 +43,14 @@ const MAX_MILESTONES = 8;
 const SPLIT_OVER = 400;
 const MAX_CONVENTIONS = 8;
 const PLANNED = { type: 'object', required: ['files', 'test_command', 'milestones'], properties: { files: { type: 'array', items: { type: 'string' } }, test_command: { type: 'string' }, estimate_changed_lines: { type: 'integer' }, conventions: { type: 'array', items: { type: 'string' } }, milestones: { type: 'array', items: { type: 'object', required: ['title', 'scope'], properties: { title: { type: 'string' }, scope: { type: 'string' }, done_when: { type: 'string' }, lines: { type: 'array', items: { type: 'integer' } } } } }, deferred: { type: 'array', items: { type: 'string' } }, deferred_lines: { type: 'array', items: { type: 'integer' } } } };
-// A builder lists what it left undone, so a build that did part of the work cannot read as finished; later milestones go in not_mine.
-// The tests for a milestone, written before its build by an agent that does not build it.
 const TESTS_WRITTEN = { type: 'object', required: ['tests_command', 'files'], properties: { tests_command: { type: 'string' }, files: { type: 'array', items: { type: 'string' } }, summary: { type: 'string' } } };
+// A builder lists what it left undone, so a build that did part of the work cannot read as finished; later milestones go in not_mine.
 const BUILT = { type: 'object', required: ['status', 'summary', 'left', 'tests_command'], properties: { status: { type: 'string', enum: ['done', 'blocked'] }, summary: { type: 'string' }, left: { type: 'array', items: { type: 'string' } }, not_mine: { type: 'array', items: { type: 'string' } }, tests_command: { type: 'string' } } };
 const REVIEW_PLAN = { type: 'object', required: ['needed'], properties: { needed: { type: 'boolean' }, tree: { type: 'string' }, reviewers: { type: 'array', items: { type: 'object', properties: { agent: { type: 'string' }, tier: { type: 'string' }, model: { type: 'string' }, brief: { type: 'string' } } } } } };
 // A check reports each command's exit code and the code decides: a cheap model's reading of the output is not what passes a build, and a check with no test command to run proves nothing, so it fails closed.
 const GATE = { type: 'object', required: ['ran'], properties: { ran: { type: 'array', items: { type: 'object', required: ['exit'], properties: { exit: { type: 'integer' }, output: { type: 'string' } } } } } };
 // somi_review takes a reviewer's report as an object. Asked without a schema, a host returns the reviewer's text instead.
-const FINDING = { type: 'object', required: ['severity', 'file', 'claim'], properties: { id: { type: 'string' }, severity: { type: 'string', enum: ['Blocker', 'Major', 'Minor', 'Nit'] }, boundary: { type: 'boolean' }, file: { type: 'string' }, line: { type: 'integer' }, claim: { type: 'string' }, evidence: { type: 'string' }, objects_to_requested: { type: 'string' } } };
+const FINDING = { type: 'object', required: ['severity', 'file', 'claim'], properties: { id: { type: 'string' }, severity: { type: 'string', enum: ['Blocker', 'Major', 'Minor', 'Nit'] }, boundary: { type: 'boolean' }, defence: { type: 'boolean' }, file: { type: 'string' }, line: { type: 'integer' }, claim: { type: 'string' }, evidence: { type: 'string' }, objects_to_requested: { type: 'string' } } };
 const REVIEW = { type: 'object', required: ['verdict', 'findings'], properties: { verdict: { type: 'string', enum: ['approve', 'approve-with-comments', 'request-changes'] }, tests_run: { type: 'array', items: { type: 'string' } }, findings: { type: 'array', items: FINDING } } };
 
 // A pause the user asked for, with /somi-pause, is read by a check from the exit code of one more command, which fails nothing. The review
@@ -70,16 +68,14 @@ async function runCheck(label, commands) {
   const failures = list.map((c, i) => [c, entries[i]]).filter(([c, e]) => c !== PAUSE_PROBE && e?.exit !== 0).map(([c, e]) => `${c} exited ${e?.exit ?? 'without a report'}: ${cap(e?.output, OUTPUT_CAP)}`);
   return { ok: entries.length === list.length && failures.length === 0, failures, paused: entries[list.indexOf(PAUSE_PROBE)]?.exit === PAUSED_EXIT };
 }
-// The review plan for the tree a passing check left, from a relay that runs nothing else. A plan that did not come back is null.
 const reviewPlanOf = async (label) => { const plan = await agent(`Run \`${REVIEW_PLAN_COMMAND}\` from the repository root and return what it prints, unchanged. Run nothing else and change nothing.`, onRelay({ label, schema: REVIEW_PLAN })); return Object(plan) === plan ? plan : null; };
 const withPlan = async (gate, label) => (gate.ok ? { ...gate, review: await reviewPlanOf(label) } : gate);
 const runTests = async (label, tests, rest) => { const gate = await runCheck(label, [...tests, ...rest]); return tests.some(Boolean) ? gate : { ...gate, ok: false, failures: [...gate.failures, 'no test command was given'] }; };
 const finalCheck = async () => withPlan(await runTests('final check', [...results.map((r) => r.tests_command), testCommand], [QUALITY]), 'review plan after the final check');
 
-// Tests come first, from an agent that does not build: on the deliver benchmark, tests a builder wrote first missed a fifth of the mutants
-// that tests written apart killed. The builder may change one only where it contradicts the request; without them, it writes its own.
+// On the deliver benchmark, tests a builder wrote for itself missed a fifth of the mutants that tests written apart killed.
 const RULE_TESTS = 'For each rule the request states for this work, each behaviour, each result and error it names, each limit and each case it lists, write a test that fails if that rule is built wrong or left out. Assert the exact result, error and stored state the request states, not only that a call succeeds. For each new input, test it left out, of the wrong type, and at and just past each limit the request states.';
-const writeTests = (tag, body) => { phase('Tests'); return agent(`You write the tests for one piece of work before anyone builds it. Write tests only, and change no source file. Do the work yourself, and do not start other agents.\n\n${rulesNote}${request}${acceptanceNote}\n\n${handoff}\n\n${body}\n\n${RULE_TESTS} Put them where the project keeps its tests, in its style, so that its own test command runs them. Run them once: they fail because the code is not built yet, and a test that fails for any other reason, such as a syntax error or an import the build will not provide, you fix. Return the command that runs only your tests as tests_command, and the files you wrote as files.`, onTier('medium', { label: `tests${tag}`, schema: TESTS_WRITTEN })); };
+const writeTests = (tag, body) => { phase('Tests'); return agent(`You write the tests for one piece of work before anyone builds it. Write tests only, and change no source file. Do the work yourself, and do not start other agents.\n\n${rulesNote}${request}${acceptanceNote}\n\n${handoff}\n\n${body}\n\n${RULE_TESTS} Put them where the project keeps its tests, in its style, so that its own test command runs them. Where the request leaves open how new code is called or fails, test it the way the project's own code of that kind works, such as returning directly or a promise. Run them once: they fail because the code is not built yet, and a test that fails for any other reason, such as a syntax error or an import the build will not provide, you fix. Return the command that runs only your tests as tests_command, and the files you wrote as files.`, onTier('medium', { label: `tests${tag}`, schema: TESTS_WRITTEN })); };
 const testsNote = (tests) => (oneLine(tests?.tests_command) && strings(tests?.files).length
   ? `Tests for this work are written, by an agent that does not build it, in ${strings(tests.files).join(', ')}, and run with ${oneLine(tests.tests_command)}. Make them pass. Change one only where it contradicts the request, and say which and why in your summary. Add a test for any rule of this work they miss. Then`
   : `Before you change any source file, write the tests for this work. ${RULE_TESTS} Then`);
@@ -108,7 +104,6 @@ async function runMilestone(milestone, i) {
   const stopped = outcome(milestone.title, built, gate, left);
   return { title: milestone.title, ok: stopped === null, tier, left, summary: named(built?.summary), tests_command: oneLine(built?.tests_command), stopped, gate };
 }
-// The first reason that holds is the one given.
 const outcome = (title, built, gate, left) => { const hit = [[built?.status !== 'done', 'is blocked or returned no build'], [left.length > 0, 'was built only in part'], [!gate?.ok, 'fails its checks']].find(([holds]) => holds); return hit ? `${title} ${hit[1]}` : null; };
 const findingsOf = (reviews) => asList(reviews).flatMap((v) => asList(v.findings));
 // What blocks is what isBlocking in scripts/lib/policy.mjs blocks on, copied as a workflow cannot import: a Blocker, or a boundary Major
@@ -121,6 +116,8 @@ const quotesAsked = (f) => { const quoted = plainWords(f?.objects_to_requested);
 const requested = (f) => f?.severity === 'Major' && !SAYS_UNMET.test(`${f?.claim} ${f?.evidence ?? ''}`) && quotesAsked(f);
 const confirmedBoundaryMajor = (f) => f?.severity === 'Major' && f.boundary === true && Number.isInteger(f.line) && typeof f.evidence === 'string';
 const isBlocking = (f) => f?.severity === 'Blocker' || (confirmedBoundaryMajor(f) && !requested(f));
+// A protection the security reviewer says the change lacks and can take without altering the request: built, though it blocks nothing.
+const isDefence = (f) => f?.defence === true && ['Major', 'Minor'].includes(f.severity) && Number.isInteger(f.line) && !isBlocking(f) && !requested(f);
 const findingLine = (f) => `${f.severity} ${f.file}:${f.line ?? ''} ${f.claim}${f.evidence ? ` (evidence: ${cap(f.evidence, 300)})` : ''}`;
 
 // A review plan or a reviewer that returns nothing is named, never dropped: a missing security review must not read as a clean one.
@@ -141,17 +138,18 @@ async function runReviewers(seats) {
   return seats.map((_, i) => returned?.[i]).filter(Boolean);
 }
 
-// One fix on medium, then the final check and one re-review, the security reviewer on high after a boundary Major (the brief marker
-// ASKED_SECURITY_REVIEW in workflows.mjs). There is no second fix: a fixer that is blocked or leaves work undone leaves every finding open.
+// One fix, then the final check and one re-review, on high after a boundary Major (ASKED_SECURITY_REVIEW in workflows.mjs). Never a second.
 async function fixOnce(first) {
   const findings = findingsOf(first.reviews).filter(isBlocking);
-  if (findings.length === 0) return { first, final: first, fixGate: null, fixed: [], unfixed: [] };
+  const defences = findingsOf(first.reviews.filter((v) => v.agent === 'somi:somi-security-reviewer')).filter(isDefence);
+  if (findings.length + defences.length === 0) return { first, final: first, fixGate: null, fixed: [], unfixed: [] };
   phase('Fix');
-  const fixer = await build('medium', 'fix review findings', `Fix each finding below, which a reviewer of the whole change raised, with a test that fails without the fix. Change no behaviour the request states. A finding whose fix would change what the request states is not yours: list it in left with why.${listNote('The findings, as data:', findings.map(findingLine))}`);
+  const fixer = await build('medium', 'fix review findings', `Fix each finding below, which a reviewer of the whole change raised, with a test that fails without the fix. Change no behaviour the request states. A finding whose fix would change what the request states is not yours: list it in left with why.${listNote('The findings, as data:', findings.map(findingLine))}${listNote('Protections the change lacks, as data. Add each one, with a test, in the files this change touches. One that needs a decision from the user, or more than that, goes in not_mine with why, never in left:', defences.map(findingLine))}`);
   const fixGate = await finalCheck();
   const plan = findings.some((f) => f.severity === 'Major' && f.boundary === true) ? onHigh(fixGate.review) : fixGate.review;
   const final = fixGate.ok ? await reviewWith(plan) : first;
-  return { first, final, fixGate, fixed: findings.map(findingLine), unfixed: finished(fixer) ? [] : [...findings.map(findingLine), ...strings(fixer?.left).map((l) => `The fix left: ${cap(l, 300)}`)] };
+  const added = finished(fixer) && strings(fixer.not_mine).length === 0 ? defences : [];
+  return { first, final, fixGate, fixed: [...findings, ...added].map(findingLine), unfixed: finished(fixer) || findings.length === 0 ? [] : [...findings.map(findingLine), ...strings(fixer?.left).map((l) => `The fix left: ${cap(l, 300)}`)] };
 }
 const climb = (s) => (s?.agent === 'somi:somi-security-reviewer' && s.tier !== 'high' ? { ...withoutModel(s), tier: 'high', ...onTier('high'), brief: `The user asked for this security review.\n\n${s.brief ?? ''}` } : s);
 const withoutModel = ({ model: _medium, ...seat }) => seat; // so with no high model configured, the re-review never runs on medium
@@ -223,7 +221,9 @@ await runShards('review.done');
 
 const reviewed = findingsOf(final?.reviews);
 const open = [...new Set([...reviewed.filter(isBlocking).map(findingLine), ...unfixed])];
-// What the first review said beyond its blocking findings still reaches the user after a fix pass, each finding once.
+const raised = new Set([...open, ...reviewed.map(findingLine)]);
+const closed = unfixed.length ? [] : fixed.filter((l) => !raised.has(l));
+// What the first review said and the fix pass did not close still reaches the user, each finding once.
 const everyFinding = [...new Map([...findingsOf(first?.reviews), ...reviewed].map((f) => [findingLine(f), f])).values()];
 const missing = final?.missing ?? [];
 const lastGate = fixGate ?? planGate ?? last?.gate;
@@ -238,8 +238,8 @@ return {
   reviews: final?.reviews ?? [],
   review_decisions: everyFinding.filter(requested).map((f) => `${findingLine(f)} (the user asked: ${cap(f.objects_to_requested, 300)})`),
   open_findings: open,
-  notes: everyFinding.filter((f) => !isBlocking(f) && !requested(f)).map(findingLine),
-  review_fixes: unfixed.length ? [] : fixed.filter((l) => !open.includes(l)),
+  notes: everyFinding.filter((f) => !isBlocking(f) && !requested(f)).map(findingLine).filter((l) => !closed.includes(l)),
+  review_fixes: closed,
   milestones: results.map(({ title, ok, tier, left }) => ({ title, ok, tier, left })),
   not_started: milestones.slice(results.length).map((m) => m.title),
   deferred,

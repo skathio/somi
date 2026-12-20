@@ -1,7 +1,7 @@
 // The lean /somi-deliver workflow: the review, at most one fix pass, the final check, and what reaches the user.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TIER_MODELS, RULES_FILE, EARLIER_FILE, REVIEWER_AGENT, WRITER_KINDS, NO_REVIEW, ONE_REVIEWER, APPROVED, finding, reviewOf, BLOCKER_REVIEW, scenario, runWorkflow, baseArgs, ofKind, countOf, failsWhen } from './lean-deliver-harness.mjs';
+import { TIER_MODELS, RULES_FILE, EARLIER_FILE, REVIEWER_AGENT, WRITER_KINDS, NO_REVIEW, ONE_REVIEWER, APPROVED, finding, reviewOf, BLOCKER_REVIEW, BUILT_DONE, scenario, runWorkflow, baseArgs, ofKind, countOf, failsWhen } from './lean-deliver-harness.mjs';
 
 test('the review runs exactly the reviewers the review plan names, each with its brief and no added lens, and none when none is needed', async () => {
   const two = { ...ONE_REVIEWER, reviewers: [...ONE_REVIEWER.reviewers, { agent: 'somi:somi-reviewer', brief: 'Review the tests.' }] };
@@ -32,6 +32,62 @@ test('a Blocker, or a Major the policy counts as blocking, gets one fix on mediu
     for (const c of fixCalls) assert.equal(c.model, TIER_MODELS.medium, name);
     for (const c of fixCalls) assert.ok(c.prompt.includes(first.findings[0].claim), name);
   }
+});
+
+const DEFENCE = finding('Minor', { defence: true, claim: 'defence-gap: an old link still works' });
+const withDefence = (review, overrides = {}) => scenario({ reviewPlan: ONE_REVIEWER, reviewed: (n) => (n === 0 ? review : APPROVED), ...overrides });
+
+test('a protection the security reviewer says the change lacks is built in the one fix pass, checked and reviewed again', async () => {
+  const { value, calls, kinds } = await runWorkflow(baseArgs(), withDefence(reviewOf('approve-with-comments', [DEFENCE])));
+  const [fix] = ofKind(calls, 'fix');
+  assert.ok(fix.prompt.includes(DEFENCE.claim));
+  assert.deepEqual(kinds.slice(kinds.indexOf('fix')), ['fix', 'check', 'review-plan', 'reviewer']);
+  assert.equal(value.status, 'done');
+  assert.ok(value.review_fixes.some((l) => l.includes(DEFENCE.claim)));
+  assert.deepEqual(value.notes, [], 'a protection that was added is not also a note');
+});
+
+test('a defence counts only from the security reviewer, as a Major or Minor with a line', async () => {
+  const codeReviewer = { ...ONE_REVIEWER, reviewers: [{ agent: 'somi:somi-reviewer', brief: 'Review the diff.' }] };
+  const rows = [
+    ['from the code reviewer', DEFENCE, codeReviewer],
+    ['a Nit', { ...DEFENCE, severity: 'Nit' }, ONE_REVIEWER],
+    ['with no line', { ...DEFENCE, line: undefined }, ONE_REVIEWER],
+    ['flagged with text, not true', { ...DEFENCE, defence: 'true' }, ONE_REVIEWER],
+  ];
+  for (const [name, found, reviewPlan] of rows) {
+    const { value, kinds } = await runWorkflow(baseArgs(), withDefence(reviewOf('approve-with-comments', [found]), { reviewPlan }));
+    assert.equal(countOf(kinds, 'fix'), 0, name);
+    assert.equal(value.notes.length, 1, name);
+  }
+});
+
+test('a defence the fixer leaves to the user, or cannot build, stays a note and is not called fixed', async () => {
+  const rows = [
+    ['left to the user', { ...BUILT_DONE, not_mine: ['it needs a decision'] }],
+    ['blocked', { ...BUILT_DONE, status: 'blocked' }],
+  ];
+  for (const [name, answer] of rows) {
+    const { value } = await runWorkflow(baseArgs(), withDefence(reviewOf('approve-with-comments', [DEFENCE]), { fixed: () => answer }));
+    assert.equal(value.status, 'done', name);
+    assert.deepEqual(value.review_fixes, [], name);
+    assert.ok(value.notes.some((l) => l.includes(DEFENCE.claim)), name);
+  }
+});
+
+test('a defence whose fix breaks the final check leaves the run not done, and is not called fixed', async () => {
+  const { value } = await runWorkflow(baseArgs(), withDefence(reviewOf('approve-with-comments', [DEFENCE]), { exitOf: failsWhen((n) => n >= 1) }));
+  assert.equal(value.status, 'needs-attention');
+  assert.deepEqual(value.review_fixes, []);
+  assert.ok(value.notes.some((l) => l.includes(DEFENCE.claim)));
+});
+
+test('a blocking finding the fixer leaves undone stays open when a defence came with it', async () => {
+  const review = reviewOf('request-changes', [finding('Blocker'), DEFENCE]);
+  const { value } = await runWorkflow(baseArgs(), withDefence(review, { fixed: () => ({ ...BUILT_DONE, left: ['the blocker'] }) }));
+  assert.equal(value.status, 'needs-attention');
+  assert.ok(value.open_findings.some((l) => l.startsWith('Blocker')));
+  assert.deepEqual(value.review_fixes, []);
 });
 
 test('Minor and Nit findings come back to the user as notes, and the run is done', async () => {
