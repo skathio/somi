@@ -20,6 +20,10 @@ const REVIEWER_PROMPT = 'Fresh, read-only review. Run the diff command, read wha
 const TIERS = Object.freeze({ [REVIEWER]: 'medium', [SECURITY_REVIEWER]: 'medium' });
 const bare = (agent) => String(agent ?? '').split(':').pop();
 
+// The security reviewer also reviews a change as the code reviewer would, on the same tier, so its report answers for a code review.
+// /somi-deliver seats it on every run, and a diff whose only signals are code-review ones would otherwise need a second reviewer.
+const answers = (agents, needed) => agents.includes(needed) || (needed === REVIEWER && agents.includes(SECURITY_REVIEWER));
+
 // Who reviews is review policy, so only the user's own config chooses the model, and a committed project config can only raise the
 // security reviewer's tier. Judging a diff is judgement work: both reviewers run on medium, and the security reviewer on high when the
 // user asks for a security review, the work was routed as sensitive, or either config sets review.security_tier to high.
@@ -110,7 +114,7 @@ export function recordReviews(ctx, { reviews, base, tree: reviewed, always = fal
   const tree = OBJECT_ID.test(String(reviewed)) ? reviewed : plan.tree;
   const list = normalized(ctx, reviews);
   const named = list.map((r) => r?.agent).filter((a) => Object.hasOwn(TIERS, a));
-  const dispatched = [...new Set([...plan.required, ...named])].map((agent) => ({ agent }));
+  const dispatched = [...new Set([...plan.required.filter((a) => named.includes(a) || !answers(named, a)), ...named])].map((agent) => ({ agent }));
   const parsed = parseReviews(list, dispatched);
   const findings = markRequested(parsed.findings, userWords(ctx.root, ctx.env));
   const { verdicts } = parsed;
@@ -141,7 +145,7 @@ export function recordReviews(ctx, { reviews, base, tree: reviewed, always = fal
 function covers(ctx, record, tree, needed) {
   if (!OBJECT_ID.test(String(record.tree))) return false;
   const agents = (record.verdicts ?? []).map((v) => bare(v.agent));
-  if (!needed.every((a) => agents.includes(a))) return false;
+  if (!needed.every((a) => answers(agents, a))) return false;
   if (record.tree === tree) return true;
   try { return triggers(signalsFor(ctx, record.tree, tree)).length === 0; } catch { return false; }
 }

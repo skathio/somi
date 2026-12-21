@@ -93,6 +93,22 @@ test('a changed interface or a large diff alone is recorded and does not start a
   assert.deepEqual(reviewPlan(ctx).signals, ['tests-weakened']);
 });
 
+test('a staged run\'s security review answers for weakened tests, and a code review never answers for a security one', (t) => {
+  const dir = makeRepo(t, { 'src/app.js': 'export const one = 1;\n', 'test/a.test.js': 'test("a", () => assert(true));\n', '.gitignore': '.somi\n' });
+  const ctx = makeCtx(dir);
+  writeFiles(dir, { 'test/a.test.js': 'test.skip("a", () => assert(true));\n' });
+  const staged = reviewPlan(ctx, { staged: true });
+  assert.deepEqual(staged.reviewers.map((r) => r.agent), ['somi:somi-security-reviewer']);
+  assert.equal(prGate(ctx).reason, 'not-reviewed');
+  const out = recordReviews(ctx, { reviews: [{ agent: 'somi:somi-security-reviewer', verdict: 'approve', findings: [] }], tree: staged.tree });
+  assert.equal(out.verdict, 'clear');
+  assert.equal(prGate(ctx).ok, true);
+  writeFiles(dir, SINK);
+  const sink = reviewPlan(ctx);
+  assert.throws(() => recordReviews(ctx, { reviews: [{ agent: 'somi:somi-reviewer', verdict: 'approve', findings: [] }], tree: sink.tree }), /somi-security-reviewer/);
+  assert.equal(prGate(ctx).reason, 'not-reviewed');
+});
+
 test('a project config cannot lower who reviews, and the user\'s own config can', (t) => {
   const project = { tiers: { ceiling: 'low', claude: { high: 'cheap' } } };
   const ctx = makeCtx(makeRepo(t), project, [{}, project]);
