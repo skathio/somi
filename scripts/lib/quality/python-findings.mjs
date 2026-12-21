@@ -36,6 +36,8 @@ function swallowed(node, test) {
 // An except whose only statement raises what it caught again, bare or by its alias, only adds nesting (Sonar S2737, Ruff TRY203). Advice,
 // as rethrow-catch is in the other languages. A raise with `from` chains a cause, so it is not the same error.
 function rethrown(node) {
+  // One that comes before another except of the same try keeps its error away from the broader handler, which is its purpose.
+  if (EXCEPT.has(node.nextNamedSibling?.type)) return null;
   const body = node.namedChildren.find((c) => c.type === 'block');
   const inside = body ? body.namedChildren.filter((c) => c.type !== 'comment') : [];
   if (inside.length !== 1 || inside[0].type !== 'raise_statement' || field(inside[0], 'cause')) return null;
@@ -60,14 +62,18 @@ function importedNames(node) {
 
 // An import nothing in the file uses: no identifier outside the imports reads it, and no string names it, which covers __all__ and a
 // type written as a string. A package's __init__.py imports to re-export, so it is not read, and neither is an import marked noqa. Advice, as unused-binding is elsewhere.
+// An import is marked noqa by a comment after it on its last line, or, for one in parentheses over several lines, by one inside it,
+// which is where a formatter puts it.
+const markedNoqa = (n) => (n.nextSibling?.type === 'comment' && n.nextSibling.startPosition.row === n.endPosition.row && /noqa/.test(n.nextSibling.text))
+  || n.namedChildren.some((c) => c.type === 'comment' && /noqa/.test(c.text));
+
 function unusedImports(root) {
   const imports = [];
   const used = new Set();
   const strings = [];
   const visit = (n, inImport) => {
     const here = inImport || n.type === 'import_statement' || n.type === 'import_from_statement';
-    const quiet = n.nextSibling?.type === 'comment' && n.nextSibling.startPosition.row === n.endPosition.row && /noqa/.test(n.nextSibling.text);
-    if ((n.type === 'import_statement' || n.type === 'import_from_statement') && !quiet) imports.push(...importedNames(n));
+    if ((n.type === 'import_statement' || n.type === 'import_from_statement') && !markedNoqa(n)) imports.push(...importedNames(n));
     if (!here && n.type === 'identifier') used.add(n.text);
     if (n.type === 'string') strings.push(n.text);
     for (const c of n.namedChildren) visit(c, here);
@@ -79,14 +85,14 @@ function unusedImports(root) {
 
 /**
  * Leftover debugging, swallowed errors and unused imports in one file: [{ rule, level, line, name }]. reexports is true for a package's
- * __init__.py, whose imports are its interface. A test may print and may pass on one named error,
+ * __init__.py, whose imports are its interface. A test, and a program (programs.mjs), may print, a test may pass on one named error,
  * but a debugger stops the suite and a catch-all that does nothing hides what failed, in a test as anywhere.
  */
-export function pythonFindings(tree, { test = false, reexports = false } = {}) {
+export function pythonFindings(tree, { test = false, reexports = false, program = false } = {}) {
   const out = [];
   const visit = (n) => {
     const handler = EXCEPT.has(n.type) ? swallowed(n, test) ?? rethrown(n) : null;
-    const found = n.type === 'call' ? debugCall(n, test) : handler;
+    const found = n.type === 'call' ? debugCall(n, test || program) : handler;
     if (found) out.push(found);
     for (const c of n.namedChildren) visit(c);
   };

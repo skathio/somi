@@ -1,5 +1,5 @@
-// The quality gate's design guardrails: how many methods and lines a class holds, how wide an interface is, and switches on a value's
-// type, each held at its calibrated limit in product JavaScript, TypeScript and Python.
+// The quality gate's design guardrails: how many methods and lines a class holds and how wide an interface is, each held at its
+// calibrated limit in product JavaScript, TypeScript and Python.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -13,7 +13,7 @@ import { DEFAULT_LIMITS, limitsFor, resolveLimits } from '../scripts/lib/quality
 import { parseSource } from '../scripts/lib/quality/parse.mjs';
 
 const EVERY_LINE = [[1, 1e9]];
-const DESIGN_RULES = new Set(['class-methods', 'class-lines', 'interface-members', 'type-switch']);
+const DESIGN_RULES = new Set(['class-methods', 'class-lines', 'interface-members']);
 const LIMITS = limitsFor('pr');
 
 async function facts(file, code) {
@@ -25,7 +25,6 @@ async function score(file, code, { added = EVERY_LINE, before = null, toOld, tes
   const parsed = await parseSource(file, code);
   const ctx = { mode: 'project', limits, violations: [], warnings: [] };
   try { scoreDesign(ctx, { file, tree: parsed.tree, added, before, toOld, language: parsed.language, test: isTest }); } finally { parsed.tree.delete(); }
-  // Class cohesion is held by scoreDesign too, and has tests of its own; these fixtures are about the four limits above.
   const line = (f) => `${f.rule}:${f.value}${f.before === undefined ? '' : `<-${f.before}`}`;
   const held = (list) => list.filter((f) => DESIGN_RULES.has(f.rule)).map(line);
   return { violations: held(ctx.violations), warnings: held(ctx.warnings) };
@@ -37,7 +36,6 @@ const jsClass = (methods, { name = 'C', bodyLines = 0 } = {}) => {
   return `export class ${name} {\n${ms.join('\n')}\n}\n`;
 };
 const tsInterface = (n, name = 'Port') => `export interface ${name} {\n${Array.from({ length: n }, (_, i) => `  m${i}(): void;`).join('\n')}\n}\n`;
-const typeIfs = (n) => `export function f(x) {\n  if (x instanceof A) return 1;\n${Array.from({ length: n - 1 }, (_, i) => `  else if (x instanceof B${i}) return ${i + 2};`).join('\n')}\n  return 0;\n}\n`;
 
 test('designOf counts a class\'s methods in each form, and its lines of code', async () => {
   const js = 'class C {\n  a() {}\n  static b() {}\n  c = () => 1;\n  d = 1;\n  get e() { return 1; }\n}\n';
@@ -59,18 +57,6 @@ test('designOf measures every interface-like declaration, and only those', async
   assert.deepEqual((await facts('src/a.py', py)).interfaces.map((i) => [i.name, i.members]), [['P', 2]]);
 });
 
-test('designOf counts the branches of a switch on a type, and of a chain that tests a type in each branch', async () => {
-  const js = [
-    'function a(x) { switch (typeof x) { case "a": return 1; case "b": return 2; default: return 3; } }',
-    'function b(x) { switch (x.kind) { case 1: return 1; case 2: return 2; } }',
-    'function c(x) { switch (x) { case 1: return 1; case 2: return 2; case 3: return 3; } }',
-    'function d(x) { if (x instanceof A) return 1; else if (x.type === "b") return 2; else if (x > 3) return 3; }',
-  ].join('\n');
-  assert.deepEqual((await facts('src/a.js', js)).switches.map((s) => [s.start, s.branches]), [[1, 2], [2, 2], [4, 2]], 'a default is not a type branch, a switch on a value is not a type switch, and a chain stops at its first branch that tests no type');
-  const py = 'def f(x):\n    if isinstance(x, A):\n        return 1\n    elif isinstance(x, B):\n        return 2\n    elif isinstance(x, C):\n        return 3\n    return 0\n';
-  assert.deepEqual((await facts('src/a.py', py)).switches.map((s) => s.branches), [3]);
-});
-
 test('each guardrail passes at its limit and fails just past it', async () => {
   assert.deepEqual(await score('src/a.js', jsClass(20)), { violations: [], warnings: [] });
   assert.deepEqual((await score('src/a.js', jsClass(21))).violations, ['class-methods:21']);
@@ -78,60 +64,50 @@ test('each guardrail passes at its limit and fails just past it', async () => {
   assert.deepEqual((await score('src/a.js', jsClass(2, { bodyLines: 396 }))).violations, ['class-lines:401']);
   assert.deepEqual((await score('src/a.ts', tsInterface(15))).violations, []);
   assert.deepEqual((await score('src/a.ts', tsInterface(16))).violations, ['interface-members:16']);
-  assert.deepEqual((await score('src/a.js', typeIfs(2))).violations, []);
-  assert.deepEqual((await score('src/a.js', typeIfs(3))).violations, ['type-switch:3']);
 });
 
-test('a class or interface already over its limit warns only when it grew, and one that crossed it fails', async () => {
+test('a class or interface already over its limit warns only when it grew, an old one that crossed it warns, and a new one fails', async () => {
   const before = { classes: [{ name: 'C', methods: 22, lines: 30 }], interfaces: [{ name: 'Port', members: 18 }] };
   assert.deepEqual(await score('src/a.js', jsClass(22), { before }), { violations: [], warnings: [] }, 'touched but no bigger');
   assert.deepEqual(await score('src/a.js', jsClass(23), { before }), { violations: [], warnings: ['class-methods:23<-22'] });
   assert.deepEqual(await score('src/a.ts', tsInterface(19), { before }), { violations: [], warnings: ['interface-members:19<-18'] });
   const under = { classes: [{ name: 'C', methods: 20, lines: 30 }], interfaces: [] };
-  assert.deepEqual((await score('src/a.js', jsClass(21), { before: under })).violations, ['class-methods:21<-20']);
+  assert.deepEqual(await score('src/a.js', jsClass(21), { before: under }), { violations: [], warnings: ['class-methods:21<-20'] }, 'the audit of 2026-12-17: an old class that crosses is advice');
   assert.deepEqual((await score('src/a.js', jsClass(21, { name: 'Renamed' }), { before })).violations, ['class-methods:21'], 'a new name is a new class');
-});
-
-test('a type chain the change grew is held against its old length, not only one it started', async () => {
-  const shift = (line) => line;
-  const grown = { added: [[4, 6]], toOld: (line) => (line >= 4 && line <= 6 ? null : shift(line)) };
-  const was = (branches) => ({ classes: [], interfaces: [], switches: [{ start: 2, branches }] });
-  assert.deepEqual(await score('src/a.js', typeIfs(5), { ...grown, before: was(2) }), { violations: ['type-switch:5<-2'], warnings: [] }, 'grown past the limit');
-  assert.deepEqual(await score('src/a.js', typeIfs(5), { ...grown, before: was(3) }), { violations: [], warnings: ['type-switch:5<-3'] }, 'over already, and grown');
 });
 
 test('a class is matched to its old version by where it was, so lines added above it or a shared name do not make it new', async () => {
   const anonymous = `import x from 'x';\n${jsClass(25).replace('export class C', 'export default class')}`;
-  const before = { classes: [{ name: '<anonymous:1>', start: 1, methods: 25, lines: 30 }], interfaces: [], switches: [] };
+  const before = { classes: [{ name: '<anonymous:1>', start: 1, methods: 25, lines: 30 }], interfaces: [] };
   const below = { added: [[1, 1], [4, 4]], toOld: (line) => (line === 1 || line === 4 ? null : line - 1) };
   assert.deepEqual(await score('src/a.js', anonymous, { ...below, before }), { violations: [], warnings: [] }, 'an over-limit anonymous class moved down a line');
   const twice = `${jsClass(21, { name: 'C' })}${jsClass(2, { name: 'C' })}`;
-  const old = { classes: [{ name: 'C', start: 1, methods: 21, lines: 30 }, { name: 'C', start: 30, methods: 2, lines: 5 }], interfaces: [], switches: [] };
+  const old = { classes: [{ name: 'C', start: 1, methods: 21, lines: 30 }, { name: 'C', start: 30, methods: 2, lines: 5 }], interfaces: [] };
   assert.deepEqual(await score('src/a.js', twice, { before: old }), { violations: [], warnings: [] }, 'each same-named class is compared with its own old self');
   assert.deepEqual((await score('src/a.js', twice, { before: { ...old, classes: [old.classes[1]] }, toOld: () => null })).violations, ['class-methods:21'], 'a shared name is not enough to match');
 });
 
 test('only what the change touched is held, and test files and C# are not held at all', async () => {
   assert.deepEqual((await score('src/a.js', jsClass(21), { added: [[200, 210]] })).violations, [], 'a class the change did not touch');
-  const chain = { classes: [], interfaces: [], switches: [{ start: 2, branches: 3 }] };
-  assert.deepEqual(await score('src/a.js', typeIfs(3), { added: [[3, 3]], before: chain }), { violations: [], warnings: [] }, 'a chain over the limit that the change touched but did not grow');
+  const over = { classes: [{ name: 'C', start: 1, methods: 21, lines: 30 }], interfaces: [] };
+  assert.deepEqual(await score('src/a.js', jsClass(21), { added: [[3, 3]], before: over }), { violations: [], warnings: [] }, 'a class over the limit that the change touched but did not grow');
   assert.deepEqual((await score('src/a.test.js', jsClass(21), { test: true })).violations, []);
   const cs = `class C {\n${Array.from({ length: 21 }, (_, i) => `  void M${i}() {}`).join('\n')}\n}\n`;
   assert.deepEqual((await score('src/C.cs', cs)).violations, [], 'not calibrated for C#');
 });
 
 test('the levels loosen the design limits, and a project may only tighten them', () => {
-  assert.deepEqual(DEFAULT_LIMITS.design, { class_methods: 20, class_lines: 400, interface_members: 15, type_tests: 2, inheritance_depth: 5, class_groups: 1, surface_unused_percent: 80 });
+  assert.deepEqual(DEFAULT_LIMITS.design, { class_methods: 20, class_lines: 400, interface_members: 15, inheritance_depth: 5 });
   for (const key of Object.keys(DEFAULT_LIMITS.design)) {
     assert.ok(limitsFor('pr', 'standard').design[key] > DEFAULT_LIMITS.design[key], `standard loosens ${key}`);
     // The limits 5.5.0 added take relaxed from the calibration projects' 99th percentile, which may sit at standard.
-    const further = ['class_methods', 'class_lines', 'interface_members', 'type_tests'].includes(key);
+    const further = ['class_methods', 'class_lines', 'interface_members'].includes(key);
     const [standard, relaxed] = [limitsFor('pr', 'standard').design[key], limitsFor('pr', 'relaxed').design[key]];
     assert.ok(further ? relaxed > standard : relaxed >= standard, `relaxed loosens ${key} further`);
   }
-  const loose = resolveLimits({ project: { quality: { design: { class_methods: 50, type_tests: 1, wide: 3 } } } });
+  const loose = resolveLimits({ project: { quality: { design: { class_methods: 50, interface_members: 10, wide: 3 } } } });
   assert.equal(loose.limits.design.class_methods, 20, 'a looser project value is ignored');
-  assert.equal(loose.limits.design.type_tests, 1, 'a stricter one applies');
+  assert.equal(loose.limits.design.interface_members, 10, 'a stricter one applies');
   assert.deepEqual(loose.ignored.map((i) => i.key).sort(), ['quality.design.class_methods', 'quality.design.wide']);
   assert.equal(resolveLimits({ global: { quality: { design: { class_methods: 30 } } } }).limits.design.class_methods, 30, 'the user may loosen their own');
   assert.equal(resolveLimits({ global: { quality: { design: { class_methods: -1 } } } }).limits.design.class_methods, 20, 'not a whole number');

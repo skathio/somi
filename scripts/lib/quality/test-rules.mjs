@@ -4,10 +4,7 @@
 //   source names it.
 // - skipped-test (Sonar S1607), Python and C#: a test skipped with no reason. A reason in a string or reason=, a conditional skipif, an
 //   [Ignore("why")], a comment to the right of [Ignore] or a [WorkItem] beside it is the reason.
-// - test-without-assertion (Sonar S2699), C# and Python: a test that asserts nothing, so it passes whatever the code does. A C# test is
-//   a method with a test attribute; a Python test is a test_ function in a test file. Assertions in a helper it calls are not seen, so
-//   it stays advice.
-// Each is in its own module: trivial-assertions.mjs, and python-tests.mjs and csharp-tests.mjs for the other two.
+// Each is in its own module: trivial-assertions.mjs, and python-tests.mjs and csharp-tests.mjs for skipped-test.
 
 import { scoreCsharpTests } from './csharp-tests.mjs';
 import { scorePythonTests } from './python-tests.mjs';

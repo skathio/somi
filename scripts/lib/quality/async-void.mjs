@@ -1,6 +1,7 @@
 // quality/async-void.mjs: async-void (Sonar S3168), C#: an async method that returns void, whose exceptions nobody can await or catch.
 // Sonar's exceptions that the syntax shows are left out: an override or a virtual method, an event handler shaped (object, ...EventArgs),
-// and a name of the form On[A-Z]. One that implements an interface cannot be told from the syntax alone, so it stays advice.
+// and a name of the form On[A-Z]. One that implements an interface cannot be told from the syntax alone, so it is reported like any
+// other. The rule fails a change, by its calibration (findings.mjs).
 
 import { inAdded } from './findings.mjs';
 import { descendants, field, flag, lineOf } from './nodes.mjs';

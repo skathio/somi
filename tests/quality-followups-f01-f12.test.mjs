@@ -1,8 +1,6 @@
-// The 2026-12 code quality research's follow-ups: a record that gives each of F-01 to F-25 the seven candidate fields, the gate checks
-// for F-01 to F-12 under the rule names the research gives them, and the three checks 5.4.0 left out: class cohesion (LCOM4) and flag
-// arguments for JavaScript, TypeScript and Python, and dependency direction as F-12 io-import-added. Fail or advice is settled later,
-// so a finding is looked for in both lists. Where the research names no rule for a check, the test asks only that the gate reports
-// something on the line that holds it, and nothing on that line where it should not.
+// The 2026-12 code quality research's follow-ups: a record that gives each of F-01 to F-25 the seven candidate fields, and the gate
+// checks for F-01 to F-12 under the rule names the research gives them, apart from those the audit of 2026-12-17 removed (F-02, F-03,
+// F-06, F-07, F-10, F-11 and F-12). A finding is looked for in both lists.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -34,14 +32,6 @@ const filesWith = (list, rules) => [...new Set(of(list, rules).map((f) => f.file
 async function assertFires(t, rules, { fires = {}, quiet = {}, before, forbid }) {
   const list = await found(t, { ...fires, ...quiet }, { before, forbid });
   assert.deepEqual(filesWith(list, rules), Object.keys(fires).sort(), String(rules));
-}
-
-// For a check the research gives no rule name: each file in `fires` has a finding on line `line`, and each file in `quiet` has none.
-// unused-export is left out: every fixture's names are new and nothing imports them, which says nothing of the check under test.
-async function assertFlags(t, { line, fires = {}, quiet = {} }) {
-  const list = (await found(t, { ...fires, ...quiet })).filter((f) => f.rule !== 'unused-export');
-  const flagged = Object.keys({ ...fires, ...quiet }).filter((file) => list.some((f) => f.file === file && f.line === line)).sort();
-  assert.deepEqual(flagged, Object.keys(fires).sort());
 }
 
 // For a rule whose finding may sit in more than one file of a change: whether the change gives it at all.
@@ -109,6 +99,8 @@ test('degenerate-override fires on an added override that is empty or only throw
     },
     quiet: {
       'src/works.js': jsPair(JS_WORKS, '    return super.save(x) * 2;'),
+      'src/no-op.js': jsPair(JS_WORKS, '    // A read-only store keeps nothing: saving is a no-op on purpose.'),
+      'pkg/no-op.py': pyPair(PY_WORKS, '        # A read-only store keeps nothing: saving is a no-op on purpose.\n        pass'),
       'src/abstract.js': jsPair(JS_THROWS, JS_THROWS),
       'src/works.ts': jsPair(JS_WORKS, '    return x * 2;'),
       'pkg/works.py': pyPair(PY_WORKS, '        return super().save(x) * 2'),
@@ -116,47 +108,6 @@ test('degenerate-override fires on an added override that is empty or only throw
       'src/Works.cs': csPair(CS_WORKS, '      return base.Save(x) * 2;'),
       'src/Abstract.cs': csPair(CS_THROWS, CS_THROWS),
     },
-  });
-});
-
-// --------------------------------------------------------------------------------------------------------- F-02 interface-widened
-
-const tsStore = (extraMember, extraMethod) => `export interface Store {\n  get(id: string): string;\n${extraMember}}\nexport class Mem implements Store {\n  get(id: string): string {\n    return id;\n  }\n${extraMethod}}\n`;
-const pyStore = (extraMember, extraMethod) => `from abc import ABC, abstractmethod\n\n\nclass Store(ABC):\n    @abstractmethod\n    def get(self, key):\n        ...\n${extraMember}\n\nclass Mem(Store):\n    def get(self, key):\n        return key\n${extraMethod}`;
-const csStore = (extraMember, extraMethod) => cs(`  public interface IStore {\n    string Get(string id);\n${extraMember}  }\n  public class Mem : IStore {\n    public string Get(string id) {\n      return id;\n    }\n${extraMethod}  }`);
-const PY_PUT = '\n    @abstractmethod\n    def put(self, key):\n        ...\n';
-
-test('interface-widened fires when a change adds a member to an existing interface and stubs it, or adds it as optional, in TS, Python and C#', async (t) => {
-  const ts = { stubbed: tsStore('  put(id: string): void;\n', "  put(id: string): void {\n    throw new Error('not implemented');\n  }\n"), empty: tsStore('  put(id: string): void;\n', '  put(id: string): void {\n  }\n'), optional: tsStore('  put?(id: string): void;\n', ''), real: tsStore('  put(id: string): string;\n', '  put(id: string): string {\n    return id + id;\n  }\n') };
-  const before = { 'src/stubbed.ts': tsStore('', ''), 'src/empty.ts': tsStore('', ''), 'src/optional.ts': tsStore('', ''), 'src/real.ts': tsStore('', ''), 'pkg/stubbed.py': pyStore('', ''), 'pkg/real.py': pyStore('', ''), 'src/Stubbed.cs': csStore('', ''), 'src/Real.cs': csStore('', '') };
-  await assertFires(t, 'interface-widened', {
-    before,
-    fires: {
-      'src/stubbed.ts': ts.stubbed,
-      'src/empty.ts': ts.empty,
-      'src/optional.ts': ts.optional,
-      'pkg/stubbed.py': pyStore(PY_PUT, '\n    def put(self, key):\n        raise NotImplementedError\n'),
-      'src/Stubbed.cs': csStore('    void Put(string id);\n', '    public void Put(string id) {\n      throw new System.NotImplementedException();\n    }\n'),
-    },
-    quiet: {
-      'src/real.ts': ts.real,
-      'src/fresh.ts': 'export interface Fresh {\n  get(id: string): string;\n  put?(id: string): void;\n}\n',
-      'pkg/real.py': pyStore(PY_PUT, '\n    def put(self, key):\n        return [key]\n'),
-      'src/Real.cs': csStore('    string Put(string id);\n', '    public string Put(string id) {\n      return id + id;\n    }\n'),
-    },
-  });
-});
-
-// ----------------------------------------------------------------------------------------------------- F-03 speculative-interface
-
-const tsShape = (n) => `export interface Shape {\n  area(): number;\n}\n${Array.from({ length: n }, (_, i) => `export class S${i} implements Shape {\n  area(): number {\n    return ${i + 1};\n  }\n}\n`).join('')}`;
-const tsBase = (n) => `export abstract class Base {\n  abstract area(): number;\n}\n${Array.from({ length: n }, (_, i) => `export class S${i} extends Base {\n  area(): number {\n    return ${i + 1};\n  }\n}\n`).join('')}`;
-const pyShape = (n) => `from abc import ABC, abstractmethod\n\n\nclass Shape(ABC):\n    @abstractmethod\n    def area(self):\n        ...\n${Array.from({ length: n }, (_, i) => `\n\nclass S${i}(Shape):\n    def area(self):\n        return ${i + 1}\n`).join('')}`;
-
-test('speculative-interface fires on an added interface or abstract class with none or one implementer, and not with two, in TS and Python', async (t) => {
-  await assertFires(t, 'speculative-interface', {
-    fires: { 'src/none.ts': tsShape(0), 'src/one.ts': tsShape(1), 'src/abstractOne.ts': tsBase(1), 'pkg/none.py': pyShape(0), 'pkg/one.py': pyShape(1) },
-    quiet: { 'src/two.ts': tsShape(2), 'src/abstractTwo.ts': tsBase(2), 'pkg/two.py': pyShape(2) },
   });
 });
 
@@ -181,68 +132,34 @@ test('contract-changed fires when an exported name is removed while an untouched
   assert.equal(await firesOn(t, 'contract-changed', moved, { before }), false, 'the importer changed with it');
 });
 
+test('a name the module still offers is not removed: re-exported or star-exported in JavaScript, decorated or imported in Python', async (t) => {
+  const jsBefore = { 'src/api.js': jsApi(['load', 'save']), 'src/use.js': "import { load } from './api.js';\n\nexport const first = () => load(1);\n" };
+  const reexported = { 'src/api.js': `${jsApi(['save'])}export { load } from './load.js';\n`, 'src/load.js': jsApi(['load']) };
+  assert.equal(await firesOn(t, 'contract-changed', reexported, { before: jsBefore }), false, 'export { load } from');
+  const starred = { 'src/api.js': `${jsApi(['save'])}export * from './load.js';\n`, 'src/load.js': jsApi(['load']) };
+  assert.equal(await firesOn(t, 'contract-changed', starred, { before: jsBefore }), false, 'export * from');
+  const pyBefore = { 'pkg/api.py': pyApi(['load', 'save']), 'pkg/use.py': 'from pkg.api import load\n\n\ndef first():\n    return load(1)\n' };
+  const decorated = { 'pkg/api.py': `import functools\n\n\n@functools.cache\n${pyApi(['load'])}\n\n${pyApi(['save'])}` };
+  assert.equal(await firesOn(t, 'contract-changed', decorated, { before: pyBefore }), false, 'decorated');
+  const imported = { 'pkg/api.py': `from pkg.loading import load\n\n\n${pyApi(['save'])}`, 'pkg/loading.py': pyApi(['load']) };
+  assert.equal(await firesOn(t, 'contract-changed', imported, { before: pyBefore }), false, 'imported into the module');
+});
+
 // ---------------------------------------------------------------------------------------------------------- F-05 override-arity
 
 const jsArity = (params) => `export class Base {\n  run(a, b) {\n    return a + b;\n  }\n}\nexport class Child extends Base {\n  run(${params}) {\n    return a;\n  }\n}\n`;
 const pyArity = (params) => `class Base:\n    def run(self, a, b):\n        return a + b\n\n\nclass Child(Base):\n    def run(self, ${params}):\n        return a\n`;
 
-test('override-arity fires on an override that drops a parameter or adds a required one, in Python and JavaScript', async (t) => {
+test('override-arity fires on an override that adds a required parameter, in Python and JavaScript, or drops one, in Python', async (t) => {
   await assertFires(t, 'override-arity', {
-    fires: { 'src/drops.js': jsArity('a'), 'src/adds.js': jsArity('a, b, c'), 'pkg/drops.py': pyArity('a'), 'pkg/adds.py': pyArity('a, b, c') },
+    fires: { 'src/adds.js': jsArity('a, b, c'), 'pkg/drops.py': pyArity('a'), 'pkg/adds.py': pyArity('a, b, c') },
     quiet: {
+      'src/drops.js': jsArity('a'),
       'src/same.js': jsArity('a, b'),
       'src/optional.js': jsArity('a, b, c = 0'),
       'src/other.js': 'export class Base {\n  run(a, b) {\n    return a + b;\n  }\n}\nexport class Child extends Base {\n  walk(a) {\n    return a;\n  }\n}\n',
       'pkg/same.py': pyArity('a, b'),
       'pkg/optional.py': pyArity('a, b, c=None'),
-    },
-  });
-});
-
-// ------------------------------------------------------------------------------------------------------- F-06 concrete-override
-
-const tsOverride = (base) => `${base}\nexport class Child extends Base {\n  run(): number {\n    return 2;\n  }\n}\n`;
-const pyOverride = (base) => `${base}\n\nclass Child(Base):\n    def run(self):\n        return 2\n`;
-const csOverride = (base) => cs(`${base}\n  public class Child : Base {\n    public override int Run() {\n      return 2;\n    }\n  }`);
-
-test('concrete-override fires when a change overrides an implemented method of the repository, in TS, Python and C#', async (t) => {
-  await assertFires(t, 'concrete-override', {
-    fires: {
-      'src/concrete.ts': tsOverride('export class Base {\n  run(): number {\n    return 1;\n  }\n}'),
-      'pkg/concrete.py': pyOverride('class Base:\n    def run(self):\n        return 1\n'),
-      'src/Concrete.cs': csOverride('  public class Base {\n    public virtual int Run() {\n      return 1;\n    }\n  }'),
-    },
-    quiet: {
-      'src/abstract.ts': tsOverride('export abstract class Base {\n  abstract run(): number;\n}'),
-      'src/outside.ts': "export class Oops extends Error {\n  toString(): string {\n    return 'oops';\n  }\n}\n",
-      'pkg/abstract.py': pyOverride('from abc import ABC, abstractmethod\n\n\nclass Base(ABC):\n    @abstractmethod\n    def run(self):\n        ...\n'),
-      'pkg/outside.py': "class Oops(Exception):\n    def __str__(self):\n        return 'oops'\n",
-      'src/Abstract.cs': csOverride('  public abstract class Base {\n    public abstract int Run();\n  }'),
-    },
-  });
-});
-
-// ----------------------------------------------------------------------------------------------------- F-07 repeated-type-switch
-
-const jsSwitch = (name, subject) => `export function ${name}(s) {\n  switch (${subject}) {\n    case 'circle':\n      return 1;\n    case 'square':\n      return 2;\n    default:\n      return 0;\n  }\n}\n`;
-const pyChain = (name) => `def ${name}(s):\n    if isinstance(s, Circle):\n        return 1\n    elif isinstance(s, Square):\n        return 2\n    return 0\n`;
-const csSwitch = (name) => `    public static int ${name}(object s) {\n      switch (s) {\n        case Circle c:\n          return 1;\n        case Square q:\n          return 2;\n        default:\n          return 0;\n      }\n    }\n`;
-const csShapes = (...names) => cs(`  public static class Shapes {\n${names.map(csSwitch).join('')}  }`);
-
-test('repeated-type-switch fires on the same type switch in more than one function, and not in one, in JS, TS, Python and C#', async (t) => {
-  await assertFires(t, 'repeated-type-switch', {
-    fires: {
-      'src/two.js': jsSwitch('area', 's.kind') + jsSwitch('label', 's.kind'),
-      'src/two.ts': jsSwitch('area', 's.kind') + jsSwitch('label', 's.kind'),
-      'pkg/two.py': `${pyChain('area')}\n\n${pyChain('label')}`,
-      'src/Two.cs': csShapes('Area', 'Label'),
-    },
-    quiet: {
-      'src/one.js': jsSwitch('area', 's.kind'),
-      'src/apart.js': jsSwitch('area', 's.kind') + jsSwitch('label', 's.size'),
-      'src/one.ts': jsSwitch('area', 's.kind'),
-      'pkg/one.py': pyChain('area'),
-      'src/One.cs': csShapes('Area'),
     },
   });
 });
@@ -284,103 +201,11 @@ test('a folder quality.forbid_imports names fails a new Python or C# import acro
   });
 });
 
-// ----------------------------------------------------------------------------------------------------- F-10 shared-code-changed
-
-const fmt = (name, body) => `export function ${name}(x) {\n  return ${body};\n}\n`;
-const user = (name) => `import { ${name} } from '../shared/${name}.js';\n\nexport const show = (x) => ${name}(x);\n`;
-
-test('shared-code-changed fires when a change edits an export imported from two or more top-level areas, in JS and TS', async (t) => {
-  const before = { 'shared/format.js': fmt('format', 'String(x)'), 'shared/pad.ts': fmt('pad', 'String(x)'), 'web/page.js': user('format'), 'cli/main.js': user('format'), 'web/a.ts': user('pad'), 'cli/b.ts': user('pad') };
-  assert.equal(await firesOn(t, 'shared-code-changed', { 'shared/format.js': fmt('format', 'String(x).trim()') }, { before }), true, 'JavaScript, two areas');
-  assert.equal(await firesOn(t, 'shared-code-changed', { 'shared/pad.ts': fmt('pad', 'String(x).trim()') }, { before }), true, 'TypeScript, two areas');
-});
-
-test('shared-code-changed is quiet for an export imported from one area, or from none', async (t) => {
-  const before = { 'shared/format.js': fmt('format', 'String(x)'), 'shared/none.js': fmt('none', 'String(x)'), 'web/page.js': user('format'), 'web/other.js': user('format') };
-  const after = { 'shared/format.js': fmt('format', 'String(x).trim()'), 'shared/none.js': fmt('none', 'String(x).trim()') };
-  assert.equal(await firesOn(t, 'shared-code-changed', after, { before }), false);
-});
-
-// ------------------------------------------------------------------------------------------------ F-11 unused-interface-surface
-
-const FIELDS10 = ['host', 'port', 'user', 'secret', 'timeout', 'retries', 'tls', 'region', 'zone', 'label'];
-const cap = (s) => s[0].toUpperCase() + s.slice(1);
-const tsConfig = (used) => `export interface Config {\n${FIELDS10.map((f) => `  ${f}: string;\n`).join('')}}\nexport function describe(config: Config): string {\n  return [${used.map((f) => `config.${f}`).join(', ')}].join(',');\n}\n`;
-const csConfig = (used) => cs(`  public interface IConfig {\n${FIELDS10.map((f) => `    string ${cap(f)} { get; }\n`).join('')}  }\n  public static class Describe {\n    public static string Of(IConfig config) {\n      return string.Join(",", new[] { ${used.map((f) => `config.${cap(f)}`).join(', ')} });\n    }\n  }`);
-
-test("unused-interface-surface fires on a function that uses a small share of its parameter's declared type, in TS and C#", async (t) => {
-  await assertFires(t, 'unused-interface-surface', {
-    fires: { 'src/one.ts': tsConfig(['host']), 'src/One.cs': csConfig(['host']) },
-    quiet: { 'src/all.ts': tsConfig(FIELDS10), 'src/All.cs': csConfig(FIELDS10) },
-  });
-});
-
-// ------------------------------------------------------------------------------- F-12 io-import-added, the dependency direction check
-
-test('io-import-added fires when a module with no I/O import gains one, in JS, TS, Python and C#', async (t) => {
-  const jsPure = "import path from 'node:path';\n\nexport const join = (a, b) => path.join(a, b);\n";
-  const jsIo = (extra) => `import fs from 'node:fs';\n${extra}import path from 'node:path';\n\nexport const join = (a, b) => path.join(a, b);\nexport const read = (f) => fs.readFileSync(f, 'utf8');\n`;
-  const pyPure = 'import json\n\n\ndef dump(x):\n    return json.dumps(x)\n';
-  const pyIo = (extra) => `import json\nimport socket\n${extra}\n\ndef dump(x):\n    return json.dumps(x)\n\n\ndef host():\n    return socket.gethostname()\n`;
-  const csFile = (usings) => `${usings}\nnamespace App {\n  public static class Names {\n    public static int Count(string[] xs) {\n      return xs.Count();\n    }\n  }\n}\n`;
-  const before = { 'src/pure.js': jsPure, 'src/pure.ts': jsPure, 'src/had.js': jsIo(''), 'pkg/pure.py': pyPure, 'pkg/had.py': pyIo(''), 'src/Pure.cs': csFile('using System.Linq;\n'), 'src/Had.cs': csFile('using System.IO;\nusing System.Linq;\n') };
-  await assertFires(t, 'io-import-added', {
-    before,
-    fires: { 'src/pure.js': jsIo(''), 'src/pure.ts': jsIo(''), 'pkg/pure.py': pyIo(''), 'src/Pure.cs': csFile('using System.IO;\nusing System.Linq;\n') },
-    quiet: { 'src/had.js': jsIo("import http from 'node:http';\n"), 'pkg/had.py': pyIo('import subprocess'), 'src/Had.cs': csFile('using System.IO;\nusing System.Linq;\nusing System.Net.Http;\n') },
-  });
-});
-
-// ----------------------------------------------------------------------------------------------------- class cohesion (LCOM4)
-
-const jsReport = (heading) => `export class Report {\n  rows = [];\n  title = '';\n  addRow(r) {\n    this.rows.push(r);\n  }\n  count() {\n    return this.rows.length;\n  }\n  setTitle(t) {\n    this.title = t;\n  }\n  heading() {\n    return ${heading};\n  }\n}\n`;
-const pyReport = (heading) => `class Report:\n    rows: list = []\n    title: str = ''\n\n    def add_row(self, r):\n        self.rows.append(r)\n\n    def count(self):\n        return len(self.rows)\n\n    def set_title(self, t):\n        self.title = t\n\n    def heading(self):\n        return ${heading}\n`;
-
-test('class cohesion flags a class whose methods split into two groups by fields and calls, in JS, TS and Python', async (t) => {
-  await assertFlags(t, {
-    line: 1,
-    fires: { 'src/split.js': jsReport('this.title.toUpperCase()'), 'src/split.ts': jsReport('this.title.toUpperCase()'), 'pkg/split.py': pyReport('self.title.upper()') },
-    quiet: {
-      'src/called.js': jsReport('this.title + this.count()'),
-      'src/called.ts': jsReport('this.title + this.count()'),
-      'pkg/called.py': pyReport('self.title + str(self.count())'),
-      'src/single.js': 'export class Box {\n  value = 0;\n  get() {\n    return this.value;\n  }\n}\n',
-      'pkg/single.py': 'class Box:\n    value = 0\n\n    def get(self):\n        return self.value\n',
-    },
-  });
-});
-
-// ------------------------------------------------------------------------------------------------------------- flag arguments
-
-const JS_FLAG = "export function render(items, compact = false) {\n  if (compact) {\n    return items.join(',');\n  } else {\n    return items.join(';');\n  }\n}\n";
-const TS_FLAG = "export function render(items: string[], compact: boolean): string {\n  if (compact) {\n    return items.join(',');\n  } else {\n    return items.join(';');\n  }\n}\n";
-const PY_FLAG = "def render(items, compact: bool = False):\n    if compact:\n        return ','.join(items)\n    else:\n        return ';'.join(items)\n";
-
-test('flag arguments flags a boolean parameter that only selects between two branches, in JS, TS and Python', async (t) => {
-  await assertFlags(t, {
-    line: 1,
-    fires: {
-      'src/flag.js': JS_FLAG,
-      'src/ternary.js': "export function render(items, compact = false) {\n  return compact ? items.join(',') : items.join(';');\n}\n",
-      'src/flag.ts': TS_FLAG,
-      'pkg/flag.py': PY_FLAG,
-    },
-    quiet: {
-      'src/kept.js': 'export function wrap(items, visible = false) {\n  return { items, visible };\n}\n',
-      'src/also.js': "export function render(items, compact = false) {\n  const out = compact ? items.join(',') : items.join(';');\n  return { out, compact };\n}\n",
-      'src/kept.ts': 'export function wrap(items: string[], visible: boolean) {\n  return { items, visible };\n}\n',
-      'pkg/kept.py': "def wrap(items, visible: bool = False):\n    return {'items': items, 'visible': visible}\n",
-    },
-  });
-});
-
 // --------------------------------------------------------------------------------------------- only what the change added or touched
 
-test('module-state, degenerate-override and flag arguments say nothing of old code the change left alone', async (t) => {
+test('module-state and degenerate-override say nothing of old code the change left alone', async (t) => {
   const more = 'export function other() {\n  return 1;\n}\n';
-  const before = { 'src/state.js': JS_STATE, 'src/flag.js': JS_FLAG, 'src/throws.js': jsPair(JS_WORKS, JS_THROWS) };
+  const before = { 'src/state.js': JS_STATE, 'src/throws.js': jsPair(JS_WORKS, JS_THROWS) };
   const after = Object.fromEntries(Object.entries(before).map(([file, text]) => [file, text + more]));
-  const list = await found(t, after, { before });
-  assert.deepEqual(of(list, [...STATE, 'degenerate-override']), []);
-  assert.deepEqual(list.filter((f) => f.line === 1 && f.file === 'src/flag.js'), [], 'the old flag argument');
+  assert.deepEqual(of(await found(t, after, { before }), [...STATE, 'degenerate-override']), []);
 });

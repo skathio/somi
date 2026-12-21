@@ -1,5 +1,5 @@
 // quality/class-model.mjs: the classes and interfaces of one parsed file as plain data, for the rules that compare a type with the
-// types it extends or implements (overrides.mjs, interfaces.mjs). A type is { name, line, end, kind, bases, members }: kind is
+// types it extends or implements (overrides.mjs). A type is { name, line, end, kind, bases, members }: kind is
 // interface, abstract or class, bases are the simple names it extends or implements, and each member is { name, line, kind, body,
 // params, override, optional, abstract }. A body is abstract (none), empty, throws (its one statement throws) or works. type-index.mjs
 // finds a type by name in the repository's files.
@@ -59,10 +59,4 @@ export function typesOf(tree) {
   };
   visit(tree.rootNode);
   return out;
-}
-
-/** The members an implementer must provide: all of an interface's, the abstract ones of an abstract class. */
-export function contractOf(type) {
-  if (type.kind === 'interface') return type.members;
-  return type.kind === 'abstract' ? type.members.filter((m) => m.abstract) : [];
 }

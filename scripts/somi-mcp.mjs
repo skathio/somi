@@ -23,7 +23,7 @@ import { pullRequest } from './lib/pr.mjs';
 import { CHANGE_SCOPES, SCOPES } from './lib/quality/limits.mjs';
 import { describeAll, runQuality } from './lib/quality/run.mjs';
 import { readPrompt } from './lib/prompt.mjs';
-import { recordReviews, reviewPlan } from './lib/reviews.mjs';
+import { recordReviews, sensitiveReviewPlan } from './lib/reviews.mjs';
 import { ShardError } from './lib/shards.mjs';
 import { SECURITY_SIGNALS } from './lib/signals.mjs';
 import { StateError } from './lib/state.mjs';
@@ -91,6 +91,7 @@ const TOOLS = [
         tree: { type: 'string', description: 'The tree from the answer that listed the reviewers.' },
         always: { type: 'boolean', description: 'Review even if nothing in the diff calls for it.' },
         security: { type: 'boolean', description: 'Include the security reviewer even if nothing in the diff calls for it.' },
+        sensitive: { type: 'boolean', description: 'True when somi_route was called with sensitive true: the security reviewer, if needed, runs on high.' },
         base: { type: 'string', description: 'What to compare against, when it is not the default branch.' },
         project_dir: PROJECT_DIR,
       },
@@ -254,11 +255,11 @@ function reviewAdvice(plan) {
 }
 
 function reviewTool(ctx, a) {
-  const options = { base: a.base, always: a.always === true, security: a.security === true };
+  const options = { base: a.base, always: a.always === true, security: a.security === true, sensitive: a.sensitive === true };
   // A model may send the array as text. The content is what matters, and it is validated either way.
   if (typeof a.reviews === 'string') { try { a.reviews = JSON.parse(a.reviews); } catch { return textResult('reviews is not valid JSON. Send an array with every reviewer\'s JSON object.', true); } }
   if (a.reviews) return textResult({ ...recordReviews(ctx, { ...options, reviews: a.reviews, tree: a.tree }), ...shardAdvice(ctx, 'review.done') });
-  const plan = reviewPlan(ctx, options);
+  const plan = sensitiveReviewPlan(ctx, options);
   const tier = plan.reviewers.find((r) => r.agent === 'somi:somi-security-reviewer')?.tier ?? 'high';
   const security = plan.signals.some((s) => SECURITY_SIGNALS.includes(s)) ? { security: `Security signals fired on this diff, so the security reviewer runs on the ${tier} tier, on the model its seat names, and any fix stays in this conversation, not on a cheaper worker.` } : {};
   return textResult({ ...plan, ...security, advice: reviewAdvice(plan) });

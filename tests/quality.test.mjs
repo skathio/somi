@@ -443,7 +443,7 @@ test('somi check runs the quality gate at commit scope, --scope pr holds a chang
 });
 
 test('a staged build is checked at the branch scope', () => {
-  assert.match(fs.readFileSync(path.join(REPO, 'workflows', 'deliver-stages.js'), 'utf8'), /check --scope pr/);
+  assert.match(fs.readFileSync(path.join(REPO, 'workflows', 'deliver-stages.js'), 'utf8'), /quality --scope pr/);
 });
 
 test('the repo scope reports the whole codebase as it stands, worst first, and somi check does not take it', (t) => {

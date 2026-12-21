@@ -6,6 +6,87 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ## [Unreleased]
 
+## [6.0.0] — 2026-12-17 — feat!: a lean /somi-deliver, a medium security reviewer by default, and a quality gate cut to the rules that pay
+
+**Major — breaking.** `/somi-deliver` is rebuilt lean, the security reviewer runs on medium by default, the code-craft session-start hook is gone, three routes are merged into others, and the quality gate keeps only the rules a rule-by-rule audit found worth their cost. The cost and wall time of the staged workflow were several times plain SoMi's, and the research on agent harnesses favours fewer stages: tests stated up front, single-threaded writes, one clean-context review and a tier up on failure. The rules digest and `somi_pr` are unchanged, and so are what fires a review outside `/somi-deliver`, which reviewer each signal names, `MAX_PASSES` and what makes a finding blocking. The quality gate's cognitive complexity rules and limits are unchanged; on 1,010 recent commits of known-good projects, the commits it fails for any other reason went from 69 to 20. This ships only once the benchmark shows the lean workflow at most 0.55 times the 5.9.0 workflow's dollars and half its wall time on the medium set, with no more than 1 fewer strict success per 10 draws, and on a published record that shows no loss on the security tasks against 5.9.0. The dollar bar was half until the maintainer raised it after results, to keep the security review that every staged run now gets, which adds about 40k weighted tokens to each run; larger builds account for the rest of the cost over half.
+
+### Breaking changes
+
+- **`/somi-deliver` runs plan, tests, build, check, review, at most one fix, and a final check.** The plan is one agent on medium that also runs the suite once; one agent on medium that builds nothing writes every milestone's tests, a rule's cases in one table, and the build on medium makes them pass; the check passes only when every command exits 0, and the review plan comes from a relay of its own, so what the project's tests print cannot change it; a failed check, also after a build that left part of its work undone, gets one rebuild on high and one more check; the review runs exactly the reviewers `somi review --staged` names, which always include the security reviewer on its usual tier, since on security tasks a change whose names fired no signal went out unreviewed, and its report answers for the code review a test or schema signal asks for, as it does outside the workflow, while only a review of the very same tree answers for it; a Blocker or blocking Major gets one fix on medium, then the final check and one more review. The same fix adds a protection the security reviewer says the change lacks (`defence`, Major or Minor) when that alters nothing the request states; other Minor and Nit findings come back as notes. Each step runs at most once. These stages are removed, with everything only they used:
+  - the scout, and check the handoff;
+  - the frozen rule files and their keep, compare, audit, judge and repair stages;
+  - the trace, and close open lines on high;
+  - enumerate, harden, check decisions, check safe verdicts and apply defences;
+  - check repro;
+  - the architecture lens added to the reviewer's brief.
+  - **Migration:** none. `/somi-pause` and `/somi-resume` keep working, and a checkpoint saved by 5.9.0 resumes at its next milestone.
+- **The CLI subcommand `somi rules` is removed** (`--keep`, `--same`, `--audit`), with the library behind it, since only the frozen rules stage used it.
+  - **Migration:** drop any script that calls it.
+- **The security reviewer runs on medium by default, not high.** It runs on high when you ask for a security review, when the work is routed with `sensitive` true, when your own config or the project's sets `review.security_tier` to `high`, and for the re-review after a fix of a blocking boundary Major it found on medium. A project's config still cannot lower it.
+  - **Migration:** to keep the 5.x behaviour, set `{ "review": { "security_tier": "high" } }` in your global config.
+  - `somi_review` and `somi review` take `sensitive` (`--sensitive`) for work routed as sensitive: it puts a security reviewer the diff calls for on high and adds no reviewer, so what fires a review is unchanged. A review recorded without it, on medium, does not answer a sensitive request for the same change; one recorded with it does.
+  - The security reviewer also looks for content that can run script on the service's own origin, files and streams left open after a client leaves, writes through a link already on disk, and input that passes the checks and fails later. Code that breaks a line of the request is a Major, so it is fixed and not left as a note, and a protection is never reported as such a break.
+- **The code-craft rules are no longer injected at session start.** The `hooks/session-start/inject-craft.mjs` hook and its registration are removed. `somi_route` still names the `code-craft` skill for the build, debug, refactor and review routes, so routed work and every reviewer still get it. The rules digest and its session-start hook are unchanged.
+- **The routes `discover`, `atlas` and `incident` are removed.** Requests for `discover` and `atlas` go to `answer`, and `incident` requests go to `debug`. `somi_route` given one of the old names as its `hint` returns the route it now goes to, with no error. Their role files are deleted.
+
+### Fixed
+
+These come from a rule-by-rule audit of the quality gate on 1,010 commits of known-good projects ([record](benchmarks/quality/records/audit-2026-12-17.md)). Each one stops a false alarm and keeps the defect the rule is there for.
+
+- **A moved file counts as a changed file, not a new one.** Only the lines changed in the move are scored, so moving a file no longer fails `file-added-cognitive`, `clone` or `no-test-change`. A copied file is still scored as new, and so is a file moved out of a folder the gate skips, or out of the tests into product code, since its old version was never held to the product rules.
+- **Generated files and test data are recognised.** A file is skipped when its header says it is generated and must not be edited. Files under `tests/data/` are skipped. A file under a `testing/` folder is read as a test.
+- **`css-shorthand-override`** no longer fires on `border` after `border-radius`, `border-collapse` or `border-spacing`, which `border` does not reset. **`css-duplicate-selector`** leaves out a rule block that only sets custom properties.
+- **`sleep-in-test`** fires only on a wait the test blocks on. It leaves out a timer whose handle is kept, a timer whose callback is not a promise's resolver, a zero delay, and type tests.
+- **`bare-error`** fires only on the language's own error classes thrown with no arguments. A project's own error class carries its meaning in its name.
+- **`degenerate-override`** leaves out an empty override that has a comment saying why. **`override-arity`** no longer fires on a JavaScript override that takes fewer parameters than its base.
+- **`contract-changed`** no longer counts a name as removed when the module still offers it: re-exported (`export { a } from`, `export * from`), decorated, imported at the top of a Python module, or assigned at its top level.
+- **`cycle`** no longer fires when a change puts a new file inside an import loop that was already there. An import that only adds an edge inside an existing loop is no longer reported at all; it was `cycle-grown` advice.
+- **`clone` and `repeated-short-copy`** no longer fire when one edit is made across copies that were already there. A copy counts as already there only when it spans as many old lines as it has, and both of its ends sit where a copy between the same two files was before, so a new copy that replaces an old one, grows it, or is inserted alike into copies already there, still fails.
+- **`suppression`** accepts a C# `#pragma warning disable` whose reason is a comment ending on the line just above it.
+- **`unused-import`** honours a `# noqa` inside the parentheses of a multi-line Python import.
+
+### Removed
+
+The same audit removed the rules below: on the known-good commits they blocked or nagged good changes and caught no real defect. A config that still sets one of their limits loads as before and the key is ignored: `file.functions`, `change.package_files`, `change.test_ratio`, `change.test_files_added`, `names.short_name_span` (and the whole `names` group), `design.type_tests`, `design.class_groups`, `design.surface_unused_percent`, `history.co_change_support` and `history.co_change_confidence_percent`.
+
+- **`interface-widened`**: every fire was an optional member added to a props, options or data type, the compatible way to grow a type; `degenerate-override` still catches a stub that only throws.
+- **`shared-code-changed`**: a one-line fix to a shared helper failed it. Editing shared code is a reason to review, not a defect.
+- **`null-collection`**: null meant "unknown" every time, and returning an empty list instead would be a bug.
+- **`magic-number`**: the literal matched a constant of the file by coincidence.
+- **`dependency-spread`** and **`established-dependency-spread`**: it fired on react and typing_extensions, with no real catch on record; the established form is composition, not coupling, by its own definition.
+- **`io-import-added`**: it cannot tell a pure module from an adapter or a CLI, so a legitimate first I/O import failed with no fix.
+- **`type-switch`** and **`repeated-type-switch`**: every fire was an AST visitor or a .NET numeric type, or `.type` matched in every function of an AST module.
+- **`co-change`**: most fires involved docs, lockfiles or assets; the best were release version bumps.
+- **`env-read`**: it fired on environments passed to child processes, defaults, scripts and config modules.
+- **`concrete-override`**: ordinary polymorphism.
+- **`single-use-indirection`**: it flagged well-named helpers, which the complexity limits ask agents to extract.
+- **`class-cohesion`**: it flagged 29 to 33% of known-good classes.
+- **`test-heavy-change`** and **`test-files-added`**: they fired on thorough regression tests and on a project's own test-file conventions.
+- **`test-without-assertion`**: it missed Shouldly, assert helpers and `pytest.warns`.
+- **`file-functions`**: it counted anonymous handlers as functions.
+- **`scoped-short-name`**: it fired on more than half of known-good Python files.
+- **`double-negative`**: its negated-if-with-else form flagged ordinary guard order.
+- **`flag-argument`**: no real catch; keyword-only parameters already answer it.
+- **`todo-added`**: it missed issue links on the next line.
+- **`empty-function`**: it fired on a required dunder method and a deliberate test double.
+- **`pass-through`**: it fired on accessors that wrap a private field.
+- **`unused-interface-surface`**: it fired on data records, not behaviour contracts.
+- **`speculative-interface`**: it fired on factory return types implemented by object literals.
+- **`cycle-grown`**: in a tangled codebase nearly every new import is inside a loop (see Fixed, under `cycle`).
+- **`hotspot` runs only at repo scope.** It describes the file, not the change, and fired on a two-line fix, so `somi quality --scope repo` reports it and a commit or a pull request no longer does. A commit or a pull request reads no history, so a shallow checkout no longer reports a `hotspot` skip there.
+
+### Changed
+
+The last stage of the same audit: rules that stay, moved to advice or given a narrower trigger. The cognitive complexity limits are unchanged.
+
+- **`module-state`, `query-name-writes`, `css-ids`, `css-important` and `css-compound` are advice.** None of their fires on the known-good commits was a defect: a React external store, the reset of existing state, accumulator and cache idioms, the `#root` mount point and theme overrides. `css.nesting` still fails.
+- **`css-important` says nothing inside `@media (prefers-reduced-motion: ...)`.** The reduced-motion reset is written with `!important`, and failing it failed the accessibility change SoMi's own checklist asks for.
+- **A function fails from 6 parameters, not 5.** `function.params` is 5 (standard 6, relaxed 7); `component.params` stays 4. Every fire at 5 was a signature the author could not change, such as an interface's or an override's.
+- **A test's parameters, options and conditions are not counted,** in any language: pytest fixtures and parametrize, xunit theories and test fakes taking named overrides. A config that still sets `test.params`, `test.options` or `test.conditions` loads, and the key is ignored.
+- **An old function that crosses 60 lines is advice unless the change added more than 40 to it** (`growth.lines`). A new function over 60 lines still fails. All 9 false `lines` fires were an existing function crossing the limit by 1 to 9 lines.
+- **`class-methods`, `class-lines` and `interface-members` fail only a class or interface the change creates over the limit.** An old one that crosses the limit, or grows while over it, is advice: the failing fires were a helper extracted into a class at 20 methods and a long-standing builder crossing 400 lines. In C# the class limits stay advice.
+- **Narrower triggers for advice rules,** each from a false-alarm cause the audit named: `options` and `condition-complexity` leave tests alone; `query-name-writes` leaves out tests, a parameter the function fills and returns, and a cache it returns early once set; `identical-branches` leaves out arms that only `pass` and C# arms under different `#if` blocks; `unused-binding` keeps the parameters of a method overriding a base; `console` leaves out programs (`bin/`, `scripts/`, `tools/`, `.github/`, a shebang, `process.argv` or `__main__`); `log-only-catch` leaves out tests; `rethrow-catch` leaves out a rethrow before another handler of the same try; `explicit-any` leaves out `any` in a conditional type's `extends`, in a type parameter's constraint and in `.d.ts` files; `nested-ternary` leaves out a chain of ternaries and one in a call's arguments; `export-growth` leaves out a file the change created; and `unused-export` reports only an export whose naming line the change added.
+
 ## [5.9.0] — 2026-12-17 — feat: the history checks run in a shallow checkout that holds their window, and somi_quality reports which checks ran
 
 **Minor — additive.** Closes #100. `hotspot` and `co-change` are advice, so a change 5.8.0 passed still passes; in a shallow checkout that holds their window they now report where 5.8.0 skipped them. The `reason` on each `check-skipped` warning and `somi_quality`'s `coverage` are new. No migration action required.

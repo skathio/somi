@@ -28,16 +28,7 @@ export function typeIndex(texts, familyOf) {
     for (const file of filesNaming(name, family)) for (const t of await typesIn(file)) if (t.name === name) found.push({ file, type: t });
     return found.length === 1 ? found[0] : null;
   };
-  /** How many classes in the family's files name `name` among their bases, where that name is the type `declaredIn` declares. */
-  const implementers = async (name, family, declaredIn) => {
-    let n = 0;
-    for (const file of filesNaming(name, family)) {
-      const users = (await typesIn(file)).filter((t) => t.kind !== 'interface' && t.bases.includes(name));
-      if (users.length > 0 && (await find(name, file, family))?.file === declaredIn) n += users.length;
-    }
-    return n;
-  };
-  return { typesIn, find, implementers };
+  return { typesIn, find };
 }
 
 // A file nested too deeply to walk, or one the parser cannot read, declares nothing that can be followed.

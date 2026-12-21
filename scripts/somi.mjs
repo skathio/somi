@@ -27,8 +27,7 @@ import { ReviewInputError } from './lib/policy.mjs';
 import { CHANGE_SCOPES, SCOPES, limitsFor, resolveForbidden, resolveLimits } from './lib/quality/limits.mjs';
 import { repoQuality } from './lib/quality/repo.mjs';
 import { qualityGate } from './lib/quality/gate.mjs';
-import { readReviews, recordReviews, reviewPlan } from './lib/reviews.mjs';
-import { rulesSnapshot } from './lib/rules-snapshot.mjs';
+import { readReviews, recordReviews, sensitiveReviewPlan } from './lib/reviews.mjs';
 import { setupAgent } from './lib/setup.mjs';
 import { ShardError, confirmProjectShards, listShards, slot, unslot } from './lib/shards.mjs';
 import { StateError, statePaths, writeStateFile } from './lib/state.mjs';
@@ -38,7 +37,7 @@ import { renderStatus } from './lib/views.mjs';
 // What `somi --help` and `somi <command> --help` print. Agents read this, so each line names every option the command parses.
 const USAGE = [
   ['route', 'somi route <request> [--hint ROUTE] [--sensitive]       what a request should run as, at which tier'],
-  ['review', 'somi review [--always] [--security] [--base REF]        which reviewers a change needs'],
+  ['review', 'somi review [--always] [--security] [--staged] [--sensitive] [--base REF] which reviewers a change needs'],
   ['review', 'somi review --record [--input FILE] [--tree T]          records what reviewers returned, from stdin by default'],
   ['check', 'somi check [--full] [--scope commit|pr]                 the fast pre-commit gate; --full is the push gate'],
   ['quality', 'somi quality [--scope pr|commit|repo] [--from REF | --base REF [--head REF]] [--benchmark]   the quality gate: the branch, a commit, the whole codebase, or a pull request by its revisions'],
@@ -53,7 +52,6 @@ const USAGE = [
   ['ledger', 'somi ledger --kind decision|constraint|pointer --text T'],
   ['migrate', 'somi migrate                                            imports what is still open from a 4.x .somi/ tree'],
   ['doctor', 'somi doctor [--host claude|copilot] [--profile]         checks the setup and the sandbox; --profile prints the sandbox profile'],
-  ['rules', 'somi rules --keep|--same|--audit [--hex HEX | -- FILE]  copies a rule test file aside, exits 1 unless it matches, or audits a change'],
   ['init', 'somi init [--host copilot]                              registers the staged workflow with Copilot CLI, once for every project'],
   ['launch', 'somi launch claude|copilot [args...]                    starts the host with SoMi\'s agent, on the model set for its tier'],
 ];
@@ -102,11 +100,11 @@ function checkAndRecord(ctx, { full = false, scope } = {}) {
 
 
 function review(ctx, args) {
-  const { values } = parseArgs({ args, options: { record: { type: 'boolean' }, input: { type: 'string' }, tree: { type: 'string' }, base: { type: 'string' }, always: { type: 'boolean' }, security: { type: 'boolean' } } });
-  if (!values.record) return print(reviewPlan(ctx, values));
+  const { values } = parseArgs({ args, options: { record: { type: 'boolean' }, input: { type: 'string' }, tree: { type: 'string' }, base: { type: 'string' }, always: { type: 'boolean' }, security: { type: 'boolean' }, staged: { type: 'boolean' }, sensitive: { type: 'boolean' } } });
+  if (!values.record) return print(sensitiveReviewPlan(ctx, values));
   let reviews;
   try { reviews = JSON.parse(fs.readFileSync(values.input ?? 0, 'utf8')); } catch { throw new ReviewInputError('the reviews are not valid JSON'); }
-  return print(recordReviews(ctx, { reviews, base: values.base, tree: values.tree, always: values.always, security: values.security }));
+  return print(recordReviews(ctx, { reviews, base: values.base, tree: values.tree, always: values.always, security: values.security, sensitive: values.sensitive }));
 }
 
 function pr(ctx, args) {
@@ -205,14 +203,6 @@ function slotCommand(ctx, args) {
   return 0;
 }
 
-// The staged workflow guards a milestone's rule tests with these, by exit code, in any shell.
-function rulesCommand(args) {
-  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { keep: { type: 'boolean' }, same: { type: 'boolean' }, audit: { type: 'boolean' }, hex: { type: 'string' } } });
-  const { value, ok, code } = rulesSnapshot(process.cwd(), { ...values, positionals });
-  const exit = printed(value, ok);
-  return code ?? exit;
-}
-
 // The session-start hook does this on its own, so init is for a session that started before the plugin was installed. Without --host it
 // finds Copilot CLI by its environment or its folder, and on Claude Code it has nothing to do.
 const RELOAD = 'A file that is current is not yet a loaded extension. In the open session, reload extensions (the extensions reload tool) to register the workflow without losing the conversation, or start a new session or /clear. Copilot runs workflows in experimental mode: start with --experimental, or turn it on with /experimental.';
@@ -294,8 +284,8 @@ const COMMANDS = {
   init: initCommand,
 };
 
-// These need no project context: the doctor's probes and launch run anywhere, and rules fails its own way outside a repository.
-const WITHOUT_PROJECT = { doctor, launch, rules: rulesCommand };
+// These need no project context: the doctor's probes and launch run anywhere.
+const WITHOUT_PROJECT = { doctor, launch };
 
 function main(argv) {
   const [command, ...args] = argv;
@@ -304,7 +294,7 @@ function main(argv) {
   const known = command !== undefined && (Object.hasOwn(WITHOUT_PROJECT, command) || Object.hasOwn(COMMANDS, command));
   if (known && wantsHelp(command, args)) return help(command);
   if (Object.hasOwn(WITHOUT_PROJECT, command)) return WITHOUT_PROJECT[command](args);
-  if (!known) throw new StateError('somi takes route, review, check, quality, status, pr, plan, brief, pause, resume, setup, slot, ledger, migrate, doctor, rules, init or launch; `somi --help` shows how');
+  if (!known) throw new StateError('somi takes route, review, check, quality, status, pr, plan, brief, pause, resume, setup, slot, ledger, migrate, doctor, init or launch; `somi --help` shows how');
   const run = COMMANDS[command];
   return run(makeContext(), args);
 }

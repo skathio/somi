@@ -21,13 +21,10 @@ export const WORKFLOWS = Object.freeze({
   upgrade: { kind: 'code', role: 'upgrade', tier: 'medium', skills: ['ci-infra-gotchas'] },
   migrate: { kind: 'code', role: 'migrate', tier: 'medium', skills: ['ci-infra-gotchas'], alwaysReview: true },
   perf: { kind: 'code', role: 'perf', tier: 'medium', skills: ['perf-method'] },
-  incident: { kind: 'code', role: 'incident', tier: 'medium', skills: [] },
   accessibility: { kind: 'code', role: 'accessibility', tier: 'medium', skills: ['accessibility'] },
   plan: { kind: 'plan', role: 'plan', tier: 'medium', skills: [] },
   brief: { kind: 'brief', role: 'brief', tier: 'medium', skills: ['testing-checklist', 'threat-modeling'] },
   design: { kind: 'report', role: 'design', tier: 'high', skills: ['threat-modeling'] },
-  discover: { kind: 'report', role: 'discover', tier: 'medium', skills: [] },
-  atlas: { kind: 'report', role: 'atlas', tier: 'medium', skills: [] },
   answer: { kind: 'report', role: 'answer', tier: 'low', skills: [] },
   review: { kind: 'report', role: 'review', agent: 'somi:somi-reviewer', tier: 'medium', skills: ['testing-checklist', 'code-craft'] },
   'security-review': { kind: 'report', role: 'security-review', agent: 'somi:somi-security-reviewer', tier: 'high', skills: ['secure-coding', 'threat-modeling'] },
@@ -41,7 +38,7 @@ export const WORKFLOWS = Object.freeze({
 export const workerAgent = (tier) => `somi:somi-worker-${tier}`;
 const WORKERS = Object.freeze({ 'somi-worker-low': 'low', 'somi-worker-medium': 'medium', 'somi-worker-high': 'high' });
 // Judging a diff is judgement work, so the code reviewer is never on the low tier.
-const REVIEWERS = Object.freeze({ 'somi-reviewer': 'medium', 'somi-security-reviewer': 'high' });
+const REVIEWERS = Object.freeze({ 'somi-reviewer': 'medium', 'somi-security-reviewer': 'medium' });
 const plainName = (name) => String(name ?? '').split(':').pop();
 export const tierForWorker = (name) => (Object.hasOwn(WORKERS, plainName(name)) ? WORKERS[plainName(name)] : null);
 export const tierForReviewer = (name, layers = {}, opts = {}) => {
@@ -50,17 +47,17 @@ export const tierForReviewer = (name, layers = {}, opts = {}) => {
   return agent === 'somi-security-reviewer' ? securityReviewTier(layers, opts) : REVIEWERS[agent];
 };
 
-// The security reviewer runs on high. The user's own config may set review.security_tier to medium, to spend less on each review while
-// the high tier stays for work that climbs to it. A project's config is cloned input, so it may set high but never lower it, and a user
-// who asks for a security review always gets high.
+// The security reviewer runs on medium, and on high when the user asked for a security review, when the work was routed as sensitive,
+// or when the user's own config or the project's sets review.security_tier to high. A project's config is cloned input, so it may raise
+// the tier and never lower it.
 // A security review the user asked for says so in its brief, and the tier hook keeps it on high only then. It only ever raises a tier,
-// so it is a marker for cost, not a trust boundary: a session that copies it pays for high and loosens nothing.
+// so it is a marker for cost, not a trust boundary: a session that copies it pays for high and loosens nothing. The staged workflow
+// copies it, as a workflow cannot import, onto the re-review the user's rules put on high: the one after a fix of a boundary Major.
 export const ASKED_SECURITY_REVIEW = 'The user asked for this security review.';
-export const SECURITY_REVIEW_TIERS = Object.freeze(['medium', 'high']);
-export function securityReviewTier({ global, project } = {}, { asked = false } = {}) {
-  if (asked || project?.review?.security_tier === 'high') return 'high';
-  const chosen = global?.review?.security_tier;
-  return SECURITY_REVIEW_TIERS.includes(chosen) ? chosen : 'high';
+const setsHigh = (config) => config?.review?.security_tier === 'high';
+export function securityReviewTier({ global, project } = {}, { asked = false, sensitive = false } = {}) {
+  if (asked === true || sensitive === true) return 'high';
+  return setsHigh(global) || setsHigh(project) ? 'high' : 'medium';
 }
 
 const LIBRARY = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'library');

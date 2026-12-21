@@ -4,7 +4,7 @@
 // The conversation runs on the medium tier, as a bare agent would, and does the work in it. Large work goes down a tier a stage at a
 // time, and work that needs more goes up. Whether work is risky is read from the code it changes, not from the words
 // of the request: words like customer or upload marked most work risky and kept it all on medium. somi_review reads the diff, and when a
-// security signal fires, the security reviewer runs on the high tier and every fix stays on this conversation's. Everything a model would otherwise have to work out
+// security signal fires, the security reviewer runs, on medium unless something raises it, and every fix stays on this conversation's. Everything a model would otherwise have to work out
 // the same way each time, such as a worker's brief, is built here.
 
 import path from 'node:path';
@@ -85,7 +85,7 @@ function planAdvice(start) {
 // them in order. Only a step on a subagent holds the main thread's edits back, and review happens only where the diff calls for it.
 // Either reviewer, never both: somi_review names the security reviewer when a security signal fired, and the code reviewer otherwise.
 const REVIEW_STEP = (always) => ({ step: 'review', run_on: 'subagent', agents: ['somi:somi-reviewer', 'somi:somi-security-reviewer'], when: always ? 'always' : 'the diff signals it', how: always ? 'call somi_review' : 'SoMi checks when your turn ends and tells you' });
-const FIRST_STEP = Object.freeze({ debug: 'reproduce', plan: 'plan', design: 'design', discover: 'research', atlas: 'map', answer: 'answer' });
+const FIRST_STEP = Object.freeze({ debug: 'reproduce', plan: 'plan', design: 'design', answer: 'answer' });
 const WHAT = Object.freeze({
   reproduce: 'Write a failing test that shows the bug, from the code and the report.',
   fix: 'Fix the cause the failing test shows, and keep the test.',
@@ -109,13 +109,13 @@ export function workflowSteps({ route, kind, alwaysReview, work }) {
 // Work the user sends with /somi-deliver runs as the staged workflow, so its stages and their tiers are kept by code and not by the model.
 // Only the user starts it: a host runs a workflow on the user's say-so, not on a tool's advice. The models come from the user's config
 // here, because the workflow file names none. Where the host cannot run it, the steps stand.
-function deliverWorkflow(ctx, { route, request, said, earlierAt, ledger, role, tier, brief }) {
+function deliverWorkflow(ctx, { route, request, said, earlierAt, ledger, role, tier, brief, sensitive }) {
   const models = Object.fromEntries(TIERS.map((t) => [t, resolveSpawn(ctx.config, ctx.host, t).model]).filter(([, m]) => m));
   const shards = {};
   for (const step of ['work-item.start', 'review.done']) {
     try { const refs = shardsFor({ root: ctx.root, step, env: ctx.env }).usable.filter((b) => b.mode !== 'write').map((b) => b.ref); if (refs.length) shards[step] = refs; } catch { /* a broken config skips shards, as it does elsewhere */ }
   }
-  return { name: ctx.host === 'claude' ? 'somi:deliver-stages' : copilotName('deliver-stages'), args: clean({ request, said: said && !bareDeliver(said) && !String(request ?? '').includes(withoutCommand(said)) ? said : undefined, brief: brief ? briefArgs(brief) : undefined, earlier_file: earlierAt ?? undefined, route, ledger, role, models, startTier: tier, cli: somiCommand('').trim(), rules_file: RULES_FILE, shards: Object.keys(shards).length ? shards : undefined }) };
+  return { name: ctx.host === 'claude' ? 'somi:deliver-stages' : copilotName('deliver-stages'), args: clean({ request, said: said && !bareDeliver(said) && !String(request ?? '').includes(withoutCommand(said)) ? said : undefined, brief: brief ? briefArgs(brief) : undefined, earlier_file: earlierAt ?? undefined, route, ledger, role, models, startTier: tier, sensitive, cli: somiCommand('').trim(), rules_file: RULES_FILE, shards: Object.keys(shards).length ? shards : undefined }) };
 }
 const LARGE = (request) => String(request ?? '').length > LONG_REQUEST;
 // The conversation's part is small on purpose: start it, wait, relay. The workflow already read the code, built, ran the checks and asked
@@ -133,7 +133,7 @@ const COVER_ALL = 'Before you say it is done, go through the request line by lin
 
 // With no rule to go on and the whole table to choose from, a request is new work. Asking the model to pick costs a turn and lets it
 // pick a pricier route for small work, so the answer says what else might fit, and the agent can call again only if one clearly does.
-const OTHER_ROUTES = 'If the request is clearly one of debug, refactor, upgrade, migrate, perf, incident, plan, design, review or answer, call somi_route again with that hint instead.';
+const OTHER_ROUTES = 'If the request is clearly one of debug, refactor, upgrade, migrate, perf, plan, design, review or answer, call somi_route again with that hint instead.';
 function chooseRoute({ request, ticket, hint }) {
   const chosen = classify({ request: request ?? '', ticket, hint });
   if (chosen.via === 'choose' && chosen.choices.length === Object.keys(WHEN).length) return { chosen: { route: 'build', via: 'default' }, alternatives: OTHER_ROUTES };
@@ -176,9 +176,16 @@ function placement(ctx, wf, { request, sensitive, staged }) {
   return { isSensitive, tier, enforced, main, large, direction, worker };
 }
 
-function workAdvice(ctx, wf, { start, workflow, large }) {
+// Work the user said is security-sensitive gets the security reviewer on high when the diff calls for one, which somi_review seats when
+// asked with sensitive true. It adds no reviewer, so what fires a review stays the diff's signals.
+const SENSITIVE_REVIEW = ' The user said this work is security-sensitive: when it is done, call somi_review with sensitive true and run the reviewers it names.';
+function codeNotes(wf, sensitive) {
+  if (wf.kind !== 'code') return '';
+  return sensitive ? ` ${AFTER_CHANGE}${SENSITIVE_REVIEW}` : ` ${AFTER_CHANGE}`;
+}
+function workAdvice(ctx, wf, { start, workflow, large, sensitive }) {
   if (workflow) return STAGED_ADVICE(ctx.host);
-  const what = wf.kind === 'plan' ? planAdvice(start) : `${start}${wf.kind === 'code' ? ` ${AFTER_CHANGE}` : ''}${wf.alwaysReview ? ' This kind of work is always reviewed: pass always true.' : ''}`;
+  const what = wf.kind === 'plan' ? planAdvice(start) : `${start}${codeNotes(wf, sensitive)}${wf.alwaysReview ? ' This kind of work is always reviewed: pass always true.' : ''}`;
   return `${large ? `${SUGGEST_STAGED} ` : ''}Run steps in order. ${what}${large && wf.kind === 'code' ? ` ${COVER_ALL}` : ''}`;
 }
 
@@ -224,7 +231,7 @@ export function advise(ctx, { request: asked, ticket, hint, sensitive, staged: f
   const role = roleBrief(wf.role);
   const start = at.worker ? delegate(at.worker.agent, at.worker.model, at.direction === 'up' ? UP : DOWN) : HERE;
   // An empty request, such as a bare /somi-deliver with no usable brief, has nothing to build, so the paid workflow does not start on it.
-  const workflow = at.large && staged === true && String(request ?? '').trim() !== '' ? deliverWorkflow(ctx, { route: chosen.route, request, said, earlierAt: saveEarlier(ctx.root, earlier, ctx.env), ledger, role, tier: at.tier, brief: fromBrief }) : undefined;
+  const workflow = at.large && staged === true && String(request ?? '').trim() !== '' ? deliverWorkflow(ctx, { route: chosen.route, request, said, earlierAt: saveEarlier(ctx.root, earlier, ctx.env), ledger, role, tier: at.tier, brief: fromBrief, sensitive: at.isSensitive }) : undefined;
   const brief = at.worker ? workerBrief({ role, request, said, earlierAt: saveEarlier(ctx.root, earlier, ctx.env), ledger, skills }) : undefined;
   return clean({
     route: chosen.route,
@@ -233,7 +240,7 @@ export function advise(ctx, { request: asked, ticket, hint, sensitive, staged: f
     steps: workflow ? undefined : workflowSteps({ route: chosen.route, kind: wf.kind, alwaysReview: wf.alwaysReview, work: { mainTier: at.main, tier: at.tier, worker: at.worker, brief } }),
     ...placedFields(ctx, at, { role, skills, ledger }),
     sensitive: at.isSensitive || undefined,
-    advice: workAdvice(ctx, wf, { start, workflow, large: at.large }),
+    advice: workAdvice(ctx, wf, { start, workflow, large: at.large, sensitive: at.isSensitive }),
     workflow,
     alternatives,
     plan: planStatus(ctx.root),

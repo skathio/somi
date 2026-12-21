@@ -7,6 +7,7 @@ import { report } from './findings.mjs';
 import { languageOf, parseSource } from './parse.mjs';
 import { exportsOf } from './python-exports.mjs';
 import { pythonFindings } from './python-findings.mjs';
+import { isProgram } from './programs.mjs';
 import { importsOf, isImported, wordOf } from './python-imports.mjs';
 
 export { exportsOf, importsOf, isImported, pythonFindings };
@@ -20,7 +21,7 @@ const NOT_A_MODULE = /(^|\/)(__init__|__main__|conftest|setup)\.py$/;
  * only remembered in ctx.pyExports: whether anything imports it is decided by scoreUnusedExports, once every file has been read.
  */
 export function scorePython(ctx, { file, tree, added, test }) {
-  for (const f of pythonFindings(tree, { test, reexports: /(^|\/)__init__\.py$/.test(file) }).filter((x) => inAdded(added, x.line))) {
+  for (const f of pythonFindings(tree, { test, reexports: /(^|\/)__init__\.py$/.test(file), program: isProgram(file, tree.rootNode.text) }).filter((x) => inAdded(added, x.line))) {
     report(ctx, { rule: f.rule, file, line: f.line, name: f.name, value: 1, limit: 0 });
   }
   if (test || NOT_A_MODULE.test(file)) return;

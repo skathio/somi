@@ -1,24 +1,17 @@
 // quality/design.mjs: guardrails on the shape of classes and interfaces, the SOLID checks a script can make without judging names or
-// intent. The first four limits were calibrated on the gate's twelve known-good JavaScript and TypeScript projects (benchmarks/quality/)
-// and fire on at most 5% of what they check there:
+// intent. The limits were calibrated on the gate's twelve known-good JavaScript and TypeScript projects (benchmarks/quality/) and fire
+// on at most 5% of what they check there:
 // - class-methods: a class with more than 20 methods (single responsibility), 4.7% of classes.
 // - class-lines: a class of more than 400 lines of code (single responsibility), 4.7% of classes.
 // - interface-members: an interface, an object type or an abstract class's abstract members over 15 (interface segregation), 2.7%.
-// - type-switch (measured in type-switch.mjs): a switch, match or if/else-if chain of more than 2 branches that each test a value's type (open/closed), 0.8% of
-//   functions.
-// - class-cohesion (measured in cohesion.mjs): a class whose methods fall into more than design.class_groups groups (LCOM4). It fired
-//   on 47% of known-good classes when 5.4.0 measured it, so it is advice (findings.mjs) and is not held in C#.
-// Dependency direction (8.9% of modules) returns as io-import-added (module-surface.mjs) and flag arguments (41% of functions that
-// take a boolean) as flag-argument (flag-arguments.mjs), both advice. The rules hold product code in JavaScript, TypeScript and Python, the
-// languages they were calibrated on, and in C#, where a struct and a record are classes too and the two class limits are advice, by
-// C#'s own calibration (findings.mjs). A class, interface or type switch that was over its limit before the change is a warning when the
-// change makes it worse, as a function already over a limit is. Each is matched to its old version by where its first line was before
-// the change, or by a name that is real and unique on both sides.
+// The rules hold product code in JavaScript, TypeScript and Python, the languages they were calibrated on, and in C#, where a struct and
+// a record are classes too and the two class limits are advice, by C#'s own calibration (findings.mjs). Only a class or interface the
+// change creates over its limit fails; one that was there before is a warning when the change takes it over the limit or makes it worse
+// while over. Each is matched to its old version by where its first line was before the change, or by a name that is real and unique on
+// both sides.
 
-import { cohesionGroups } from './cohesion.mjs';
-import { inAdded, overlaps, report } from './findings.mjs';
+import { overlaps, report } from './findings.mjs';
 import { nodeLines } from './metrics.mjs';
-import { typeBranches } from './type-switch.mjs';
 
 const CLASSES = new Set(['class_declaration', 'abstract_class_declaration', 'class', 'class_definition', 'struct_declaration', 'record_declaration']);
 const FUNCTION_VALUES = new Set(['arrow_function', 'function_expression', 'function']);
@@ -52,18 +45,16 @@ function interfaceWidth(node) {
   return WIDTH[node.type]?.(node) ?? null;
 }
 
-/** { classes: [{ name, start, end, methods, lines, groups }], interfaces: [{ name, start, end, members }], switches: [{ start, end, branches }] }. */
+/** { classes: [{ name, start, end, methods, lines }], interfaces: [{ name, start, end, members }] }. */
 export function designOf(tree) {
-  const out = { classes: [], interfaces: [], switches: [] };
+  const out = { classes: [], interfaces: [] };
   const visit = (node) => {
     if (CLASSES.has(node.type)) {
       const body = field(node, 'body');
-      out.classes.push({ name: nameOf(node), ...span(node), methods: members(body).filter(isMethod).length, lines: nodeLines(node), groups: cohesionGroups(node) });
+      out.classes.push({ name: nameOf(node), ...span(node), methods: members(body).filter(isMethod).length, lines: nodeLines(node) });
     }
     const width = interfaceWidth(node);
     if (width !== null) out.interfaces.push({ name: nameOf(node), ...span(node), members: width });
-    const branches = typeBranches(node);
-    if (branches > 0) out.switches.push({ ...span(node), branches });
     for (const c of node.namedChildren) visit(c);
   };
   visit(tree.rootNode);
@@ -83,14 +74,16 @@ function oldVersion(item, now, before, toOld) {
   return named(now).length === 1 && named(before).length === 1 ? named(before)[0] : undefined;
 }
 
-// One declaration the change touched, against its old version: over the limit fails, unless it was over already, which warns when it
-// grew and is left alone when it did not. A type switch has no name, so a new one is one whose first test the change wrote.
+// One declaration the change touched, against its old version: one the change created over the limit fails. One that was there before
+// is advice when the change takes it over or makes it worse while over, and is left alone when it did not grow. The audit of 2026-12-17
+// found every crossing by an old class to be a helper or a few lines added to a long-standing class, where splitting it is a refactor
+// of its own and not part of the change.
 function holdShape(ctx, { file, rule, item, key, limit, old }, language) {
   const value = item[key];
   if (value <= limit) return;
   const was = old?.[key];
   const finding = { rule, file, line: item.start, ...(item.name ? { name: item.name } : {}), value, limit, ...(was === undefined ? {} : { before: was }) };
-  if (was === undefined || was <= limit) report(ctx, finding, language);
+  if (was === undefined) report(ctx, finding, language);
   else if (value > was) ctx.warnings.push(finding);
 }
 
@@ -102,19 +95,14 @@ export function scoreDesign(ctx, { file, tree, added, before = null, toOld = (li
   if (test || !DESIGN_LANGUAGES.has(language)) return;
   const limits = ctx.limits.design;
   const now = designOf(tree);
-  const was = { classes: before?.classes ?? [], interfaces: before?.interfaces ?? [], switches: before?.switches ?? [] };
+  const was = { classes: before?.classes ?? [], interfaces: before?.interfaces ?? [] };
   const touched = (list) => list.filter((x) => overlaps(added, x.start, x.end));
   for (const c of touched(now.classes)) {
     const old = oldVersion(c, now.classes, was.classes, toOld);
     holdShape(ctx, { file, rule: 'class-methods', item: c, key: 'methods', limit: limits.class_methods, old }, language);
     holdShape(ctx, { file, rule: 'class-lines', item: c, key: 'lines', limit: limits.class_lines, old }, language);
-    if (language !== 'c-sharp') holdShape(ctx, { file, rule: 'class-cohesion', item: c, key: 'groups', limit: limits.class_groups, old }, language);
   }
   for (const i of touched(now.interfaces)) {
     holdShape(ctx, { file, rule: 'interface-members', item: i, key: 'members', limit: limits.interface_members, old: oldVersion(i, now.interfaces, was.interfaces, toOld) }, language);
-  }
-  for (const sw of touched(now.switches)) {
-    const old = inAdded(added, sw.start) ? undefined : was.switches.find((o) => o.start === toOld(sw.start));
-    holdShape(ctx, { file, rule: 'type-switch', item: sw, key: 'branches', limit: limits.type_tests, old }, language);
   }
 }

@@ -202,45 +202,6 @@ test('nested-ternary fires on a conditional expression inside another, parenthes
 
 // ---------------------------------------------------------------------------------------------------------------------------- G-19
 
-test('magic-number fires on a literal in a function equal to a named constant of the same file, in every language', async (t) => {
-  const over = (value) => `export function over(x) {\n  return x > ${value};\n}\n`;
-  const pyOver = (value) => `def over(x):\n    return x > ${value}\n`;
-  await assertFires(t, 'magic-number', {
-    fires: {
-      'src/limit.js': `const LIMIT = 50;\n${over(50)}`,
-      'src/limit.ts': `const LIMIT = 50;\n${over(50)}`,
-      'src/limit.tsx': `const LIMIT = 50;\n${over(50)}`,
-      'pkg/limit.py': `LIMIT = 50\n\n\n${pyOver(50)}`,
-      'pkg/rate.py': 'RATE = 0.25\n\n\ndef cut(x):\n    return x * 0.25\n',
-      'src/Limit.cs': cs('    const int Limit = 50;\n    public bool Over(int x) { return x > 50; }'),
-    },
-    quiet: {
-      'src/named.js': `const LIMIT = 50;\n${over('LIMIT')}`,
-      'src/other.js': `const LIMIT = 50;\n${over(51)}`,
-      'src/zero.js': `const NONE = 0;\n${over(0)}`,
-      'src/one.js': `const ONE = 1;\n${over(1)}`,
-      'src/two.js': `const TWO = 2;\n${over(2)}`,
-      'src/let.js': `let limit = 50;\nlimit += 1;\n${over(50)}`,
-      'src/local.js': 'export function over(x) {\n  const limit = 50;\n  return x > 50 && x > limit;\n}\n',
-      'src/module.js': 'const LIMIT = 50;\nexport const other = 50;\nexport const both = LIMIT + other;\n',
-      'pkg/lower.py': `limit = 50\n\n\n${pyOver(50)}`,
-      'pkg/two.py': `TWO = 2\n\n\n${pyOver(2)}`,
-      'src/Other.cs': cs('    const int Limit = 50;\n    public bool Over(int x) { return x > 51; }'),
-    },
-  });
-});
-
-test('magic-number fires only on a literal the change added, wherever the constant came from', async (t) => {
-  const before = { 'src/limit.js': 'const LIMIT = 50;\nexport function over(x) {\n  return x > LIMIT;\n}\n', 'src/old.js': 'const LIMIT = 50;\nexport function over(x) {\n  return x > 50;\n}\n' };
-  const after = { 'src/limit.js': 'const LIMIT = 50;\nexport function over(x) {\n  return x > 50;\n}\n', 'src/old.js': 'const LIMIT = 50;\nexport function over(x) {\n  return x > 50;\n}\nexport const version = 2;\n' };
-  assert.deepEqual(filesWith(await found(t, after, { before }), 'magic-number'), ['src/limit.js']);
-});
-
-test('magic-number leaves test files alone, where literal data is written on purpose', async (t) => {
-  const seeded = 'const CAP = 1000;\nexport function seeds() {\n  return [1000 + 3, 1000 + 4];\n}\n';
-  await assertFires(t, 'magic-number', { fires: { 'src/seeds.js': seeded }, quiet: { 'tests/seeds.test.js': seeded, 'tests/test_seeds.py': 'CAP = 1000\n\n\ndef test_seeds():\n    assert 1000 + 3 > CAP\n' } });
-});
-
 // ---------------------------------------------------------------------------------------------------------------------------- G-20
 
 const jsTest = (body) => `import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { load } from '../src/load.js';\n\ntest('loads', () => {\n  const x = load();\n  const y = load();\n${body}\n});\n`;
@@ -296,34 +257,6 @@ test('skipped-test fires on a Python or C# test skipped with no reason', async (
       'tests/test_skipif.py': pySkip('@pytest.mark.skipif(sys.platform == "win32", reason="posix only")'),
       'tests/ReasonTests.cs': csSkip('[Ignore("the service is down this week")]'),
       'tests/CommentTests.cs': csSkip('[Ignore] // the service is down this week'),
-    },
-  });
-});
-
-test('test-without-assertion fires on a C# or Python test that asserts nothing', async (t) => {
-  const csCase = (attribute, body) => csTest(`    [${attribute}]\n    public void Runs() {\n      var result = Run();\n${body}\n    }`);
-  const pyRun = (body) => `import pytest\n\nfrom pkg.run import run\n\n\ndef test_runs():\n    result = run()\n${body}\n`;
-  await assertFires(t, 'test-without-assertion', {
-    fires: {
-      'tests/FactTests.cs': csCase('Fact', '      Log(result);'),
-      'tests/TestTests.cs': csCase('Test', '      Log(result);'),
-      'tests/TestMethodTests.cs': csCase('TestMethod', '      Log(result);'),
-      'tests/TheoryTests.cs': csCase('Theory', '      Log(result);'),
-      'tests/TestCaseTests.cs': csCase('TestCase(1)', '      Log(result);'),
-      'tests/test_nothing.py': pyRun('    print(result)'),
-    },
-    quiet: {
-      'tests/AssertTests.cs': csCase('Fact', '      Assert.Equal(1, result);'),
-      'tests/ShouldTests.cs': csCase('Fact', '      result.Should().Be(1);'),
-      'tests/VerifyTests.cs': csCase('Fact', '      mock.Verify(m => m.Save(result));'),
-      'tests/ReceivedTests.cs': csCase('Fact', '      store.Received().Save(result);'),
-      'tests/ThrowsTests.cs': csCase('Fact', '      Assert.Throws<InvalidOperationException>(() => Run(result));'),
-      'tests/HelperTests.cs': csTest('    public void Helper() {\n      var result = Run();\n      Log(result);\n    }'),
-      'tests/test_assert.py': pyRun('    assert result == 1'),
-      'tests/test_raises.py': pyRun('    with pytest.raises(ValueError):\n        run(result)'),
-      'tests/test_self.py': 'import unittest\n\nfrom pkg.run import run\n\n\nclass RunTest(unittest.TestCase):\n    def test_runs(self):\n        self.assertEqual(run(), 1)\n',
-      'tests/test_mock.py': pyRun('    result.save.assert_called_once()'),
-      'tests/test_helper.py': 'from pkg.run import run\n\n\ndef helper():\n    print(run())\n',
     },
   });
 });
@@ -391,6 +324,8 @@ test('suppression fires on an added C# #pragma warning disable, [SuppressMessage
       'src/Bare.cs': pragmaFile('#pragma warning disable CS0618'),
       'src/Short.cs': pragmaFile('#pragma warning disable CS0618 // obsolete'),
       'src/Everything.cs': pragmaFile('#pragma warning disable // the generated code is noisy here'),
+      'src/EverythingAbove.cs': pragmaFile('// The generated code is noisy here.\n#pragma warning disable'),
+      'src/Gap.cs': pragmaFile('// Calls the old API on purpose.\n\n#pragma warning disable CS0618'),
       'src/Attribute.cs': suppressFile('[SuppressMessage("Design", "CA1031")]'),
       'src/ShortJustification.cs': suppressFile('[SuppressMessage("Design", "CA1031", Justification = "obsolete")]'),
       'src/Unconditional.cs': suppressFile('[UnconditionalSuppressMessage("Trimming", "IL2026")]'),
@@ -398,6 +333,7 @@ test('suppression fires on an added C# #pragma warning disable, [SuppressMessage
     },
     quiet: {
       'src/Reasoned.cs': pragmaFile('#pragma warning disable CS0618 // calls the old API on purpose'),
+      'src/ReasonedAbove.cs': pragmaFile('// The old API is the one the host still\n// calls,\n#pragma warning disable CS0618'),
       'src/Stars.cs': pragmaFile(`#pragma warning disable CS0618 /* the old API, on purpose ${'*'.repeat(100_000)}*/`),
       'src/Nine.cs': pragmaFile('#pragma warning disable CS0618 // deprecate'),
       'src/Restore.cs': pragmaFile('#pragma warning restore CS0618'),
@@ -454,20 +390,6 @@ test('interface-members fires on a C# interface over the member limit, and not a
   await assertFires(t, 'interface-members', { fires: { 'src/IWide.cs': iface(limit + 1) }, quiet: { 'src/IAtLimit.cs': iface(limit) } });
 });
 
-test('type-switch fires on a C# is chain, a switch expression on types or a GetType chain over the branch limit', async (t) => {
-  assert.equal(DEFAULT_LIMITS.design.type_tests, 2, 'the fixtures below hold three and two branches');
-  const area = (body) => cs(`    public object Area(object shape) {\n${body}\n      return null;\n    }`);
-  const isChain = (types) => types.map((type, i) => `      ${i ? 'else ' : ''}if (shape is ${type} v${i}) { return v${i}; }`).join('\n');
-  const arms = (types) => `      return shape switch {\n${types.map((type, i) => `        ${type} v${i} => v${i},`).join('\n')}\n        _ => null,\n      };`;
-  const typeOf = (types) => types.map((type, i) => `      ${i ? 'else ' : ''}if (shape.GetType() == typeof(${type})) { return ${i}; }`).join('\n');
-  const three = ['Circle', 'Square', 'Triangle'];
-  const two = ['Circle', 'Square'];
-  await assertFires(t, 'type-switch', {
-    fires: { 'src/IsChain.cs': area(isChain(three)), 'src/Arms.cs': area(arms(three)), 'src/TypeOf.cs': area(typeOf(three)) },
-    quiet: { 'src/IsTwo.cs': area(isChain(two)), 'src/ArmsTwo.cs': area(arms(two)), 'src/TypeOfTwo.cs': area(typeOf(two)), 'tests/AreaTests.cs': area(isChain(three)) },
-  });
-});
-
 // ---------------------------------------------------------------------------------------------------------------------------- G-25
 
 test('cycle fires on a Python import that closes a loop, and leaves out imports in a function body or under TYPE_CHECKING', async (t) => {
@@ -490,7 +412,7 @@ test('cycle fires on a Python import that closes a loop, and leaves out imports 
   assert.deepEqual(filesWith(await found(t, after, { before }), 'cycle'), ['pkg/b.py', 'pkg/d.py', 'pkg/f.py']);
 });
 
-test('cycle-grown fires on a Python import that adds an edge inside a loop that was already there', async (t) => {
+test('a Python import that adds an edge inside a loop that was already there is not reported', async (t) => {
   const before = {
     'pkg/c.py': 'from pkg.d import d\n\n\ndef c():\n    return d()\n',
     'pkg/d.py': 'from pkg.e import e\n\n\ndef d():\n    return e()\n',
@@ -498,7 +420,6 @@ test('cycle-grown fires on a Python import that adds an edge inside a loop that 
   };
   const after = { 'pkg/c.py': 'from pkg.d import d\nfrom pkg.e import e\n\n\ndef c():\n    return d() + e()\n' };
   const list = await found(t, after, { before });
-  assert.deepEqual(filesWith(list, 'cycle-grown'), ['pkg/c.py']);
   assert.deepEqual(filesWith(list, 'cycle'), []);
 });
 

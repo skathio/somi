@@ -116,7 +116,7 @@ describe('guide content', () => {
     const md = guide('workflows.md');
     assert.deepEqual(includesAll(md, ['somi_route', '/somi-brief', '/somi-deliver', 'somi_pr']), []);
     assert.match(md, /quality gate/i);
-    assert.match(md, /scout/i, "/somi-deliver's stages start with a scout");
+    assert.match(md, /\*\*Plan:\*\*/, "/somi-deliver's steps start with a plan");
     assert.match(md, /milestone/i, "/somi-deliver's stages plan milestones");
     assert.match(md, /review/i);
   });

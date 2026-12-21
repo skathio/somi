@@ -1,7 +1,7 @@
 // A clone whose depth reaches exactly to the first commit: git lists that root in its shallow file, yet the root has no parents, so the
-// walk ends at a real root and the window is whole.
+// walk ends at a real root and the window is whole. The history is read by the repo report's hotspot only.
 // The guides that describe the history window: hosts, configuration and architecture each say that full history is not required, give
-// the 1,001-commit window from the merge base and a bounded fetch for it, and document somi_quality's coverage field with every reason a
+// the 1,001-commit window and a bounded fetch for it, and document somi_quality's coverage field with every reason a
 // skipped check can carry. The changelog's 5.9.0 release has an entry for it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,10 +10,9 @@ import os from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { qualityGate } from '../scripts/lib/quality/gate.mjs';
+import { readHistory } from '../scripts/lib/quality/history.mjs';
 import { limitsFor } from '../scripts/lib/quality/limits.mjs';
-import { listFiles, snapshotTree } from '../scripts/lib/git-tree.mjs';
-import { writeFiles } from './helpers.mjs';
+import { repoQuality } from '../scripts/lib/quality/repo.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => readFileSync(join(root, file), 'utf8');
@@ -31,7 +30,7 @@ function tempDir(t) {
   return dir;
 }
 
-// 20 commits, oldest first: a first commit, src/a.js with src/b.js eight times, then filler.
+// 20 commits, oldest first: a first commit, src/a.js with src/b.js eight times, then src/c.js eleven times.
 function shortRepo(t) {
   const commits = [{ 'src/a.js': jsValue(0), 'src/b.js': jsValue(0), 'src/c.js': jsValue(0) }];
   for (let i = 1; i <= 8; i += 1) commits.push({ 'src/a.js': jsValue(i), 'src/b.js': jsValue(i) });
@@ -51,23 +50,28 @@ function cloneOf(t, origin, ...options) {
   return clone;
 }
 
-async function gateOn(dir) {
-  writeFiles(dir, { 'src/a.js': jsValue(99) });
-  const tree = snapshotTree(dir);
-  return qualityGate(dir, { from: git(dir, 'rev-parse', 'HEAD'), to: tree, limits: limitsFor('pr'), mode: 'project', scope: 'pr', now: '2031-01-01T00:00:00Z', repoFiles: listFiles(dir, tree), forbid: [] });
+// The history window at the last commit: each file's revisions, or why it was skipped.
+const windowOf = (dir) => {
+  const history = readHistory(dir, git(dir, 'rev-parse', 'HEAD'));
+  return history.skipped ? { reason: history.reason } : { revisions: [...history.revisions].sort() };
+};
+
+// The repo report's skipped checks at the last commit, as [check, reason].
+async function skipsOf(dir) {
+  const { warnings } = await repoQuality(dir, { rev: git(dir, 'rev-parse', 'HEAD'), limits: limitsFor('repo'), now: '2031-01-01T00:00:00Z' });
+  return warnings.filter((w) => w.rule === 'check-skipped').map((w) => [w.name, w.reason]);
 }
 
-const historyOf = (r) => [...r.violations, ...r.warnings].filter((f) => ['hotspot', 'co-change'].includes(f.rule) || f.rule === 'check-skipped');
-
-test('a clone whose depth reaches exactly to the first commit runs both checks, though git lists that root as shallow', async (t) => {
+test('a clone whose depth reaches exactly to the first commit reads the whole window, though git lists that root as shallow', async (t) => {
   const { dir: origin, count } = shortRepo(t);
-  const full = await gateOn(cloneOf(t, origin));
-  assert.ok(historyOf(full).some((f) => f.rule === 'co-change'), 'the full clone gives the finding');
+  const full = windowOf(cloneOf(t, origin));
+  assert.deepEqual(full.revisions.find(([file]) => file === 'src/a.js'), ['src/a.js', 9], 'the full clone reads every commit');
   const clone = cloneOf(t, origin, '--depth', String(count));
   assert.equal(git(clone, 'rev-parse', '--is-shallow-repository'), 'true', 'the setup: the root is listed as a boundary');
-  assert.deepEqual(historyOf(await gateOn(clone)), historyOf(full));
+  assert.deepEqual(windowOf(clone), full);
+  assert.deepEqual(await skipsOf(clone), [], 'the repo report runs hotspot');
   const cut = cloneOf(t, origin, '--depth', String(count - 1));
-  assert.deepEqual(historyOf(await gateOn(cut)).map((w) => [w.name, w.reason]).sort(), [['co-change', 'shallow'], ['hotspot', 'shallow']], 'one commit short is still cut');
+  assert.deepEqual(await skipsOf(cut), [['hotspot', 'shallow']], 'one commit short is still cut');
 });
 
 for (const file of GUIDES) {
@@ -75,7 +79,6 @@ for (const file of GUIDES) {
     const text = read(file);
     assert.match(text, /full history is not required/i);
     assert.match(text, /1,001 commits/);
-    assert.match(text, /merge base/);
     assert.match(text, /git fetch [^`\n]*--deepen=1001/, 'a bounded fetch recipe');
     assert.match(text, /coverage: \{ complete, skipped/, 'the coverage field');
     for (const reason of REASONS) assert.ok(text.includes(`\`${reason}\``), `${file}: reason ${reason}`);
@@ -108,12 +111,12 @@ test('on git older than 2.31 a depth-1 clone still finds its shallow boundary an
   const { dir: origin } = shortRepo(t);
   const clone = cloneOf(t, origin, '--depth', '1');
   gitShim(t, GIT_230);
-  assert.deepEqual(historyOf(await gateOn(clone)).map((w) => [w.name, w.reason]).sort(), [['co-change', 'shallow'], ['hotspot', 'shallow']]);
+  assert.deepEqual(await skipsOf(clone), [['hotspot', 'shallow']]);
 });
 
 test('a shallow-file path git gives as more than one line is unreadable history, never a whole window', async (t) => {
   const { dir: origin } = shortRepo(t);
   const clone = cloneOf(t, origin, '--depth', '1');
   gitShim(t, 'case " $* " in *" --git-path shallow "*) echo "extra";; esac');
-  assert.deepEqual(historyOf(await gateOn(clone)).map((w) => [w.name, w.reason]).sort(), [['co-change', 'unreadable'], ['hotspot', 'unreadable']]);
+  assert.deepEqual(await skipsOf(clone), [['hotspot', 'unreadable']]);
 });

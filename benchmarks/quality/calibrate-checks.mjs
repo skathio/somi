@@ -9,15 +9,14 @@
 //   --commits N the last N non-merge commits that touched the corpus language, each scored against its parent at the limits in
 //               DEFAULT_LIMITS. For each check, the share of those commits it reports anything on. The per-change thresholds are
 //               probed the same way, which is exact for them: each is a plain count over its limit.
-// The empty tree has no history, so at HEAD the two history checks are read from HEAD's own: hotspot flags each file that is one now,
-// and co-change each file that has a partner it nearly always changes with, which a change touching it alone would be told about.
+// The empty tree has no history, so at HEAD the history check is read from HEAD's own: hotspot flags each file that is one now, as the
+// repo report lists it.
 // Writes one JSON line.
 //   node benchmarks/quality/calibrate-checks.mjs <repo> --corpus js|py|cs (--head | --commits 30)
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { listFiles } from '../../scripts/lib/git-tree.mjs';
-import { scoreCoChanges } from '../../scripts/lib/quality/co-change.mjs';
 import { isTest, qualityGate } from '../../scripts/lib/quality/gate.mjs';
 import { hotspotsOf, readHistory } from '../../scripts/lib/quality/history.mjs';
 import { DEFAULT_LIMITS, limitsFor } from '../../scripts/lib/quality/limits.mjs';
@@ -33,15 +32,11 @@ const KINDS = ['function', 'component', 'test'];
 const STRUCTURE = [
   { rule: 'condition-complexity', key: 'conditions', groups: KINDS, probe: 0 },
   { rule: 'inheritance-depth', key: 'inheritance_depth', groups: ['design'], probe: 0 },
-  { rule: 'class-cohesion', key: 'class_groups', groups: ['design'], probe: 0 },
-  { rule: 'unused-interface-surface', key: 'surface_unused_percent', groups: ['design'], probe: 0 },
   { rule: 'trivial-comment', key: 'trivial_percent', groups: ['comments'], probe: 0 },
   { rule: 'repeated-short-copy', key: 'short_copies', groups: ['clones'], probe: 2, reach: 1 },
 ];
 const PER_CHANGE = [
   { rule: 'export-growth', key: 'exports_added', groups: ['change'], probe: 0 },
-  { rule: 'dependency-spread', key: 'package_files', groups: ['change'], probe: 0 },
-  { rule: 'established-dependency-spread', key: 'package_files', groups: ['change'], probe: 0 },
   { rule: 'no-test-change', key: 'untested_lines', groups: ['change'], probe: 0 },
 ];
 
@@ -50,25 +45,12 @@ function probed(limits, thresholds) {
   return limits;
 }
 
-// The files hotspot and co-change flag at HEAD. Every file's complexity is read from file-cognitive, which the probe reports for all.
+// The files hotspot flags at HEAD. Every file's complexity is read from file-cognitive, which the probe reports for all.
 function historyAtHead(findings, files) {
   const history = readHistory(root, head);
-  if (history.skipped) throw new Error(`the history checks need a full clone: ${history.skipped}`);
+  if (history.skipped) throw new Error(`the history check needs a full clone: ${history.skipped}`);
   const totals = findings.filter((f) => f.rule === 'file-cognitive' && files.has(f.file)).map((f) => ({ file: f.file, cognitive: f.value }));
-  const ctx = { mode: 'project', limits: DEFAULT_LIMITS, repoFiles: [...files], violations: [], warnings: [] };
-  for (const file of files) scoreCoChanges(ctx, history, new Map([[file, { status: 'M' }]]));
-  return {
-    hotspot: hotspotsOf(history, totals, DEFAULT_LIMITS.file.cognitive).length,
-    'co-change': new Set([...ctx.violations, ...ctx.warnings].map((f) => f.file)).size,
-  };
-}
-
-// A spread finding under the name it has at the defaults. Which of the two names a spread gets depends on how many files imported the
-// package before the change against the limit, and under the probe the limit is 0, so the name is set again from the default limit.
-const SPREAD = new Set(['dependency-spread', 'established-dependency-spread']);
-function namedAtDefault(finding) {
-  if (!SPREAD.has(finding.rule)) return finding;
-  return { ...finding, rule: finding.importers_before > DEFAULT_LIMITS.change.package_files ? 'established-dependency-spread' : 'dependency-spread' };
+  return { hotspot: hotspotsOf(history, totals, DEFAULT_LIMITS.file.cognitive).length };
 }
 
 // Whether a finding made under probe limits would be reported at the defaults.
@@ -128,7 +110,7 @@ async function scoreCommit(sha, parent) {
 // Adds one scored commit's rules at the defaults, and the values its per-change thresholds reached, to the tally.
 function tally(out, id, findings) {
   out.scored.push(id);
-  for (const rule of new Set(findings.map(namedAtDefault).filter((f) => mine(f.file)).filter((f) => atDefault(f, PER_CHANGE)).map((f) => f.rule))) (out.examples[rule] ??= []).push(id);
+  for (const rule of new Set(findings.filter((f) => mine(f.file)).filter((f) => atDefault(f, PER_CHANGE)).map((f) => f.rule))) (out.examples[rule] ??= []).push(id);
   for (const [key, list] of Object.entries(valuesOf(findings, PER_CHANGE))) out.values[key].push(...list);
 }
 

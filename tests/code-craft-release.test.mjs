@@ -8,6 +8,7 @@ import { REPO, makeRepo } from './helpers.mjs';
 import { advise } from '../scripts/lib/advisor.mjs';
 import { WORKFLOWS, libraryPath } from '../scripts/lib/workflows.mjs';
 import { report } from '../scripts/lib/quality/findings.mjs';
+import { auditMoved, auditRemoved } from './audit-record.mjs';
 
 const read = (rel) => fs.readFileSync(path.join(REPO, rel), 'utf8');
 const json = (rel) => JSON.parse(read(rel));
@@ -123,15 +124,18 @@ const listed = (context, rule, corpora) => {
 
 test('the calibration record names the new checks the docs must list', () => {
   assert.ok(newChecks().size > 0);
-  for (const name of ['class-cohesion', 'flag-argument', 'io-import-added']) assert.ok(newChecks().has(name), name);
+  for (const name of ['degenerate-override', 'export-growth', 'contract-changed']) assert.ok(newChecks().has(name), name);
 });
 
+// The rule audit of 2026-12-17 removed some of the new checks, which the docs no longer list, and moved others, whose place the audit
+// record gives.
 for (const doc of ['docs/configuration.md', 'docs/ARCHITECTURE.md']) {
-  test(`${doc} lists every new check, its languages and whether it fails or advises`, () => {
+  test(`${doc} lists every new check still run, its languages and whether it fails or advises`, () => {
     const text = read(doc);
-    for (const [rule, corpora] of newChecks()) {
+    for (const [rule, corpora] of [...newChecks()].filter(([rule]) => !auditRemoved(rule))) {
       const found = contexts(text, rule);
       assert.ok(found.length > 0, `${rule} is not in ${doc}`);
+      if (auditMoved(rule)) continue;
       assert.ok(found.some((c) => listed(c, rule, corpora)), `${doc} does not give ${rule}'s languages and whether it ${advises(rule) ? 'advises' : 'fails'}`);
     }
   });

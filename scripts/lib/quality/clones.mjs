@@ -191,3 +191,54 @@ export function findClones({ after, before = [], rest = [] }) {
   const around = (x) => [-1, 0, 1].flatMap((d) => at.get(`${x.other.file}\0${x.other.line + d}`) ?? []);
   return findings.filter((x) => !around(x).some((y) => y !== x && mirrors(x, y) && later(y, x))).map(({ file, line, last, other, similarity }) => ({ file, line, lines: last - line + 1, other, similarity }));
 }
+
+// A line of a file's new version placed in its old one: through the nearest line at or above it that the change kept, at the same
+// distance below it, so a line the change rewrote lands where the line it replaced stood. A file the change did not touch is the same.
+// Where a region of a changed file lay in its old version, through toOld, the file's map from new lines to old. Its first line is placed
+// from the nearest kept line at or above it, and its last from the nearest kept line at or below it, so a block the change inserted spans
+// few or no old lines, and a block it rewrote in place spans as many old lines as it had. With no map the file is taken as unchanged.
+const FAR = 100000;
+export function placeInOld(toOld) {
+  if (!toOld) return (line, lines) => ({ line, lines });
+  const up = (line) => {
+    for (let at = line; at >= 1; at--) { const was = toOld(at); if (was != null) return was + (line - at); }
+    return line;
+  };
+  const down = (line) => {
+    for (let at = line; at <= line + FAR; at++) { const was = toOld(at); if (was != null) return was - (at - line); }
+    return up(line);
+  };
+  return (line, lines) => { const first = up(line); return { line: first, lines: down(line + lines - 1) - first + 1 }; };
+}
+
+// Whether a region of aLines lines from line a lies, nine tenths of it or more, inside one of bLines lines from line b: a rewrite keeps a
+// copy's extent, while a paste that grows an old copy reaches past it.
+const WITHIN = 0.9;
+const within = (a, aLines, b, bLines) => Math.min(a + aLines, b + bLines) - Math.max(a, b) >= WITHIN * aLines;
+
+/**
+ * The findings of findClones that the change made, out of those it only edited. Copies two files already shared before the change,
+ * rewritten in both by the same edit, such as a change of type-hint style across a codebase, read as new because their windows are
+ * new. A finding is left out when, placed in the old versions of its two files, each side spans nine tenths or more of its lines in old
+ * lines, and lies within a copied region the two already shared. A copy that replaces another between the same files, from a different
+ * place in the other, that grows an old one, or that the change inserted into both files, is still new. versions is what findClones was
+ * given, its after files with `toOld`; a file the change added held nothing before.
+ */
+export function madeByChange(findings, { after = [], before = [], rest = [] }) {
+  const old = new Map([...rest, ...before].map((f) => [f.file, f]));
+  const touched = new Map(after.map((f) => [f.file, f]));
+  const shared = new Map();
+  const sharedBefore = (file, other) => {
+    const key = `${file}\0${other}`;
+    if (!shared.has(key)) shared.set(key, old.has(file) && old.has(other) && file !== other ? findClones({ after: [old.get(file)], rest: [old.get(other)] }) : []);
+    return shared.get(key);
+  };
+  const kept = (span, lines) => span.lines >= WITHIN * lines;
+  const wasThere = (c) => {
+    const here = placeInOld(touched.get(c.file)?.toOld)(c.line, c.lines);
+    const there = placeInOld(touched.get(c.other.file)?.toOld)(c.other.line, c.lines);
+    if (!kept(here, c.lines) || !kept(there, c.lines)) return false;
+    return sharedBefore(c.file, c.other.file).some((o) => within(here.line, here.lines, o.line, o.lines) && within(there.line, there.lines, o.other.line, o.lines));
+  };
+  return findings.filter((c) => !wasThere(c));
+}

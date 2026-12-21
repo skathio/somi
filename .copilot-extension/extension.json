@@ -1,7 +1,7 @@
 {
   "name": "somi",
   "displayName": "SoMi",
-  "version": "5.9.0",
+  "version": "6.0.0",
   "description": "A workflow plugin for coding agents: say what you want or pass a ticket, and it picks the right workflow and keeps the cost down, while your agent stays in charge.",
   "keywords": [
     "workflow",
@@ -35,7 +35,7 @@
     },
     {
       "name": "somi-deliver",
-      "description": "Run a piece of work as SoMi's staged workflow: scout, build, verify and review, each on its cost tier, through to the end."
+      "description": "Run a piece of work as SoMi's staged workflow: plan, build, check and review, each on its cost tier, through to the end."
     },
     {
       "name": "somi-pause",

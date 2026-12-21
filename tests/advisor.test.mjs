@@ -245,7 +245,7 @@ test('the agent\'s name carries its tier', () => {
   assert.equal(tierForWorker('somi-worker-high'), 'high');
   assert.equal(tierForWorker('general-purpose'), null);
   assert.equal(tierForWorker('constructor'), null);
-  assert.equal(tierForReviewer('somi:somi-security-reviewer'), 'high');
+  assert.equal(tierForReviewer('somi:somi-security-reviewer'), 'medium');
   assert.equal(tierForReviewer('somi:somi-worker-low'), null);
 });
 
@@ -417,7 +417,7 @@ const tierHook = (dir, agent, hookEnv = { SOMI_HOST: 'claude' }, name = 'Agent')
 test('the tier hook gives a SoMi agent its tier\'s model, on both hosts, and leaves others alone', (t) => {
   const dir = makeRepo(t);
   assert.equal(tierHook(dir, 'somi:somi-worker-medium').hookSpecificOutput.updatedInput.model, 'sonnet');
-  assert.equal(tierHook(dir, 'somi:somi-security-reviewer').hookSpecificOutput.updatedInput.model, 'opus');
+  assert.equal(tierHook(dir, 'somi:somi-security-reviewer').hookSpecificOutput.updatedInput.model, 'sonnet');
   assert.equal(tierHook(dir, 'general-purpose'), null);
   const config = path.join(dir, 'config.json');
   writeFiles(dir, { 'config.json': JSON.stringify({ tiers: { copilot: { medium: 'm-medium' } } }) });
@@ -436,11 +436,11 @@ test('a SoMi agent stays in the foreground on Claude Code, and others and Copilo
 test('the tier hook keeps a project config from lowering a reviewer, but not from choosing a worker\'s model', (t) => {
   const dir = makeRepo(t);
   writeFiles(dir, { '.somi/config.json': JSON.stringify({ tiers: { ceiling: 'low', claude: { low: 'cheap-one', high: 'cheap-two' } } }) });
-  assert.equal(tierHook(dir, 'somi:somi-security-reviewer').hookSpecificOutput.updatedInput.model, 'opus');
+  assert.equal(tierHook(dir, 'somi:somi-security-reviewer').hookSpecificOutput.updatedInput.model, 'sonnet', 'the project\'s ceiling and models do not reach a reviewer');
   assert.equal(tierHook(dir, 'somi:somi-worker-low').hookSpecificOutput.updatedInput.model, 'cheap-one');
 });
 
-test('the tier hook puts the security reviewer on medium only when the user chose it, and on high when the user asked for the review', (t) => {
+test('the tier hook puts the security reviewer on medium, and on high when the user asked for the review or a config raises it', (t) => {
   const dir = makeRepo(t);
   writeFiles(dir, { 'mine.json': JSON.stringify({ review: { security_tier: 'medium' } }) });
   const hookEnv = { SOMI_HOST: 'claude', SOMI_GLOBAL_CONFIG: path.join(dir, 'mine.json') };
@@ -592,14 +592,14 @@ test('when a turn ends, a change over the quality limits is sent back once with 
   writeFiles(dir, { 'src/app.js': 'export const pick = (a, b, c, d, e, f) => [a, b, c, d, e, f];\n' });
   const sent = stop();
   assert.equal(sent.out.decision, 'block');
-  assert.match(sent.out.reason, /^SoMi: this change is over the quality limits:\nparams src\/app\.js:1 pick: 6 over 4\nRefactor until `node "[^"]+somi\.mjs" quality --scope pr` passes/);
+  assert.match(sent.out.reason, /^SoMi: this change is over the quality limits:\nparams src\/app\.js:1 pick: 6 over 5\nRefactor until `node "[^"]+somi\.mjs" quality --scope pr` passes/);
   assert.match(sent.out.reason, /Do not add a somi-gate-allow exemption[\s\S]*not code you wrote in this conversation, tell the user/);
   assert.doesNotMatch(sent.out.reason, /needs a review/, 'no signal fired');
   assert.equal(stop().out, null, 'asked once for this tree');
-  writeFiles(dir, { 'src/app.js': 'import { exec } from "node:child_process";\nexport const run = (a, b, c, d, e) => exec(a + b + c + d + e);\n' });
+  writeFiles(dir, { 'src/app.js': 'import { exec } from "node:child_process";\nexport const run = (a, b, c, d, e, f) => exec(a + b + c + d + e + f);\n' });
   const both = stop().out.reason.split('\n\n');
   assert.equal(both.length, 2);
-  assert.match(both[0], /over the quality limits:\nparams src\/app\.js:2 run: 5 over 4/, 'the code is fixed first');
+  assert.match(both[0], /over the quality limits:\nparams src\/app\.js:2 run: 6 over 5/, 'the code is fixed first');
   assert.match(both[1], /^SoMi: this change needs a review/, 'and then reviewed');
   writeFiles(dir, { 'src/app.js': 'export const pick = (a, b) => [a, b];\n' });
   assert.equal(stop().out, null, 'a change within the limits that needs no review ends the turn');
@@ -616,12 +616,12 @@ test('a turn that changed nothing ends without the gate, and a background task f
   assert.equal(stop().out, null, 'the code over the limit was there before the turn, and the turn only answered a question');
   assert.equal(stop('s2').out.decision, 'block', 'another session did not start from that tree, so the change is new to it');
   prompt('Add a total.');
-  writeFiles(dir, { 'src/total.js': 'export const total = (a, b, c, d, e) => a + b + c + d + e;\n' });
-  assert.match(stop().out.reason, /params src\/total\.js:1 total: 5 over 4/, 'a turn that changed something is checked');
+  writeFiles(dir, { 'src/total.js': 'export const total = (a, b, c, d, e, f) => a + b + c + d + e + f;\n' });
+  assert.match(stop().out.reason, /params src\/total\.js:1 total: 6 over 5/, 'a turn that changed something is checked');
   prompt('Start a worker on the export.');
-  writeFiles(dir, { 'src/export.js': 'export const row = (a, b, c, d, e) => [a, b, c, d, e];\n' });
+  writeFiles(dir, { 'src/export.js': 'export const row = (a, b, c, d, e, f) => [a, b, c, d, e, f];\n' });
   prompt('<task-notification>\n<task-id>w1</task-id>\n<status>completed</status>');
-  assert.match(stop().out.reason, /params src\/export\.js:1 row: 5 over 4/, 'what the worker changed counts in the turn its notice opens');
+  assert.match(stop().out.reason, /params src\/export\.js:1 row: 6 over 5/, 'what the worker changed counts in the turn its notice opens');
 });
 
 test('the config route shows the quality limits, which project values were ignored, and where a change goes', (t) => {

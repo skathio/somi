@@ -8,7 +8,6 @@ import { report } from './findings.mjs';
 const MEASURES = [
   { measure: 'cognitive', over: 'file-cognitive', limit: 'cognitive', added: 'file-added-cognitive', addedLimit: 'added_cognitive' },
   { measure: 'lines', over: 'file-lines', limit: 'lines', added: 'file-added-lines', addedLimit: 'added_lines' },
-  { measure: 'functions', over: 'file-functions', limit: 'functions' },
 ];
 
 // A function's text, trimmed line by line, so the same function moved elsewhere, or indented differently, has the same key.
@@ -21,7 +20,7 @@ function scoreFile(ctx, { file, now, was, moved }) {
   for (const m of ctx.isTest(file) ? MEASURES.slice(0, 1) : MEASURES) {
     if (now[m.measure] > limits[m.limit] && was[m.measure] <= limits[m.limit]) report(ctx, { rule: m.over, file, line: 1, value: now[m.measure], limit: limits[m.limit], before: was[m.measure] });
     const added = now[m.measure] - was[m.measure] - moved[m.measure];
-    if (m.added && added > limits[m.addedLimit]) report(ctx, { rule: m.added, file, line: 1, value: added, limit: limits[m.addedLimit], ...(moved[m.measure] > 0 ? { moved: moved[m.measure] } : {}) });
+    if (added > limits[m.addedLimit]) report(ctx, { rule: m.added, file, line: 1, value: added, limit: limits[m.addedLimit], ...(moved[m.measure] > 0 ? { moved: moved[m.measure] } : {}) });
   }
 }
 
@@ -33,7 +32,7 @@ export function scoreTotals(ctx) {
   const isMoved = (key) => (before.get(key) ?? 0) >= after.get(key);
   for (const { units, own, ...totals } of ctx.totals) {
     const credited = units.filter((u) => !own.has(u.key) && isMoved(u.key));
-    const moved = { cognitive: credited.reduce((s, u) => s + u.cognitive, 0), lines: credited.reduce((s, u) => s + u.lines, 0), functions: credited.length };
+    const moved = { cognitive: credited.reduce((s, u) => s + u.cognitive, 0), lines: credited.reduce((s, u) => s + u.lines, 0) };
     scoreFile(ctx, { ...totals, moved });
   }
 }
@@ -44,23 +43,4 @@ export function scoreTotals(ctx) {
 export function scoreTestChange(ctx, changed) {
   const limit = ctx.limits.change.untested_lines;
   if (ctx.productFunctions > 0 && ctx.productLines > limit && !changed.some(ctx.isTest)) report(ctx, { rule: 'no-test-change', file: '.', line: 1, value: ctx.productLines, limit });
-}
-
-// What the change added, for the two rules on its tests: non-blank lines in test files and in product files, and the test files it made.
-export function recordAdded(ctx, { file, status, added, lines }) {
-  const nonBlank = added.reduce((n, [a, b]) => n + lines.slice(a - 1, b).filter((l) => l.trim() !== '').length, 0);
-  const test = ctx.isTest(file);
-  ctx.added[test ? 'test' : 'product'] += nonBlank;
-  if (test && status.startsWith('A')) ctx.added.testFiles += 1;
-}
-
-// test-heavy-change: a change whose added test lines are more than quality.change.test_ratio times its added product lines, once it adds
-// at least MIN_PRODUCT of them, so a test-only change or a small fix with a thorough test is not held to it. test-files-added: a change
-// that makes more new test files than quality.change.test_files_added. Both are what a workflow writing a new test file per stage leaves.
-const MIN_PRODUCT = 20;
-export function scoreTestWeight(ctx) {
-  const { product, test, testFiles } = ctx.added;
-  const { test_ratio: ratio, test_files_added: most } = ctx.limits.change;
-  if (product >= MIN_PRODUCT && test > ratio * product) report(ctx, { rule: 'test-heavy-change', file: '.', line: 1, value: test, limit: ratio * product, product, ratio });
-  if (testFiles > most) report(ctx, { rule: 'test-files-added', file: '.', line: 1, value: testFiles, limit: most });
 }

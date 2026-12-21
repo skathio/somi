@@ -17,8 +17,7 @@ const env = { ...process.env, SOMI_GLOBAL_CONFIG: '' };
 const makeCtx = (dir, config = {}, layers = [config]) => ({ root: dir, env, config, configLayers: layers, host: 'claude', now: () => '2026-01-02T00:00:00Z' });
 const SMALL = { 'src/app.js': 'export const one = 2;\n' };
 const SINK = { 'src/app.js': 'import { exec } from "node:child_process";\nexport const run = (cmd) => exec(cmd);\n' };
-// A start whose module already imports what SINK calls, so a test of the pull request text is not failed by the quality gate's
-// io-import-added, which fails a module that gains its first I/O import.
+// A start whose module already imports what SINK calls, so the change only adds the call.
 const SINK_BASE = { 'src/app.js': 'import { exec } from "node:child_process";\nexport const one = 1;\n', '.gitignore': '.somi\n' };
 const review = (agent, findings = [], verdict = findings.length ? 'request-changes' : 'approve') => ({ agent, verdict, tests_run: [], findings });
 const clean = [review('somi-reviewer'), review('somi-security-reviewer')];
@@ -50,12 +49,12 @@ test('a small change with a blocker but no security signal can go back to the wo
   assert.match(r.advice, /start the same worker/);
 });
 
-test('a sink in the diff gets one reviewer, the security reviewer on high, read from the real diff', (t) => {
+test('a sink in the diff gets one reviewer, the security reviewer on medium, read from the real diff', (t) => {
   const ctx = makeCtx(makeRepo(t));
   writeFiles(ctx.root, SINK);
   const plan = reviewPlan(ctx);
   assert.equal(plan.needed, true);
-  assert.deepEqual(plan.reviewers.map(({ agent, tier, model }) => ({ agent, tier, model })), [{ agent: 'somi:somi-security-reviewer', tier: 'high', model: 'opus' }], 'it also reviews the rest of the change, so the code reviewer is not paid for twice');
+  assert.deepEqual(plan.reviewers.map(({ agent, tier, model }) => ({ agent, tier, model })), [{ agent: 'somi:somi-security-reviewer', tier: 'medium', model: 'sonnet' }], 'it also reviews the rest of the change, so the code reviewer is not paid for twice');
   for (const r of plan.reviewers) assert.ok(r.brief.endsWith(plan.diff), 'each reviewer\'s whole brief is built here, with the diff command in it');
   assert.match(plan.diff, /^git diff --no-ext-diff --no-textconv [0-9a-f]+ [0-9a-f]+$/);
   assert.equal(plan.tree, snapshotTree(ctx.root));
@@ -75,6 +74,16 @@ test('a user asking only ever adds a review, and the strongest one they ask for'
   assert.deepEqual(reviewPlan(ctx, { always: true, security: true }).reviewers.map((r) => r.agent), ['somi:somi-security-reviewer']);
 });
 
+test('a staged run gets the security reviewer on its usual tier when no signal fires, and an empty diff still gets none', (t) => {
+  const ctx = makeCtx(makeRepo(t));
+  assert.equal(reviewPlan(ctx, { staged: true }).needed, false);
+  writeFiles(ctx.root, SMALL);
+  assert.equal(reviewPlan(ctx).needed, false);
+  const plan = reviewPlan(ctx, { staged: true });
+  assert.deepEqual(plan.reviewers.map((r) => [r.agent, r.tier]), [['somi:somi-security-reviewer', 'medium']]);
+  assert.doesNotMatch(plan.reviewers[0].brief, /asked for this security review/i);
+});
+
 test('a changed interface or a large diff alone is recorded and does not start a review; weakened tests still do', (t) => {
   const dir = makeRepo(t, { 'src/app.js': 'export const one = 1;\n', 'test/a.test.js': 'test("a", () => assert(true));\n', '.gitignore': '.somi\n' });
   const ctx = makeCtx(dir);
@@ -84,20 +93,48 @@ test('a changed interface or a large diff alone is recorded and does not start a
   assert.deepEqual(reviewPlan(ctx).signals, ['tests-weakened']);
 });
 
+test('a staged run is answered only by a review of the same tree, since new work there may fire no signal', (t) => {
+  const ctx = makeCtx(makeRepo(t));
+  writeFiles(ctx.root, SMALL);
+  const first = reviewPlan(ctx, { staged: true });
+  assert.equal(recordReviews(ctx, { reviews: [{ agent: 'somi:somi-security-reviewer', verdict: 'approve', findings: [] }], tree: first.tree }).verdict, 'clear');
+  assert.equal(reviewPlan(ctx, { staged: true }).needed, false, 'the reviewed tree is not paid for twice');
+  writeFiles(ctx.root, { 'src/render.js': 'export const page = (title) => `<h1>${title}</h1>`;\n' });
+  const later = reviewPlan(ctx, { staged: true });
+  assert.deepEqual(later.signals, []);
+  assert.deepEqual(later.reviewers.map((r) => r.agent), ['somi:somi-security-reviewer']);
+});
+
+test('a staged run\'s security review answers for weakened tests, and a code review never answers for a security one', (t) => {
+  const dir = makeRepo(t, { 'src/app.js': 'export const one = 1;\n', 'test/a.test.js': 'test("a", () => assert(true));\n', '.gitignore': '.somi\n' });
+  const ctx = makeCtx(dir);
+  writeFiles(dir, { 'test/a.test.js': 'test.skip("a", () => assert(true));\n' });
+  const staged = reviewPlan(ctx, { staged: true });
+  assert.deepEqual(staged.reviewers.map((r) => r.agent), ['somi:somi-security-reviewer']);
+  assert.equal(prGate(ctx).reason, 'not-reviewed');
+  const out = recordReviews(ctx, { reviews: [{ agent: 'somi:somi-security-reviewer', verdict: 'approve', findings: [] }], tree: staged.tree });
+  assert.equal(out.verdict, 'clear');
+  assert.equal(prGate(ctx).ok, true);
+  writeFiles(dir, SINK);
+  const sink = reviewPlan(ctx);
+  assert.throws(() => recordReviews(ctx, { reviews: [{ agent: 'somi:somi-reviewer', verdict: 'approve', findings: [] }], tree: sink.tree }), /somi-security-reviewer/);
+  assert.equal(prGate(ctx).reason, 'not-reviewed');
+});
+
 test('a project config cannot lower who reviews, and the user\'s own config can', (t) => {
   const project = { tiers: { ceiling: 'low', claude: { high: 'cheap' } } };
   const ctx = makeCtx(makeRepo(t), project, [{}, project]);
   writeFiles(ctx.root, SINK);
   const seat = reviewPlan(ctx).reviewers.find((r) => r.agent === 'somi:somi-security-reviewer');
-  assert.equal(seat.tier, 'high');
-  assert.equal(seat.model, 'opus');
-  const mine = { tiers: { ceiling: 'medium' } };
+  assert.equal(seat.tier, 'medium');
+  assert.equal(seat.model, 'sonnet');
+  const mine = { tiers: { ceiling: 'low' } };
   const own = makeCtx(makeRepo(t), mine, [mine, {}]);
   writeFiles(own.root, SINK);
-  assert.equal(reviewPlan(own).reviewers.find((r) => r.agent === 'somi:somi-security-reviewer').tier, 'medium');
+  assert.equal(reviewPlan(own).reviewers.find((r) => r.agent === 'somi:somi-security-reviewer').tier, 'low');
 });
 
-test('the user may put the security reviewer alone on medium; a project may only raise it, and asking always gets high', (t) => {
+test('the security reviewer is on medium; the user or a project may raise it, a project cannot lower it, and asking always gets high', (t) => {
   const mine = { review: { security_tier: 'medium' } };
   const seatOf = (layers, opts) => {
     const ctx = makeCtx(makeRepo(t), {}, layers);
@@ -105,14 +142,15 @@ test('the user may put the security reviewer alone on medium; a project may only
     return reviewPlan(ctx, opts).reviewers.find((r) => r.agent === 'somi:somi-security-reviewer');
   };
   assert.deepEqual((({ tier, model }) => ({ tier, model }))(seatOf([mine, {}])), { tier: 'medium', model: 'sonnet' });
-  assert.equal(seatOf([{}, {}]).tier, 'high', 'high is the default');
-  assert.equal(seatOf([{}, { review: { security_tier: 'medium' } }]).tier, 'high', 'a project cannot lower it');
+  assert.equal(seatOf([{}, {}]).tier, 'medium', 'medium is the default');
+  assert.equal(seatOf([{ review: { security_tier: 'high' } }, {}]).tier, 'high', 'the user can raise it');
+  assert.equal(seatOf([{ review: { security_tier: 'high' } }, { review: { security_tier: 'medium' } }]).tier, 'high', 'a project cannot lower it');
   assert.equal(seatOf([mine, { review: { security_tier: 'high' } }]).tier, 'high', 'a project can raise it');
   const asked = seatOf([mine, {}], { security: true });
   assert.equal(asked.tier, 'high', 'a user asking for a security review gets high');
   assert.ok(asked.brief.startsWith(ASKED_SECURITY_REVIEW), 'and its brief says so, for the tier hook');
   assert.ok(!seatOf([mine, {}]).brief.includes(ASKED_SECURITY_REVIEW));
-  assert.equal(seatOf([{ review: { security_tier: 'low' } }, {}]).tier, 'high', 'a value that is not medium or high is ignored');
+  assert.equal(seatOf([{ review: { security_tier: 'low' } }, {}]).tier, 'medium', 'a value that is not medium or high is ignored');
 });
 
 test('a missing security review is refused, not read as clean, and a report for no reviewer is refused', (t) => {

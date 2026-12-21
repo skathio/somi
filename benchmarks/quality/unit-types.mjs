@@ -46,7 +46,6 @@ export const TYPE_KINDS = Object.freeze({
   'private member': (tree) => of('method_definition', 'field_definition', 'public_field_definition', 'method_declaration', 'field_declaration', 'function_definition')(tree).filter(isPrivate),
   class: types(isClass),
   interface: types((t) => !isClass(t)),
-  'interface or abstract class': types((t) => t.kind !== 'class'),
   'class with a base class': types((t) => isClass(t) && t.bases.length > 0),
   'base class with a subclass in its file': basesWithSubclass,
   'method that can override': overrides,

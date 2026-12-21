@@ -24,8 +24,8 @@ function scoreComment(ctx, file, line, text) {
 }
 
 // C# switches a check off with a directive or an attribute rather than a comment (Sonar S1309). #pragma warning disable is reasoned
-// when it names what it disables and a comment of 9 or more characters follows it on its line, the length REASONED asks of the other
-// tools; one that names nothing disables every warning, so it never is. [SuppressMessage] is reasoned by a Justification of 9 or more
+// when it names what it disables and a comment of 9 or more characters follows it on its line or ends on the line just above it, the
+// length REASONED asks of the other tools; one that names nothing disables every warning, so it never is. [SuppressMessage] is reasoned by a Justification of 9 or more
 // characters, and so is [UnconditionalSuppressMessage], which .NET's trimming and AOT analyzers read. #pragma warning restore, #nullable
 // and #pragma checksum switch nothing off.
 const REASON_LENGTH = 9;
@@ -39,11 +39,23 @@ function justification(attribute) {
   return named?.childForFieldName('right')?.namedChildren.filter((c) => c.type === 'string_literal_content').map((c) => c.text).join('') ?? '';
 }
 
+// The run of comments that ends on the line just above a node, read as one text: a reason written over several lines before a pragma.
+function commentAbove(node) {
+  const texts = [];
+  let row = node.startPosition.row;
+  for (let c = node.previousSibling; c?.type === 'comment' && c.endPosition.row === row - 1; c = c.previousSibling) {
+    texts.unshift(commentText(c));
+    row = c.startPosition.row;
+  }
+  return texts.join(' ');
+}
+
 /** { reasoned } for a C# suppression, or null for a node that is not one. */
 function csharpSuppression(node) {
   if (node.type === 'preproc_pragma' && node.children.some((c) => c.type === 'warning') && node.children.some((c) => c.type === 'disable')) {
     const names = node.namedChildren.some((c) => c.type !== 'comment');
-    return { reasoned: names && commentText(node.namedChildren.find((c) => c.type === 'comment')).length >= REASON_LENGTH };
+    const reason = commentText(node.namedChildren.find((c) => c.type === 'comment')) || commentAbove(node);
+    return { reasoned: names && reason.length >= REASON_LENGTH };
   }
   if (node.type === 'attribute' && SUPPRESS_MESSAGE.test(node.childForFieldName('name')?.text ?? '')) return { reasoned: justification(node).trim().length >= REASON_LENGTH };
   return null;

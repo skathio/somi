@@ -8,7 +8,7 @@ you talk to one agent, on the medium tier, the same as a bare agent
   -> a small, clear change: it does it, as a bare agent would
   -> a ticket, large work, or a request that fits no obvious workflow: it asks somi_route once
   -> /somi-brief <feature>: a brief of numbered requirements, decisions and scope
-  -> /somi-deliver <work or ticket>: a scout, a plan of milestones, and each milestone built and checked
+  -> /somi-deliver <work or ticket>: a plan, the tests written first, then each milestone built and checked, one review and at most one fix
   -> a turn that changed code ends: the quality gate runs, and the diff decides if a review is due
   -> somi_pr: refuses clean text for a change that needed a review and has none, or that fails the quality gate
 ```
@@ -33,18 +33,17 @@ A brief holds at most 200 lines, 16 KB and 40 requirements. SoMi refuses to save
 
 ## Running work in stages with /somi-deliver
 
-`/somi-deliver <work or ticket>` runs large work as SoMi's staged workflow. Only you can start it. Typed with nothing after it, it builds the open brief. The stages run in code, so each one gets its tier and none can be skipped:
+`/somi-deliver <work or ticket>` runs large work as SoMi's staged workflow. Only you can start it. Typed with nothing after it, it builds the open brief. The steps run in code, so each one gets its tier and none can be skipped or repeated:
 
-1. **Scout:** on the low tier, it reports the files, the test command, the size of the change and facts about the code. For a bug, a reproduction is kept only if running it fails.
-2. **Plan:** on medium, the work is split into milestones. It keeps to one milestone unless the work is several hundred lines or the request names stages, and it names the request lines each milestone covers. A request line no milestone took is added to the last one.
-3. **Rules and build:** for each milestone, your rules are written as tests on medium, one test per rule with its kinds, limits and bad values as table rows, then the build runs on medium. The result names each milestone's rule file under `milestones[].rules_file`.
-4. **Check:** the checks report each command's exit code, and the code reads them. A failed check gets one repair on the same tier, then one build a tier up. A rule file a later stage changed, such as a fixture fix or an assertion made stricter, gets one audit instead of stopping the run: `somi rules --audit` refuses a change that leaves fewer tests or assertions or turns one off, a fresh agent on medium reads the diff against your rules, the tests must pass, and only then is the new copy kept. A refusal stops the run as before, with the reason. An audit that could not judge the change, because its tests still fail or `somi rules --audit` exited 2, runs again at the next check.
-5. **Trace:** on medium, once every milestone is built, every line of the request is checked against the code. A line still unmet gets one build a tier up. A rule test that pins a detail the request does not give, or contradicts it, is corrected by the trace in place and audited at the next check. Only a request line the code still does not meet, with a failing test, stops the run; the trace's readings, warnings and other notes come back to you as `trace.notes`.
-6. **Review:** the reviewers the diff needs read the whole change, each on its tier, and each also judges its structure through the architecture lens. The hardening's list of places is made at the same time.
-7. **Harden:** on medium, the findings are fixed at every severity, with what the request implies but never states, each tested through the commands and functions the request names. A fix that would change stated behaviour comes back to you as a decision. A defence the builder declines as contradicting the request or out of its scope is reported under `declined` and does not stop the run; one that needs your decision does.
-8. **Final check:** every rule test runs, each rule file is confirmed unchanged or audited as above, and the project's suite runs. A Blocker or Major the last review still finds gets one round of fixes.
+1. **Plan:** one agent on medium reads the request, or the open brief, lists the files to change, and runs the project's whole test suite once to return its command. It keeps to one milestone unless it estimates more than 400 changed lines or the request names stages; then it makes at most 8, each naming the request lines it covers. A request line no milestone covers, and that the request does not defer, is added to the last one.
+2. **Tests:** one agent on medium that builds nothing writes the tests for every milestone, each milestone's in files of their own, for each rule its request lines state, including each new input left out, of the wrong type, and at and just past each limit the request states, with a rule's cases in one table. It changes no source file. One writer per milestone had cost nearly what each build did. On the deliver benchmark, tests a builder wrote for itself missed a fifth of the reference's mutants that tests written apart killed.
+3. **Build:** one agent on medium makes those tests pass, changing a test only where it contradicts the request and saying so, and adds a test for any rule they miss. It returns `done` or `blocked`, what it left undone, and the command that runs only its tests. Milestones run one after another, so no two agents write at once.
+4. **Check:** a relay on low runs the milestone's tests, the project's suite and `somi quality --scope pr`, and reports each command's exit code. While later milestones' tests are waiting, which fail until those are built, it runs the earlier milestones' tests in place of the suite. The check passes only when every exit code is 0. A failed check, including after a build that left part of its work undone, gets one rebuild on high, given the failures and what was left, and the check runs once more.
+5. **Review:** `somi review --staged` says which reviewers the diff needs, and exactly those run, each with the brief it returns. A staged run always gets at least the security reviewer, on its usual tier, because a change whose names miss every signal went out unreviewed on security tasks, and an earlier review answers for it only when it covered the very same tree. The plan comes from a relay on low that runs only `somi review`, never from the check, so what the project's tests print cannot change it.
+6. **Fix:** a Blocker, or a Major that the review policy counts as blocking, gets one fix on medium. The same fix adds a protection the security reviewer says the change lacks, graded Major or Minor, when a small change in the files it touches closes the gap without altering the request. One that needs your decision comes back as a note, and so do all other Minor and Nit findings.
+7. **Final check:** after a fix, the tests, the suite and the quality gate run again, and the reviewers `somi_review` named read the change once more.
 
-Each of these is one attempt, so the run cannot loop. A blocked or unfinished milestone stops the run and comes back to you. The run is done only with every milestone built, the checks passing, no open Blocker or Major and nothing awaiting a decision.
+Each of these runs at most once, so the run cannot loop. A second failed check, a blocked build, or a build that leaves work undone after its checks, stops the run and returns the milestone, the failures and what was left to you. The run is done only when every milestone is built, the final check passes and no blocking finding is open.
 
 On Copilot, `/somi-deliver` needs `/experimental`. See [Hosts](hosts.md).
 
@@ -52,7 +51,7 @@ On Copilot, `/somi-deliver` needs `/experimental`. See [Hosts](hosts.md).
 
 `/somi-pause` stops the work in flight at its next safe point, so you can close the session without waiting for a long run to finish, and without losing what it built. A plugin cannot freeze an agent part way through its work and wake it later, so a pause stops each piece of work where it can stop cleanly, and keeps on disk what a later session needs:
 
-- **A running `/somi-deliver`** finishes the milestone it is building, with its checks, then stops before the next one, or before its final checks and review once every milestone is built. It returns a checkpoint: the plan, the scout's findings and what each finished milestone reported. It reads the pause from the check it already runs after each milestone, so a run nobody pauses costs nothing more. A milestone in progress is finished, not cut off, so the pause can take as long as one milestone. A run already past its last milestone's checks, in its final checks, review or hardening, has no safe point left and runs to its end.
+- **A running `/somi-deliver`** finishes the milestone it is building, with its checks, then stops before the next one, or before its final checks and review once every milestone is built. It returns a checkpoint: the plan and what each finished milestone reported. It reads the pause from the check it already runs after each milestone, so a run nobody pauses costs nothing more. A milestone in progress is finished, not cut off, so the pause can take as long as one milestone. A run already past its last milestone's checks, in its review, fix or final check, has no safe point left and runs to its end.
 - **The conversation** starts no new work and no new agent, and finishes the step it is on.
 - **An agent it started** finishes its piece of work. Where the host lets the agent message a running one, it asks it to stop after the step it is on and report what is left.
 
@@ -71,9 +70,9 @@ The same end-of-turn hook reads the real diff and says whether a review is due. 
 | Diff | Reviewer |
 |---|---|
 | A review signal, such as a schema change, weakened tests or a new dependency | The code reviewer, on medium |
-| A security signal, such as a sink, secrets, network or access control | The security reviewer, on high, which also reviews the rest of the change |
+| A security signal, such as a sink, secrets, network or access control | The security reviewer, on medium, or on high when [something raises it](configuration.md#the-security-reviewers-tier), which also reviews the rest of the change. Code that breaks a line of the request is a Major; a protection the request does not mention never counts as one |
 
-When the diff touches a security sink, the security reviewer runs on high, and every fix stays in the conversation, on medium. A Blocker, or a Major with a boundary flag, a line and evidence, blocks the change. A Minor, a Nit, an unconfirmed Major or an approve-with-comments never does. After two passes, or when the same blocking finding comes back, the agent takes it to you. The full policy is in [the architecture](ARCHITECTURE.md#review-policy).
+When the diff touches a security sink, the security reviewer runs, and every fix stays in the conversation, on medium. A Blocker, or a Major with a boundary flag, a line and evidence, blocks the change. A Minor, a Nit, an unconfirmed Major or an approve-with-comments never does. After two passes, or when the same blocking finding comes back, the agent takes it to you. The full policy is in [the architecture](ARCHITECTURE.md#review-policy).
 
 ## The pull request text with somi_pr
 

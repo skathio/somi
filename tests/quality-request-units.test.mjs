@@ -13,6 +13,7 @@ import { parseSource } from '../scripts/lib/quality/parse.mjs';
 import { listFiles, snapshotTree } from '../scripts/lib/git-tree.mjs';
 import { KINDS, UNITS, countedIn, unitOf, unitShare, unitsIn } from '../benchmarks/quality/check-units.mjs';
 import { REPO, makeRepo, writeFiles } from './helpers.mjs';
+import { auditMoved, auditRemoved } from './audit-record.mjs';
 
 const CLOCK = '2031-01-01T00:00:00Z';
 const head = (dir) => execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim();
@@ -140,19 +141,19 @@ async function units(file, text, kinds) {
 }
 
 test('the units of a JavaScript file: comment blocks, handlers, chains, classes and the methods that can override', async () => {
-  const found = await units('a.js', JS, ['comment block', 'function with a comment above it', 'query-named function', 'catch clause', 'throw or raise in a handler', 'branch chain', 'conditional expression', 'function with two or more returns', 'class', 'class with a base class', 'base class with a subclass in its file', 'method that can override', 'private member']);
+  const found = await units('a.js', JS, ['comment block', 'function with a comment above it', 'query-named function', 'catch clause', 'throw or raise in a handler', 'branch chain', 'conditional expression', 'class', 'class with a base class', 'base class with a subclass in its file', 'method that can override', 'private member']);
   assert.deepEqual(found, {
     'comment block': [[1, 2], [4, 4]], 'function with a comment above it': [[4, 7]], 'query-named function': [[5, 7]], 'catch clause': [[6, 6]],
-    'throw or raise in a handler': [[6, 6]], 'branch chain': [[10, 10], [12, 12]], 'conditional expression': [[10, 10]], 'function with two or more returns': [[11, 14]],
+    'throw or raise in a handler': [[6, 6]], 'branch chain': [[10, 10], [12, 12]], 'conditional expression': [[10, 10]],
     class: [[8, 8], [9, 9]], 'class with a base class': [[9, 9]], 'base class with a subclass in its file': [[8, 8]], 'method that can override': [[9, 9]], 'private member': [[9, 9]],
   });
 });
 
 test('the units of a Python file: test functions, default parameters, locals, handlers and overriding methods', async () => {
-  const found = await units('a.py', PY, ['test function', 'function with a default parameter', 'local variable', 'catch clause', 'throw or raise', 'class', 'method that can override', 'named function']);
+  const found = await units('a.py', PY, ['test function', 'function with a default parameter', 'local variable', 'catch clause', 'throw or raise', 'class', 'method that can override']);
   assert.deepEqual(found, {
     'test function': [[2, 7]], 'function with a default parameter': [[2, 7]], 'local variable': [[3, 3]], 'catch clause': [[6, 7]], 'throw or raise': [[7, 7]],
-    class: [[10, 12], [15, 17]], 'method that can override': [[16, 17]], 'named function': [[2, 7], [11, 12], [16, 17]],
+    class: [[10, 12], [15, 17]], 'method that can override': [[16, 17]],
   });
 });
 
@@ -190,8 +191,9 @@ test('every check with a kind of unit names one this file can count, and a rule 
   for (const [rule, unit] of Object.entries(UNITS)) assert.equal(typeof KINDS[unit.kind], 'function', `${rule}: ${unit.kind}`);
   assert.equal(unitOf('broad-catch'), 'catch clause');
   assert.equal(unitOf('hotspot'), 'file');
-  assert.equal(unitOf('interface-widened'), 'commit');
+  assert.equal(unitOf('contract-changed'), 'commit');
   assert.equal(unitOf('no-such-rule'), null);
+  assert.equal(unitOf('interface-widened'), null, 'a rule the audit removed has no unit');
 });
 
 test('the calibration script counts, at HEAD of a project, the units each check flags out of the units it checks', (t) => {
@@ -223,17 +225,19 @@ function rowOf(columns, cells) {
 }
 
 // Every row of the record's tables that have a unit column. A table is a block of lines: its header, a rule, then its rows.
-function unitRows() {
+function allUnitRows() {
   const tables = RECORD.split(/\n\n+/).filter((block) => block.startsWith('|')).map((block) => block.trim().split('\n').map(cellsOf));
   return tables.filter(([header]) => header.includes('Units flagged at HEAD')).flatMap(([header, , ...rows]) => rows.map((cells) => rowOf(header, cells)));
 }
 
+// The rows of the checks the gate still runs. The record is published and keeps the rows of the checks the audit of 2026-12-17 removed.
+const unitRows = () => allUnitRows().filter((r) => !auditRemoved(r.rule));
+
 test('every measured row of the calibration record has the check\'s unit, as the calibration script counts it', () => {
-  const rows = unitRows();
   const measured = RECORD.split('\n').filter((l) => /^\| (`[a-z-]+`|G-\d+) \| .*\d% \|/.test(l)).length;
   assert.ok(measured >= 140, `the record has its measured rows, found ${measured}`);
-  assert.equal(rows.length, measured, 'every measured row is in a table with a unit column');
-  for (const row of rows) assert.equal(row.unit, unitOf(row.rule), `${row.rule} on ${row.corpus}`);
+  assert.equal(allUnitRows().length, measured, 'every measured row is in a table with a unit column');
+  for (const row of unitRows()) assert.equal(row.unit, unitOf(row.rule), `${row.rule} on ${row.corpus}`);
 });
 
 test('each row gives the share of the check\'s units it flags at HEAD, which is the count beside it', () => {
@@ -268,27 +272,27 @@ test('the first share of a row is the higher of its two shares at HEAD, of units
 });
 
 test('a new check fails a change only when its units, its files and its commits are each at most 5% on every corpus, and the gate agrees', () => {
-  const checks = Map.groupBy(unitRows().filter((r) => r.candidate === undefined), (r) => r.rule);
+  const checks = Map.groupBy(allUnitRows().filter((r) => r.candidate === undefined), (r) => r.rule);
   assert.equal(checks.size, 55);
-  for (const [rule, rows] of checks) {
+  for (const [rule, rows] of [...checks].filter(([rule]) => !auditMoved(rule))) {
     const verdict = rows.every((r) => r.highest <= 5 && r.commits <= 5) ? 'fails' : 'advice';
     assert.deepEqual(rows.map((r) => r.verdict), rows.map(() => verdict), `${rule} in the record`);
     assert.equal(placeOf(rule, null), verdict, `${rule} in the gate`);
   }
 });
 
-test('the five checks that are over 5% only by their share of units are advice', () => {
+test('the checks still run that are over 5% only by their share of units are advice', () => {
   const over = (rule) => unitRows().filter((r) => r.rule === rule && r.candidate === undefined).filter((r) => percent(r.share) > 5 && r.files <= 5 && r.commits <= 5);
-  for (const rule of ['broad-catch', 'lost-cause', 'nested-ternary', 'speculative-interface', 'base-names-derived']) {
+  for (const rule of ['broad-catch', 'lost-cause', 'nested-ternary', 'base-names-derived']) {
     assert.ok(over(rule).length > 0, `${rule} is over 5% of its units on a corpus where its files and commits are not`);
     assert.equal(placeOf(rule, null), 'advice', rule);
   }
 });
 
-test('a widened check goes where its row of the record says, in the language of its corpus', () => {
-  const rows = unitRows().filter((r) => r.candidate !== undefined);
+test('a widened check goes where its row of the record says, in the language of its corpus, unless the rule audit moved it', () => {
+  const rows = allUnitRows().filter((r) => r.candidate !== undefined);
   assert.ok(rows.length >= 14);
-  for (const row of rows) assert.equal(placeOf(row.rule, LANGUAGE[row.corpus]), /^fails/.test(row.verdict) ? 'fails' : 'advice', `${row.rule} on ${row.corpus}: ${row.verdict}`);
+  for (const row of rows.filter((r) => !auditMoved(r.rule))) assert.equal(placeOf(row.rule, LANGUAGE[row.corpus]), /^fails/.test(row.verdict) ? 'fails' : 'advice', `${row.rule} on ${row.corpus}: ${row.verdict}`);
 });
 
 test('the history rows are measured on the window that counts merges, and no unit share is left owed', () => {

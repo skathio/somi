@@ -9,14 +9,19 @@ const OPTIONAL = new Set(['assignment_pattern', 'optional_parameter', 'default_p
 const REST = new Set(['rest_pattern', 'list_splat_pattern', 'dictionary_splat_pattern']);
 
 const has = (node, token) => node.children.some((c) => c.type === token);
+// A comment in the body, or, in Python, where the grammar puts a comment before the first statement, just ahead of the body.
+const explained = (body) => body.namedChildren.some((c) => c.type === 'comment') || body.previousNamedSibling?.type === 'comment';
 
-/** What a function body does: abstract when there is none, empty, throws when its one statement throws, or works. */
+/**
+ * What a function body does: abstract when there is none, empty, documented when it is empty but for a comment that says why, as a
+ * deliberate no-op does, throws when its one statement throws, or works.
+ */
 export function bodyKind(body) {
   if (!body) return 'abstract';
   if (body.type === 'arrow_expression_clause') return body.namedChildren[0]?.type === 'throw_expression' ? 'throws' : 'works';
   if (!BLOCKS.has(body.type)) return 'works';
   const list = statements(body).filter((s, i) => !(s.type === 'pass_statement' || (s.type === 'expression_statement' && (s.text === '...' || (i === 0 && s.namedChildren[0]?.type === 'string')))));
-  if (list.length === 0) return 'empty';
+  if (list.length === 0) return explained(body) ? 'documented' : 'empty';
   return list.length === 1 && THROWS.has(list[0].type) ? 'throws' : 'works';
 }
 

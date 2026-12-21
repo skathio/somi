@@ -1,7 +1,8 @@
-// The history checks on a shallow checkout. `hotspot` and `co-change` read a window of up to 1,000 commits back from the commit the
-// history is read from, and run whenever no commit in that window is a shallow boundary: a checkout that is shallow somewhere else, or
-// that was cloned shallow and deepened, is enough. When the window is cut short, missing or unreadable, both are skipped, fail nothing,
-// and say why with a reason from a fixed set. The somi_quality MCP result reports the same as `coverage`.
+// The history check on a shallow checkout. `hotspot`, which only the repo report runs, reads a window of up to 1,000 commits back from
+// the commit the report is on, and runs whenever no commit in that window is a shallow boundary: a checkout that is shallow somewhere
+// else, or that was cloned shallow and deepened, is enough. When the window is cut short, missing or unreadable, it is skipped, fails
+// nothing, and says why with a reason from a fixed set. The somi_quality MCP result reports the same as `coverage`. A commit or a pull
+// request reads no history, so a shallow clone skips nothing there.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -10,6 +11,7 @@ import path from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { qualityGate } from '../scripts/lib/quality/gate.mjs';
+import { readHistory } from '../scripts/lib/quality/history.mjs';
 import { repoQuality } from '../scripts/lib/quality/repo.mjs';
 import { limitsFor } from '../scripts/lib/quality/limits.mjs';
 import { listFiles, snapshotTree } from '../scripts/lib/git-tree.mjs';
@@ -21,7 +23,6 @@ const COMMIT_ENV = { ...GIT_ENV, GIT_AUTHOR_NAME: 'fixture', GIT_AUTHOR_EMAIL: '
 const FIRST_COMMIT_TIME = 1767225600;
 const HISTORY_WINDOW = 1000;
 const SKIP_REASONS = ['shallow', 'partial', 'no-history', 'unreadable', 'coverage-report'];
-const HISTORY_CHECKS = ['co-change', 'hotspot'];
 const EMPTY_TREE = execFileSync('git', ['hash-object', '-t', 'tree', '--stdin'], { input: '', encoding: 'utf8' }).trim();
 
 const git = (dir, ...args) => execFileSync('git', args, { cwd: dir, env: COMMIT_ENV, encoding: 'utf8' }).trim();
@@ -56,12 +57,24 @@ function cloneOf(t, origin, ...options) {
   return clone;
 }
 
-// The gate's result at pr scope for `change` written over `from`, the repository's last commit unless named.
-async function gateOn(dir, change, from = git(dir, 'rev-parse', 'HEAD')) {
+// The gate's result at pr scope for `change` written over the repository's last commit.
+async function gateOn(dir, change) {
   writeFiles(dir, change);
   const tree = snapshotTree(dir);
-  return qualityGate(dir, { from, to: tree, limits: limitsFor('pr'), mode: 'project', scope: 'pr', now: CLOCK, repoFiles: listFiles(dir, tree), forbid: [] });
+  return qualityGate(dir, { from: git(dir, 'rev-parse', 'HEAD'), to: tree, limits: limitsFor('pr'), mode: 'project', scope: 'pr', now: CLOCK, repoFiles: listFiles(dir, tree), forbid: [] });
 }
+
+// The repo report on `dir` with `change` written over its last commit, measured as the working tree's snapshot is.
+async function repoOn(dir, change = {}) {
+  writeFiles(dir, change);
+  return repoQuality(dir, { rev: snapshotTree(dir), limits: limitsFor('repo'), now: CLOCK });
+}
+
+// The history window at the last commit: each file's revisions, or why it was skipped.
+const windowOf = (dir) => {
+  const history = readHistory(dir, git(dir, 'rev-parse', 'HEAD'));
+  return history.skipped ? { reason: history.reason } : { revisions: [...history.revisions].sort() };
+};
 
 const times = (n, make) => Array.from({ length: n }, (_, i) => make(i));
 const jsValue = (i) => `export const v = ${i};\n`;
@@ -70,7 +83,7 @@ const fillers = (n, files, from = 0) => times(n, (i) => ({ [fillerFile((from + i
 const pairs = (a, b, n) => times(n, (i) => ({ [a]: jsValue(i + 1), [b]: jsValue(i + 1) }));
 const firstCommit = (files) => ({ 'README.md': 'fixture\n', ...Object.fromEntries(times(files, (k) => [fillerFile(k), jsValue(0)])) });
 
-// 50 commits: a.js always changed with b.js, so a change to a.js alone gives a co-change finding.
+// 50 commits: a.js always changed with b.js, then filler.
 const SHORT_HISTORY_COMMITS = 50;
 const shortHistory = () => [firstCommit(10), ...pairs('src/a.js', 'src/b.js', 8), ...fillers(SHORT_HISTORY_COMMITS - 9, 10)];
 // 1,101 commits: 100 old ones past the window, then the pairs and the fillers that fill the last 1,000.
@@ -78,48 +91,45 @@ const longHistory = () => [firstCommit(10), ...fillers(100, 10), ...pairs('src/a
 const PAIR_CHANGE = { 'src/a.js': jsValue(999) };
 const FAILING_CHANGE = { 'src/app.js': 'export const pick = (a, b, c, d, e, f) => [a, b, c, d, e, f];\n' };
 
-const findings = (result) => [...result.violations, ...result.warnings];
-const historyFindings = (result) => findings(result).filter((f) => HISTORY_CHECKS.includes(f.rule));
 const skipWarnings = (result) => result.warnings.filter((w) => w.rule === 'check-skipped');
-const skipReasons = (result) => Object.fromEntries(skipWarnings(result).map((w) => [w.name, w.reason]));
-const historySkips = (result) => skipWarnings(result).filter((w) => HISTORY_CHECKS.includes(w.name));
 
-// Asserts both history checks were skipped with `reason`, each message saying every text in `mustSay`.
-function assertHistorySkipped(warnings, reason, mustSay, label) {
-  const skips = warnings.filter((w) => w.rule === 'check-skipped' && HISTORY_CHECKS.includes(w.name));
-  assert.deepEqual(skips.map((w) => [w.name, w.reason]).sort(), HISTORY_CHECKS.map((name) => [name, reason]), label);
+// Asserts hotspot alone was skipped with `reason`, its message saying every text in `mustSay`.
+function assertHotspotSkipped(warnings, reason, mustSay, label) {
+  const skips = warnings.filter((w) => w.rule === 'check-skipped');
+  assert.deepEqual(skips.map((w) => [w.name, w.reason]), [['hotspot', reason]], label);
   for (const w of skips) assert.ok(mustSay.every((text) => w.message.includes(text)), `${label}: ${w.message}`);
 }
 
 // ---------------------------------------------------------------------------------------------------------------- the window
 
-test('a shallow clone whose 1,000-commit window holds no boundary runs both checks with the full clone\'s findings', async (t) => {
+test('a shallow clone whose 1,000-commit window holds no boundary reads the full clone\'s window, and the repo report skips nothing', async (t) => {
   const origin = historyRepo(t, longHistory());
-  const full = await gateOn(cloneOf(t, origin), PAIR_CHANGE);
-  assert.ok(historyFindings(full).some((f) => f.rule === 'co-change' && JSON.stringify(f).includes('src/b.js')), 'the full clone gives the finding');
-  const result = await gateOn(cloneOf(t, origin, '--depth', String(HISTORY_WINDOW + 1)), PAIR_CHANGE);
-  assert.deepEqual(historySkips(result), [], 'nothing is skipped');
-  assert.deepEqual(historyFindings(result), historyFindings(full), 'the findings are the full clone\'s');
+  const full = windowOf(cloneOf(t, origin));
+  assert.ok(full.revisions, 'the full clone reads its window');
+  const clone = cloneOf(t, origin, '--depth', String(HISTORY_WINDOW + 1));
+  assert.deepEqual(windowOf(clone), full, 'the window is the full clone\'s');
+  assert.deepEqual(skipWarnings(await repoOn(clone)), [], 'nothing is skipped');
 });
 
-test('a shallow clone with a boundary in its 1,000-commit window skips both checks with the deepen count, and fails nothing', async (t) => {
+test('a shallow clone with a boundary in its 1,000-commit window skips hotspot with the deepen count, and fails nothing', async (t) => {
   const origin = historyRepo(t, longHistory());
   const rows = [{ depth: 1, deepen: 1001 }, { depth: 500, deepen: 502 }, { depth: HISTORY_WINDOW, deepen: 2 }];
   for (const { depth, deepen } of rows) {
-    const result = await gateOn(cloneOf(t, origin, '--depth', String(depth)), PAIR_CHANGE);
-    assert.deepEqual(historyFindings(result), [], `depth ${depth}: no history finding`);
-    assertHistorySkipped(result.warnings, 'shallow', ['at least', `git fetch --deepen=${deepen}`], `depth ${depth}`);
-    assert.equal(result.ok, true, `depth ${depth}: the skip fails nothing`);
+    const clone = cloneOf(t, origin, '--depth', String(depth));
+    const result = await repoOn(clone);
+    assert.deepEqual(result.summary.hotspots, [], `depth ${depth}: no hotspot`);
+    assertHotspotSkipped(result.warnings, 'shallow', ['at least', `git fetch --deepen=${deepen}`], `depth ${depth}`);
+    assert.equal(result.ok, (await repoOn(cloneOf(t, origin))).ok, `depth ${depth}: the skip changes no ok`);
   }
 });
 
-test('a complete history shorter than 1,000 commits runs both checks, full, deepened past its root, or shallow only on an unrelated branch', async (t) => {
+test('a complete history shorter than 1,000 commits is read whole, full, deepened past its root, or shallow only on an unrelated branch', async (t) => {
   const origin = historyRepo(t, shortHistory());
   const tree = git(origin, 'rev-parse', 'HEAD^{tree}');
   const side = git(origin, 'commit-tree', tree, '-m', 'side root');
   git(origin, 'update-ref', 'refs/heads/side', git(origin, 'commit-tree', tree, '-p', side, '-m', 'side tip'));
-  const full = await gateOn(cloneOf(t, origin), PAIR_CHANGE);
-  assert.ok(historyFindings(full).some((f) => f.rule === 'co-change'), 'the full clone gives the finding');
+  const full = windowOf(cloneOf(t, origin));
+  assert.ok(full.revisions, 'the full clone reads its window');
   const deepened = (dir) => git(dir, 'fetch', '-q', '--deepen=60', 'origin');
   const rows = [
     { name: 'a full clone', depth: [], after: () => {}, shallow: 'false' },
@@ -130,30 +140,18 @@ test('a complete history shorter than 1,000 commits runs both checks, full, deep
     const clone = cloneOf(t, origin, ...row.depth);
     row.after(clone);
     assert.equal(git(clone, 'rev-parse', '--is-shallow-repository'), row.shallow, `${row.name}: the setup`);
-    const result = await gateOn(clone, PAIR_CHANGE);
-    assert.deepEqual(historySkips(result), [], `${row.name}: nothing is skipped`);
-    assert.deepEqual(historyFindings(result), historyFindings(full), `${row.name}: the findings are the full clone's`);
+    assert.deepEqual(windowOf(clone), full, `${row.name}: the window is the full clone's`);
+    assert.deepEqual(skipWarnings(await repoOn(clone)), [], `${row.name}: nothing is skipped`);
   }
 });
 
-// The CLI's warnings for a pull request whose base is five commits behind its head, in a clone `depthFromBase` deep counted from the
-// base. Counted from the head, the boundary is past the window at both depths the tests use.
-function mergeBaseWarnings(t, depthFromBase) {
+test('a pull request scored with --base and --head on a clone shallow just past its base reads no history, so it skips nothing', (t) => {
   const origin = historyRepo(t, longHistory());
   const head = git(origin, 'rev-parse', 'HEAD');
   const base = git(origin, 'rev-parse', 'HEAD~5');
-  const r = somi(cloneOf(t, origin, '--depth', String(depthFromBase + 5)), ['quality', `--base=${base}`, `--head=${head}`]);
-  assert.ok(r.json, `depth ${depthFromBase}: ${r.stderr}`);
-  return r.json.warnings;
-}
-
-test('with --base and --head, a boundary at the merge base\'s 1,000th commit skips both checks', (t) => {
-  assertHistorySkipped(mergeBaseWarnings(t, HISTORY_WINDOW), 'shallow', ['git fetch --deepen=2'], 'depth 1,000 from the base');
-});
-
-test('with --base and --head, a boundary past the merge base\'s window skips nothing', (t) => {
-  const skips = mergeBaseWarnings(t, HISTORY_WINDOW + 1).filter((w) => w.rule === 'check-skipped' && HISTORY_CHECKS.includes(w.name));
-  assert.deepEqual(skips, [], 'depth 1,001 from the base');
+  const r = somi(cloneOf(t, origin, '--depth', '6'), ['quality', `--base=${base}`, `--head=${head}`]);
+  assert.ok(r.json, r.stderr);
+  assert.deepEqual(r.json.warnings.filter((w) => w.rule === 'check-skipped' || w.rule === 'hotspot'), []);
 });
 
 // The hotspot skip warnings at repo scope on a clone of a long history `depth` deep.
@@ -176,21 +174,20 @@ test('at repo scope, a boundary past the head\'s window skips nothing', async (t
 test('a skipped history check changes no ok: a shallow clone passes and fails exactly where the full clone does', async (t) => {
   const origin = historyRepo(t, shortHistory());
   for (const change of [PAIR_CHANGE, FAILING_CHANGE]) {
-    const full = await gateOn(cloneOf(t, origin), change);
-    const shallow = await gateOn(cloneOf(t, origin, '--depth', '1'), change);
-    assert.equal(historySkips(shallow).length, 2, 'the shallow clone skips both checks');
+    const full = await repoOn(cloneOf(t, origin), change);
+    const shallow = await repoOn(cloneOf(t, origin, '--depth', '1'), change);
+    assert.equal(skipWarnings(shallow).length, 1, 'the shallow clone skips hotspot');
     assert.equal(shallow.ok, full.ok, JSON.stringify(Object.keys(change)));
   }
 });
 
 // ------------------------------------------------------------------------------------------------------- partial and unreadable
 
-test('a partial clone skips both checks with reason partial and fails nothing', async (t) => {
+test('a partial clone skips hotspot with reason partial and fails nothing', async (t) => {
   const origin = historyRepo(t, shortHistory());
   git(origin, 'config', 'uploadpack.allowFilter', 'true');
-  const result = await gateOn(cloneOf(t, origin, '--filter=blob:none'), PAIR_CHANGE);
-  assert.deepEqual(historyFindings(result), []);
-  assert.deepEqual(skipReasons(result), { hotspot: 'partial', 'co-change': 'partial' });
+  const result = await repoOn(cloneOf(t, origin, '--filter=blob:none'));
+  assertHotspotSkipped(result.warnings, 'partial', ['partial'], 'a partial clone');
   assert.equal(result.ok, true);
 });
 
@@ -206,13 +203,12 @@ function dropObject(t, dir, rev) {
   fs.rmSync(path.join(dir, '.git', 'objects', id.slice(0, 2), id.slice(2)));
 }
 
-test('a commit or tree missing from the window skips both checks with reason unreadable, and says which fetch restores it', async (t) => {
+test('a commit or tree missing from the window skips hotspot with reason unreadable, and says which fetch restores it', async (t) => {
   for (const missing of ['HEAD~5', 'HEAD~5^{tree}']) {
     const dir = historyRepo(t, shortHistory());
     dropObject(t, dir, missing);
-    const result = await gateOn(dir, PAIR_CHANGE);
-    assert.deepEqual(historyFindings(result), [], `${missing}: never a complete result`);
-    assertHistorySkipped(result.warnings, 'unreadable', ['missing or unreadable', 'git fetch'], missing);
+    const result = await repoOn(dir);
+    assertHotspotSkipped(result.warnings, 'unreadable', ['missing or unreadable', 'git fetch'], missing);
     assert.equal(result.ok, true, missing);
   }
 });
@@ -234,8 +230,7 @@ function staleReports(dir, names) {
 
 test('each skipped-check warning carries its reason from the fixed set, and keeps its rule, name and message', async (t) => {
   const rows = [
-    { reason: 'shallow', names: HISTORY_CHECKS, run: () => gateOn(cloneOf(t, historyRepo(t, shortHistory()), '--depth', '1'), PAIR_CHANGE) },
-    { reason: 'no-history', names: HISTORY_CHECKS, run: () => gateOn(makeRepo(t, { 'src/one.js': START, '.gitignore': '.somi\n' }), { 'src/one.js': GROWN }, EMPTY_TREE) },
+    { reason: 'shallow', names: ['hotspot'], run: () => repoOn(cloneOf(t, historyRepo(t, shortHistory()), '--depth', '1')) },
     { reason: 'coverage-report', names: ['uncovered-added-lines'], run: () => { const dir = makeRepo(t, { 'src/one.js': START, '.gitignore': '.somi\n' }); staleReports(dir, ['coverage/lcov.info']); return gateOn(dir, { 'src/one.js': GROWN }); } },
   ];
   for (const { reason, names, run } of rows) {
@@ -248,6 +243,7 @@ test('each skipped-check warning carries its reason from the fixed set, and keep
       assert.ok(w.message.length > 0);
     }
   }
+  assert.equal(readHistory(makeRepo(t, { 'src/one.js': START }), EMPTY_TREE).reason, 'no-history', 'no commit to read from');
 });
 
 // ------------------------------------------------------------------------------------------------------------------ MCP coverage
@@ -266,11 +262,11 @@ function startServer(t, dir) {
   });
 }
 
-// somi_quality's result at pr scope on `dir` as it stands.
-async function mcpQuality(t, dir) {
+// somi_quality's result on `dir` as it stands, at pr scope unless `args` names another.
+async function mcpQuality(t, dir, args = {}) {
   const rpc = startServer(t, dir);
   await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {} });
-  const r = await rpc('tools/call', { name: 'somi_quality', arguments: {} });
+  const r = await rpc('tools/call', { name: 'somi_quality', arguments: args });
   assert.equal(r.result?.isError, undefined, JSON.stringify(r));
   return JSON.parse(r.result.content[0].text);
 }
@@ -285,12 +281,13 @@ test('somi_quality reports coverage complete with nothing skipped when every che
   assert.equal(r.complete, undefined, 'the top-level complete is not set');
 });
 
-test('somi_quality lists each skipped history check once in coverage, and leaves ok and the top-level complete alone', async (t) => {
+test('somi_quality lists the skipped hotspot once in the repo report\'s coverage, and leaves ok and the top-level complete alone', async (t) => {
   const dir = cloneOf(t, historyRepo(t, longHistory()), '--depth', '500');
   writeFiles(dir, PAIR_CHANGE);
-  const r = await mcpQuality(t, dir);
+  assert.deepEqual((await mcpQuality(t, dir)).coverage, { complete: true, skipped: [] }, 'a pull request reads no history');
+  const r = await mcpQuality(t, dir, { scope: 'repo' });
   assert.equal(r.coverage.complete, false);
-  assert.deepEqual(r.coverage.skipped.map((s) => [s.check, s.reason]).sort(), [['co-change', 'shallow'], ['hotspot', 'shallow']]);
+  assert.deepEqual(r.coverage.skipped.map((s) => [s.check, s.reason]), [['hotspot', 'shallow']]);
   for (const s of r.coverage.skipped) {
     assert.deepEqual(entryShape(s), ['check', 'message', 'reason']);
     assert.ok(s.message.includes('git fetch --deepen=502'), s.message);

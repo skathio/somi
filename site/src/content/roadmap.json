@@ -1,5 +1,5 @@
 {
-  "intro": "The first release in May 2026 had three workflows and human gates. 4.x grew to measure itself, and the measurements said most of the ceremony was pure cost. 5.0 keeps the parts that pay, with {commands} commands.",
+  "intro": "The first release in May 2026 had three workflows and human gates. 4.x grew to measure itself, and the measurements said most of the ceremony was pure cost. 5.0 kept the parts that pay, and 6.0 cuts what still did not, with {commands} commands.",
   "eras": [
     {
       "label": "Where it started",
@@ -95,7 +95,7 @@
       ]
     },
     {
-      "label": "Where it is now",
+      "label": "Your agent in charge",
       "summary": "Your agent stays in charge and SoMi advises. A quality gate and one reviewer, chosen from the real diff, replace the ceremony.",
       "entries": [
         {
@@ -167,6 +167,19 @@
           "covers": ["5.9.0"],
           "title": "History checks in shallow checkouts",
           "body": "`hotspot` and `co-change` run on a shallow checkout that holds their 1,000 commits, and `somi_quality` says which checks ran."
+        }
+      ]
+    },
+    {
+      "label": "Where it is now",
+      "summary": "The measurements cut the ceremony again: a staged workflow of few steps, a security review on the tier the diff needs, and a quality gate kept to the rules that catch real defects.",
+      "entries": [
+        {
+          "version": "6.0.0",
+          "label": "6.0",
+          "covers": ["6.0.0"],
+          "title": "A lean workflow and a gate that pays",
+          "body": "`/somi-deliver` plans, writes tests first, builds, checks and reviews once, and the gate drops 26 rules that failed good changes."
         }
       ]
     }
