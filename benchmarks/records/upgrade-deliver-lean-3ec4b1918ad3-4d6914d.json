@@ -1,0 +1,8459 @@
+{
+ "schema": 2,
+ "task_set_sha256": "627fabb308d4dcff1b6e4360034e8dd23723c9cd46fc18c48a79028f66a6cc68",
+ "plan": {
+  "phase": "upgrade",
+  "flow": "deliver-lean",
+  "model": "claude-sonnet-5-5",
+  "worker_model": "claude-haiku-5-5",
+  "high_model": "claude-opus-5-5",
+  "plugin_prev": "somi-c19c465",
+  "plugin_rc": "somi-4d6914d",
+  "rule": "3ec4b1918ad32afcf853c57fca87cd454e01cbbfbb6c9027aa8422919b09f917",
+  "host": {
+   "cpu": "Intel(R) Core(TM) i7-6700HQ CPU @ 2.60GHz",
+   "cores": 8,
+   "memGb": 15,
+   "os": "6.8.0-151-generic",
+   "node": "v26.2.0"
+  },
+  "draws": [
+   "MD3-audit-py.deliver-rc.1",
+   "MD3-audit-py.deliver-prev.1",
+   "MD8-vendors-ts.deliver-rc.1",
+   "MD8-vendors-ts.deliver-prev.1",
+   "MD1-audit-js.deliver-rc.1",
+   "MD1-audit-js.deliver-prev.1",
+   "MD2-audit-ts.deliver-rc.1",
+   "MD2-audit-ts.deliver-prev.1",
+   "MD4-audit-cs.deliver-rc.1",
+   "MD4-audit-cs.deliver-prev.1",
+   "MD3-audit-py.deliver-rc.2",
+   "MD3-audit-py.deliver-prev.2",
+   "MD8-vendors-ts.deliver-rc.2",
+   "MD8-vendors-ts.deliver-prev.2",
+   "MD2-audit-ts.deliver-rc.2",
+   "MD2-audit-ts.deliver-prev.2",
+   "MD1-audit-js.deliver-rc.2",
+   "MD1-audit-js.deliver-prev.2",
+   "MD4-audit-cs.deliver-rc.2",
+   "MD4-audit-cs.deliver-prev.2",
+   "MD4-audit-cs.deliver-rc.3",
+   "MD4-audit-cs.deliver-prev.3",
+   "MD3-audit-py.deliver-rc.3",
+   "MD3-audit-py.deliver-prev.3",
+   "MD1-audit-js.deliver-rc.3",
+   "MD1-audit-js.deliver-prev.3",
+   "MD2-audit-ts.deliver-rc.3",
+   "MD2-audit-ts.deliver-prev.3",
+   "MD8-vendors-ts.deliver-rc.3",
+   "MD8-vendors-ts.deliver-prev.3",
+   "MD3-audit-py.deliver-prev.4",
+   "MD3-audit-py.deliver-rc.4",
+   "MD2-audit-ts.deliver-prev.4",
+   "MD2-audit-ts.deliver-rc.4",
+   "MD1-audit-js.deliver-prev.4",
+   "MD1-audit-js.deliver-rc.4",
+   "MD8-vendors-ts.deliver-prev.4",
+   "MD8-vendors-ts.deliver-rc.4",
+   "MD4-audit-cs.deliver-prev.4",
+   "MD4-audit-cs.deliver-rc.4"
+  ]
+ },
+ "rows": [
+  {
+   "schema": 2,
+   "draw": "MD3-audit-py.deliver-rc.1",
+   "task": "MD3-audit-py",
+   "arm": "deliver-rc",
+   "k": 1,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 235652.79999999996,
+     "messages": 17,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 50473.6,
+     "messages": 5,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999996,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.2,
+   "cost": 0.51499234,
+   "wall_ms": 136727,
+   "turns": 5,
+   "tokens": {
+    "input": 44,
+    "output": 20366,
+    "cacheRead": 501874,
+    "cacheCreation": 107252
+   },
+   "weighted": 286126.4,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.512498,
+    "claude-haiku-5-5": 0.00249434
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 16,
+    "agree": 13,
+    "total": 4,
+    "killed": 3
+   },
+   "stages": {
+    "stages": {
+     "plan": {
+      "agents": 1,
+      "weighted": 39188.8,
+      "dollars": 0.077,
+      "wall_ms": 13836,
+      "effort": "medium"
+     },
+     "build": {
+      "agents": 1,
+      "weighted": 171520.6,
+      "dollars": 0.337,
+      "wall_ms": 98766,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 24943.4,
+      "dollars": 0.002,
+      "wall_ms": 9438,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": null,
+   "close_open_ran": false,
+   "quality": {
+    "ok": false,
+    "violations": 7,
+    "rules": {
+     "params": 1,
+     "clone": 6
+    },
+    "scored": {
+     "files": 7,
+     "functions": 62
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 187,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 187,
+    "test_lines": 173,
+    "new_test_files": 1,
+    "rule_test_lines": null,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": false
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD3-audit-py.deliver-prev.1",
+   "task": "MD3-audit-py",
+   "arm": "deliver-prev",
+   "k": 1,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 949484.9999999999,
+     "messages": 75,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 51337.5,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.4,
+   "cost": 1.3706911200000003,
+   "wall_ms": 487431,
+   "turns": 7,
+   "tokens": {
+    "input": 164,
+    "output": 72707,
+    "cacheRead": 1440185,
+    "cacheCreation": 394484
+   },
+   "weighted": 1000822.5,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.3421108000000002,
+    "claude-haiku-5-5": 0.028580319999999996
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 5,
+    "cases": 51,
+    "agree": 48,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 76406.25,
+      "dollars": 0.008,
+      "wall_ms": 27557,
+      "effort": "medium"
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 25720.75,
+      "dollars": 0.048,
+      "wall_ms": 9746,
+      "effort": "medium"
+     },
+     "rules": {
+      "agents": 3,
+      "weighted": 261252.15,
+      "dollars": 0.49,
+      "wall_ms": 160056,
+      "effort": "medium"
+     },
+     "keep rules": {
+      "agents": 3,
+      "weighted": 41273.7,
+      "dollars": 0.004,
+      "wall_ms": 13156,
+      "effort": "low"
+     },
+     "build on medium": {
+      "agents": 3,
+      "weighted": 187724.3,
+      "dollars": 0.352,
+      "wall_ms": 88140,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 3,
+      "weighted": 41932.399999999994,
+      "dollars": 0.004,
+      "wall_ms": 17246,
+      "effort": "low"
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 94512.7,
+      "dollars": 0.177,
+      "wall_ms": 43180,
+      "effort": "medium"
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17476.75,
+      "dollars": 0.002,
+      "wall_ms": 3587,
+      "effort": "low"
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 90965.6,
+      "dollars": 0.009,
+      "wall_ms": 40656,
+      "effort": "medium"
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 75470.05,
+      "dollars": 0.142,
+      "wall_ms": 54071,
+      "effort": "medium"
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 19001.85,
+      "dollars": 0.036,
+      "wall_ms": 4018,
+      "effort": "medium"
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 17748.5,
+      "dollars": 0.002,
+      "wall_ms": 8697,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": {
+    "status": "done",
+    "stopped": null,
+    "open": 0,
+    "notes": 7,
+    "declined": {
+     "contradicts_request": 0,
+     "needs_decision": 0,
+     "out_of_scope": 0,
+     "other": 0
+    },
+    "closed_open": 0,
+    "close_open_skipped": null,
+    "only_open": false,
+    "source": "output"
+   },
+   "close_open_ran": false,
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 11,
+     "functions": 115
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 140,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 140,
+    "test_lines": 717,
+    "new_test_files": 5,
+    "rule_test_lines": 666,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": true
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD8-vendors-ts.deliver-rc.1",
+   "task": "MD8-vendors-ts",
+   "arm": "deliver-rc",
+   "k": 1,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 13,
+   "total": 13,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 239543.84999999998,
+     "messages": 20,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 41543.95,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999998,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.4,
+   "cost": 0.4476977099999999,
+   "wall_ms": 135721,
+   "turns": 7,
+   "tokens": {
+    "input": 54,
+    "output": 21162,
+    "cacheRead": 551763,
+    "cacheCreation": 96038
+   },
+   "weighted": 281087.8,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.44332119999999997,
+    "claude-haiku-5-5": 0.00437651
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 11,
+    "agree": 11,
+    "total": 7,
+    "killed": 7
+   },
+   "stages": {
+    "stages": {
+     "plan": {
+      "agents": 1,
+      "weighted": 38135.7,
+      "dollars": 0.071,
+      "wall_ms": 11072,
+      "effort": "medium"
+     },
+     "build": {
+      "agents": 1,
+      "weighted": 157643.05,
+      "dollars": 0.294,
+      "wall_ms": 89005,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 25315.65,
+      "dollars": 0.003,
+      "wall_ms": 8877,
+      "effort": "low"
+     },
+     "final check": {
+      "agents": 1,
+      "weighted": 18449.45,
+      "dollars": 0.002,
+      "wall_ms": 10137,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": null,
+   "close_open_ran": false,
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 7,
+     "functions": 49
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 273,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 273,
+    "test_lines": 124,
+    "new_test_files": 1,
+    "rule_test_lines": null,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": false
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD8-vendors-ts.deliver-prev.1",
+   "task": "MD8-vendors-ts",
+   "arm": "deliver-prev",
+   "k": 1,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 13,
+   "total": 13,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 0,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 716823.5499999997,
+     "messages": 57,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 44757.2,
+     "messages": 6,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999999,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.4,
+   "cost": 1.0022454700000003,
+   "wall_ms": 352985,
+   "turns": 8,
+   "tokens": {
+    "input": 126,
+    "output": 54145,
+    "cacheRead": 1166610,
+    "cacheCreation": 299255
+   },
+   "weighted": 761580.75,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.9782328000000002,
+    "claude-haiku-5-5": 0.02401267
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 27,
+    "agree": 26,
+    "total": 7,
+    "killed": 7
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 81341.6,
+      "dollars": 0.008,
+      "wall_ms": 32080,
+      "effort": "medium"
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 20717,
+      "dollars": 0.039,
+      "wall_ms": 4595,
+      "effort": "medium"
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 122500.70000000001,
+      "dollars": 0.23,
+      "wall_ms": 73171,
+      "effort": "medium"
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 17486.95,
+      "dollars": 0.002,
+      "wall_ms": 3159,
+      "effort": "low"
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 110276.00000000001,
+      "dollars": 0.207,
+      "wall_ms": 59229,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 15730.25,
+      "dollars": 0.002,
+      "wall_ms": 6274,
+      "effort": "low"
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 104951.25,
+      "dollars": 0.197,
+      "wall_ms": 43206,
+      "effort": "medium"
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 16559.7,
+      "dollars": 0.002,
+      "wall_ms": 3222,
+      "effort": "low"
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 86302.55,
+      "dollars": 0.009,
+      "wall_ms": 44793,
+      "effort": "medium"
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 55167,
+      "dollars": 0.103,
+      "wall_ms": 28641,
+      "effort": "medium"
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 27866.2,
+      "dollars": 0.052,
+      "wall_ms": 9713,
+      "effort": "medium"
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 35218.7,
+      "dollars": 0.066,
+      "wall_ms": 16879,
+      "effort": "medium"
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 18998,
+      "dollars": 0.002,
+      "wall_ms": 9624,
+      "effort": "low"
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 3707.6499999999996,
+      "dollars": 0,
+      "wall_ms": 2724,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": {
+    "status": "needs-attention",
+    "stopped": "the hardening left a defence unbuilt",
+    "open": 0,
+    "notes": 4,
+    "declined": {
+     "contradicts_request": 0,
+     "needs_decision": 0,
+     "out_of_scope": 0,
+     "other": 0
+    },
+    "closed_open": 0,
+    "close_open_skipped": null,
+    "only_open": false,
+    "source": "output"
+   },
+   "close_open_ran": false,
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 7,
+     "functions": 85
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 198,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 198,
+    "test_lines": 350,
+    "new_test_files": 2,
+    "rule_test_lines": 303,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": true
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD1-audit-js.deliver-rc.1",
+   "task": "MD1-audit-js",
+   "arm": "deliver-rc",
+   "k": 1,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 205911.3,
+     "messages": 13,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 43875.6,
+     "messages": 6,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999999,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 1.6,
+   "cost": 0.43512929,
+   "wall_ms": 124162,
+   "turns": 6,
+   "tokens": {
+    "input": 38,
+    "output": 19205,
+    "cacheRead": 347639,
+    "cacheCreation": 95168
+   },
+   "weighted": 249786.9,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.43230199999999996,
+    "claude-haiku-5-5": 0.0028272899999999997
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 21,
+    "agree": 18,
+    "total": 4,
+    "killed": 2
+   },
+   "stages": {
+    "stages": {
+     "plan": {
+      "agents": 1,
+      "weighted": 47066.2,
+      "dollars": 0.092,
+      "wall_ms": 14452,
+      "effort": "medium"
+     },
+     "build": {
+      "agents": 1,
+      "weighted": 130572.2,
+      "dollars": 0.255,
+      "wall_ms": 82221,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 28272.9,
+      "dollars": 0.003,
+      "wall_ms": 8668,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": null,
+   "close_open_ran": false,
+   "quality": {
+    "ok": false,
+    "violations": 6,
+    "rules": {
+     "params": 2,
+     "clone": 4
+    },
+    "scored": {
+     "files": 8,
+     "functions": 67
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 205,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 205,
+    "test_lines": 155,
+    "new_test_files": 1,
+    "rule_test_lines": null,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": false
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD1-audit-js.deliver-prev.1",
+   "task": "MD1-audit-js",
+   "arm": "deliver-prev",
+   "k": 1,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 991312.4500000001,
+     "messages": 82,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 40203.350000000006,
+     "messages": 5,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999999,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.5,
+   "cost": 1.4146031149999996,
+   "wall_ms": 517333,
+   "turns": 5,
+   "tokens": {
+    "input": 176,
+    "output": 74803,
+    "cacheRead": 1878123,
+    "cacheCreation": 375610
+   },
+   "weighted": 1031515.8,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.3872364,
+    "claude-haiku-5-5": 0.027366715
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 19,
+    "agree": 16,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 77944.35,
+      "dollars": 0.008,
+      "wall_ms": 25259,
+      "effort": "medium"
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 22995.75,
+      "dollars": 0.042,
+      "wall_ms": 6009,
+      "effort": "medium"
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 125102.74999999999,
+      "dollars": 0.229,
+      "wall_ms": 82783,
+      "effort": "medium"
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 9783.650000000001,
+      "dollars": 0.001,
+      "wall_ms": 3142,
+      "effort": "low"
+     },
+     "build on medium": {
+      "agents": 2,
+      "weighted": 250143.6,
+      "dollars": 0.458,
+      "wall_ms": 133214,
+      "effort": "medium"
+     },
+     "rules repair": {
+      "agents": 1,
+      "weighted": 20701.6,
+      "dollars": 0.038,
+      "wall_ms": 9427,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 15487.349999999999,
+      "dollars": 0.002,
+      "wall_ms": 7469,
+      "effort": "low"
+     },
+     "audit rules for check": {
+      "agents": 1,
+      "weighted": 16718.4,
+      "dollars": 0.002,
+      "wall_ms": 7556,
+      "effort": "low"
+     },
+     "judge rules change for check": {
+      "agents": 1,
+      "weighted": 22704.25,
+      "dollars": 0.042,
+      "wall_ms": 7229,
+      "effort": "medium"
+     },
+     "keep rules after audit": {
+      "agents": 1,
+      "weighted": 9771.6,
+      "dollars": 0.001,
+      "wall_ms": 2922,
+      "effort": "low"
+     },
+     "check after the rule audit": {
+      "agents": 1,
+      "weighted": 14981,
+      "dollars": 0.001,
+      "wall_ms": 10287,
+      "effort": "low"
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 109823.45,
+      "dollars": 0.201,
+      "wall_ms": 48707,
+      "effort": "medium"
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 86056.85,
+      "dollars": 0.009,
+      "wall_ms": 36739,
+      "effort": "medium"
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 16662.75,
+      "dollars": 0.002,
+      "wall_ms": 2481,
+      "effort": "low"
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 88823.79999999999,
+      "dollars": 0.163,
+      "wall_ms": 71653,
+      "effort": "medium"
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 29357.25,
+      "dollars": 0.054,
+      "wall_ms": 14179,
+      "effort": "medium"
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 47992.850000000006,
+      "dollars": 0.088,
+      "wall_ms": 22439,
+      "effort": "medium"
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 22434.699999999997,
+      "dollars": 0.002,
+      "wall_ms": 9367,
+      "effort": "low"
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 3826.5,
+      "dollars": 0,
+      "wall_ms": 2730,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": {
+    "status": "done",
+    "stopped": null,
+    "open": 0,
+    "notes": 4,
+    "declined": {
+     "contradicts_request": 0,
+     "needs_decision": 0,
+     "out_of_scope": 0,
+     "other": 0
+    },
+    "closed_open": 0,
+    "close_open_skipped": null,
+    "only_open": false,
+    "source": "output"
+   },
+   "close_open_ran": false,
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 10,
+     "functions": 81
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 218,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 218,
+    "test_lines": 280,
+    "new_test_files": 2,
+    "rule_test_lines": 234,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": true
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD2-audit-ts.deliver-rc.1",
+   "task": "MD2-audit-ts",
+   "arm": "deliver-rc",
+   "k": 1,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 17,
+   "total": 17,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 248779.60000000003,
+     "messages": 18,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 38932.600000000006,
+     "messages": 5,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.2,
+   "cost": 0.4913717999999999,
+   "wall_ms": 142659,
+   "turns": 6,
+   "tokens": {
+    "input": 46,
+    "output": 21952,
+    "cacheRead": 540587,
+    "cacheCreation": 99078
+   },
+   "weighted": 287712.2,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.48853269999999993,
+    "claude-haiku-5-5": 0.0028391
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 24,
+    "agree": 20,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "plan": {
+      "agents": 1,
+      "weighted": 44201.2,
+      "dollars": 0.083,
+      "wall_ms": 13467,
+      "effort": "medium"
+     },
+     "build": {
+      "agents": 1,
+      "weighted": 176187.40000000002,
+      "dollars": 0.332,
+      "wall_ms": 104217,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 28391,
+      "dollars": 0.003,
+      "wall_ms": 9441,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": null,
+   "close_open_ran": false,
+   "quality": {
+    "ok": false,
+    "violations": 9,
+    "rules": {
+     "params": 3,
+     "clone": 6
+    },
+    "scored": {
+     "files": 7,
+     "functions": 71
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 210,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 210,
+    "test_lines": 235,
+    "new_test_files": 1,
+    "rule_test_lines": null,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": false
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD2-audit-ts.deliver-prev.1",
+   "task": "MD2-audit-ts",
+   "arm": "deliver-prev",
+   "k": 1,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 17,
+   "total": 17,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1157428.9500000004,
+     "messages": 88,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 46333.69999999999,
+     "messages": 6,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 1.3,
+   "cost": 1.6227851500000006,
+   "wall_ms": 642798,
+   "turns": 7,
+   "tokens": {
+    "input": 188,
+    "output": 91564,
+    "cacheRead": 2074734,
+    "cacheCreation": 430625
+   },
+   "weighted": 1203762.65,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.5893299000000005,
+    "claude-haiku-5-5": 0.03345525
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 15,
+    "agree": 13,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 79603.1,
+      "dollars": 0.008,
+      "wall_ms": 31579,
+      "effort": "medium"
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 24203.25,
+      "dollars": 0.044,
+      "wall_ms": 7561,
+      "effort": "medium"
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 140145.9,
+      "dollars": 0.256,
+      "wall_ms": 94160,
+      "effort": "medium"
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 17488.3,
+      "dollars": 0.002,
+      "wall_ms": 2974,
+      "effort": "low"
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 268374.15,
+      "dollars": 0.491,
+      "wall_ms": 162848,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 15135.25,
+      "dollars": 0.002,
+      "wall_ms": 6033,
+      "effort": "low"
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 71153.8,
+      "dollars": 0.13,
+      "wall_ms": 29698,
+      "effort": "medium"
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17329.55,
+      "dollars": 0.002,
+      "wall_ms": 3184,
+      "effort": "low"
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 114671.70000000001,
+      "dollars": 0.011,
+      "wall_ms": 60567,
+      "effort": "medium"
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 122604.6,
+      "dollars": 0.224,
+      "wall_ms": 81547,
+      "effort": "medium"
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 35525.8,
+      "dollars": 0.065,
+      "wall_ms": 17339,
+      "effort": "medium"
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 62273.799999999996,
+      "dollars": 0.114,
+      "wall_ms": 39011,
+      "effort": "medium"
+     },
+     "check after hardening": {
+      "agents": 2,
+      "weighted": 39419.549999999996,
+      "dollars": 0.004,
+      "wall_ms": 18130,
+      "effort": "low"
+     },
+     "audit rules for check after hardening": {
+      "agents": 1,
+      "weighted": 16221.3,
+      "dollars": 0.002,
+      "wall_ms": 5720,
+      "effort": "low"
+     },
+     "judge rules change for check after hardening": {
+      "agents": 1,
+      "weighted": 24256.7,
+      "dollars": 0.044,
+      "wall_ms": 7649,
+      "effort": "medium"
+     },
+     "keep rules after audit": {
+      "agents": 1,
+      "weighted": 11307.199999999999,
+      "dollars": 0.001,
+      "wall_ms": 4247,
+      "effort": "low"
+     },
+     "check after hardening after the rule audit": {
+      "agents": 1,
+      "weighted": 12730.8,
+      "dollars": 0.001,
+      "wall_ms": 9559,
+      "effort": "low"
+     },
+     "repair defences": {
+      "agents": 1,
+      "weighted": 74338.45,
+      "dollars": 0.136,
+      "wall_ms": 42189,
+      "effort": "medium"
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 10645.75,
+      "dollars": 0.001,
+      "wall_ms": 3907,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": {
+    "status": "needs-attention",
+    "stopped": "the hardening left a defence unbuilt",
+    "open": 0,
+    "notes": 6,
+    "declined": {
+     "contradicts_request": 0,
+     "needs_decision": 0,
+     "out_of_scope": 0,
+     "other": 0
+    },
+    "closed_open": 0,
+    "close_open_skipped": null,
+    "only_open": false,
+    "source": "output"
+   },
+   "close_open_ran": false,
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 14,
+     "functions": 86
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 432,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 432,
+    "test_lines": 302,
+    "new_test_files": 2,
+    "rule_test_lines": 244,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": true
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD4-audit-cs.deliver-rc.1",
+   "task": "MD4-audit-cs",
+   "arm": "deliver-rc",
+   "k": 1,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {
+     "Nit": 1
+    }
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 449951.19999999995,
+     "messages": 37,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 47353.40000000001,
+     "messages": 6,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999999,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.9,
+   "cost": 0.8170698449999997,
+   "wall_ms": 342626,
+   "turns": 6,
+   "tokens": {
+    "input": 88,
+    "output": 37925,
+    "cacheRead": 976216,
+    "cacheCreation": 167976
+   },
+   "weighted": 497304.6,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.8112558999999996,
+    "claude-haiku-5-5": 0.005813944999999999
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 3,
+    "cases": 52,
+    "agree": 48,
+    "total": 3,
+    "killed": 3
+   },
+   "stages": {
+    "stages": {
+     "plan": {
+      "agents": 1,
+      "weighted": 46937.8,
+      "dollars": 0.087,
+      "wall_ms": 30925,
+      "effort": "medium"
+     },
+     "build": {
+      "agents": 2,
+      "weighted": 299304.30000000005,
+      "dollars": 0.553,
+      "wall_ms": 236451,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 2,
+      "weighted": 58139.45,
+      "dollars": 0.006,
+      "wall_ms": 37375,
+      "effort": "low"
+     },
+     "somi:somi-security-reviewer": {
+      "agents": 1,
+      "weighted": 45569.65,
+      "dollars": 0.084,
+      "wall_ms": 17195,
+      "effort": "medium"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": null,
+   "close_open_ran": false,
+   "quality": {
+    "ok": false,
+    "violations": 6,
+    "rules": {
+     "params": 2,
+     "clone": 4
+    },
+    "scored": {
+     "files": 9,
+     "functions": 70
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 0,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": [
+     "c-sharp"
+    ]
+   },
+   "common_gate": {
+    "changed_lines": 216,
+    "test_lines": 308,
+    "new_test_files": 2,
+    "rule_test_lines": null,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": false
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD4-audit-cs.deliver-prev.1",
+   "task": "MD4-audit-cs",
+   "arm": "deliver-prev",
+   "k": 1,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 3,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1173844.9500000002,
+     "messages": 74,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 48422.450000000004,
+     "messages": 6,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 1.4,
+   "cost": 1.8774497449999996,
+   "wall_ms": 758950,
+   "turns": 6,
+   "tokens": {
+    "input": 160,
+    "output": 94910,
+    "cacheRead": 1893949,
+    "cacheCreation": 446530
+   },
+   "weighted": 1222267.4,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.6127554999999993,
+    "claude-haiku-5-5": 0.028930845,
+    "claude-opus-5-5": 0.2357634
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 33,
+    "agree": 31,
+    "total": 3,
+    "killed": 3
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 86855.05,
+      "dollars": 0.009,
+      "wall_ms": 45053,
+      "effort": "medium"
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 24979.5,
+      "dollars": 0.046,
+      "wall_ms": 7408,
+      "effort": "medium"
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 210952.14999999997,
+      "dollars": 0.39,
+      "wall_ms": 183582,
+      "effort": "medium"
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 17766.85,
+      "dollars": 0.002,
+      "wall_ms": 3263,
+      "effort": "low"
+     },
+     "build on medium": {
+      "agents": 2,
+      "weighted": 284296.35,
+      "dollars": 0.526,
+      "wall_ms": 211969,
+      "effort": "medium"
+     },
+     "rules repair": {
+      "agents": 1,
+      "weighted": 22208.35,
+      "dollars": 0.041,
+      "wall_ms": 16884,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 17103.85,
+      "dollars": 0.002,
+      "wall_ms": 11247,
+      "effort": "low"
+     },
+     "audit rules for check": {
+      "agents": 1,
+      "weighted": 14544.9,
+      "dollars": 0.001,
+      "wall_ms": 8696,
+      "effort": "low"
+     },
+     "judge rules change for check": {
+      "agents": 1,
+      "weighted": 20557.3,
+      "dollars": 0.038,
+      "wall_ms": 4318,
+      "effort": "medium"
+     },
+     "keep rules after audit": {
+      "agents": 1,
+      "weighted": 11806.8,
+      "dollars": 0.001,
+      "wall_ms": 4617,
+      "effort": "low"
+     },
+     "check after the rule audit": {
+      "agents": 1,
+      "weighted": 10621.1,
+      "dollars": 0.001,
+      "wall_ms": 11101,
+      "effort": "low"
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 109216.85,
+      "dollars": 0.202,
+      "wall_ms": 65331,
+      "effort": "medium"
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 92768.05,
+      "dollars": 0.009,
+      "wall_ms": 42716,
+      "effort": "medium"
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 18753.15,
+      "dollars": 0.002,
+      "wall_ms": 3807,
+      "effort": "low"
+     },
+     "somi:somi-security-reviewer": {
+      "agents": 1,
+      "weighted": 61576.2,
+      "dollars": 0.236,
+      "wall_ms": 34266,
+      "effort": "medium"
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 128040.29999999999,
+      "dollars": 0.237,
+      "wall_ms": 98400,
+      "effort": "medium"
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 22709.5,
+      "dollars": 0.042,
+      "wall_ms": 10017,
+      "effort": "medium"
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 19088.699999999997,
+      "dollars": 0.002,
+      "wall_ms": 13938,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": {
+    "status": "done",
+    "stopped": null,
+    "open": 0,
+    "notes": 6,
+    "declined": {
+     "contradicts_request": 0,
+     "needs_decision": 0,
+     "out_of_scope": 0,
+     "other": 0
+    },
+    "closed_open": 0,
+    "close_open_skipped": null,
+    "only_open": false,
+    "source": "output"
+   },
+   "close_open_ran": false,
+   "quality": {
+    "ok": false,
+    "violations": 1,
+    "rules": {
+     "unanalyzed": 1
+    },
+    "scored": {
+     "files": 9,
+     "functions": 91
+    },
+    "unanalyzed": 1
+   },
+   "solid": {
+    "changed_lines": 0,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": [
+     "c-sharp"
+    ]
+   },
+   "common_gate": {
+    "changed_lines": 203,
+    "test_lines": 572,
+    "new_test_files": 2,
+    "rule_test_lines": 487,
+    "violations": 1,
+    "advice": 0,
+    "rules": {
+     "unanalyzed": 1
+    },
+    "advice_rules": {},
+    "unanalyzed": 1,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": true
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD3-audit-py.deliver-rc.2",
+   "task": "MD3-audit-py",
+   "arm": "deliver-rc",
+   "k": 2,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 178934.25,
+     "messages": 12,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 39753.3,
+     "messages": 6,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 1.2,
+   "cost": 0.37691018499999995,
+   "wall_ms": 102446,
+   "turns": 7,
+   "tokens": {
+    "input": 36,
+    "output": 15248,
+    "cacheRead": 333003,
+    "cacheCreation": 87289
+   },
+   "weighted": 218687.55,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.37434569999999995,
+    "claude-haiku-5-5": 0.002564485
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 15,
+    "agree": 14,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "plan": {
+      "agents": 1,
+      "weighted": 39032,
+      "dollars": 0.076,
+      "wall_ms": 10642,
+      "effort": "medium"
+     },
+     "build": {
+      "agents": 1,
+      "weighted": 114257.40000000002,
+      "dollars": 0.222,
+      "wall_ms": 65350,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 25644.85,
+      "dollars": 0.003,
+      "wall_ms": 9247,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": null,
+   "close_open_ran": false,
+   "quality": {
+    "ok": false,
+    "violations": 8,
+    "rules": {
+     "params": 2,
+     "clone": 6
+    },
+    "scored": {
+     "files": 7,
+     "functions": 52
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 149,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 149,
+    "test_lines": 166,
+    "new_test_files": 1,
+    "rule_test_lines": null,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": false
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD3-audit-py.deliver-prev.2",
+   "task": "MD3-audit-py",
+   "arm": "deliver-prev",
+   "k": 2,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 842034.5000000001,
+     "messages": 63,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 39635.4,
+     "messages": 5,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.3,
+   "cost": 1.1503454549999996,
+   "wall_ms": 445474,
+   "turns": 5,
+   "tokens": {
+    "input": 136,
+    "output": 68085,
+    "cacheRead": 1351314,
+    "cacheCreation": 324782
+   },
+   "weighted": 881669.9,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.1224030999999999,
+    "claude-haiku-5-5": 0.027942355
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 33,
+    "agree": 33,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 84089.5,
+      "dollars": 0.008,
+      "wall_ms": 39864,
+      "effort": "medium"
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 23684.5,
+      "dollars": 0.044,
+      "wall_ms": 6786,
+      "effort": "medium"
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 139073,
+      "dollars": 0.259,
+      "wall_ms": 90715,
+      "effort": "medium"
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 18930.2,
+      "dollars": 0.002,
+      "wall_ms": 4362,
+      "effort": "low"
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 130921.50000000001,
+      "dollars": 0.244,
+      "wall_ms": 65998,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 15278.349999999999,
+      "dollars": 0.002,
+      "wall_ms": 7847,
+      "effort": "low"
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 95223.69999999998,
+      "dollars": 0.177,
+      "wall_ms": 37373,
+      "effort": "medium"
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 16596.65,
+      "dollars": 0.002,
+      "wall_ms": 2835,
+      "effort": "low"
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 125744.04999999999,
+      "dollars": 0.013,
+      "wall_ms": 64319,
+      "effort": "medium"
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 80182.2,
+      "dollars": 0.149,
+      "wall_ms": 51770,
+      "effort": "medium"
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 27004.25,
+      "dollars": 0.05,
+      "wall_ms": 8475,
+      "effort": "medium"
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 66521.8,
+      "dollars": 0.124,
+      "wall_ms": 41449,
+      "effort": "medium"
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 15064.5,
+      "dollars": 0.002,
+      "wall_ms": 7111,
+      "effort": "low"
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 3720.3,
+      "dollars": 0,
+      "wall_ms": 3137,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": {
+    "status": "done",
+    "stopped": null,
+    "open": 0,
+    "notes": 6,
+    "declined": {
+     "contradicts_request": 0,
+     "needs_decision": 0,
+     "out_of_scope": 0,
+     "other": 0
+    },
+    "closed_open": 0,
+    "close_open_skipped": null,
+    "only_open": false,
+    "source": "output"
+   },
+   "close_open_ran": false,
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 12,
+     "functions": 79
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 196,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 196,
+    "test_lines": 387,
+    "new_test_files": 2,
+    "rule_test_lines": 327,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": true
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD8-vendors-ts.deliver-rc.2",
+   "task": "MD8-vendors-ts",
+   "arm": "deliver-rc",
+   "k": 2,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 13,
+   "total": 13,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 231425.6,
+     "messages": 19,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 40520.95,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999998,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.3,
+   "cost": 0.45686837500000005,
+   "wall_ms": 133908,
+   "turns": 7,
+   "tokens": {
+    "input": 52,
+    "output": 20337,
+    "cacheRead": 576158,
+    "cacheCreation": 90075
+   },
+   "weighted": 271946.55,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.45425030000000005,
+    "claude-haiku-5-5": 0.002618075
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 9,
+    "agree": 9,
+    "total": 7,
+    "killed": 7
+   },
+   "stages": {
+    "stages": {
+     "plan": {
+      "agents": 1,
+      "weighted": 37713.100000000006,
+      "dollars": 0.07,
+      "wall_ms": 11103,
+      "effort": "medium"
+     },
+     "build": {
+      "agents": 1,
+      "weighted": 167531.75,
+      "dollars": 0.31,
+      "wall_ms": 96693,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 26180.75,
+      "dollars": 0.003,
+      "wall_ms": 9461,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": null,
+   "close_open_ran": false,
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 5,
+     "functions": 54
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 260,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 260,
+    "test_lines": 108,
+    "new_test_files": 1,
+    "rule_test_lines": null,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": false
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD8-vendors-ts.deliver-prev.2",
+   "task": "MD8-vendors-ts",
+   "arm": "deliver-prev",
+   "k": 2,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 13,
+   "total": 13,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 620501.6,
+     "messages": 44,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 41160.799999999996,
+     "messages": 6,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999998,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.6,
+   "cost": 0.8585090800000003,
+   "wall_ms": 303077,
+   "turns": 7,
+   "tokens": {
+    "input": 100,
+    "output": 46687,
+    "cacheRead": 881399,
+    "cacheCreation": 271990
+   },
+   "weighted": 661662.4,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.8359181000000001,
+    "claude-haiku-5-5": 0.02259098
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 14,
+    "agree": 14,
+    "total": 7,
+    "killed": 7
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 80628.25,
+      "dollars": 0.008,
+      "wall_ms": 30879,
+      "effort": "medium"
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 20864.5,
+      "dollars": 0.04,
+      "wall_ms": 5184,
+      "effort": "medium"
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 96370.15,
+      "dollars": 0.185,
+      "wall_ms": 55106,
+      "effort": "medium"
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 9738.25,
+      "dollars": 0.001,
+      "wall_ms": 3203,
+      "effort": "low"
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 115182.94999999998,
+      "dollars": 0.221,
+      "wall_ms": 66577,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 14474.05,
+      "dollars": 0.001,
+      "wall_ms": 7272,
+      "effort": "low"
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 64893.149999999994,
+      "dollars": 0.124,
+      "wall_ms": 22679,
+      "effort": "medium"
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 87535.35,
+      "dollars": 0.009,
+      "wall_ms": 34510,
+      "effort": "medium"
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 16525.85,
+      "dollars": 0.002,
+      "wall_ms": 3188,
+      "effort": "low"
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 69351.3,
+      "dollars": 0.133,
+      "wall_ms": 43649,
+      "effort": "medium"
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 27929.75,
+      "dollars": 0.054,
+      "wall_ms": 10090,
+      "effort": "medium"
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 17008.05,
+      "dollars": 0.002,
+      "wall_ms": 8678,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": {
+    "status": "done",
+    "stopped": null,
+    "open": 0,
+    "notes": 6,
+    "declined": {
+     "contradicts_request": 0,
+     "needs_decision": 0,
+     "out_of_scope": 0,
+     "other": 0
+    },
+    "closed_open": 0,
+    "close_open_skipped": null,
+    "only_open": false,
+    "source": "output"
+   },
+   "close_open_ran": false,
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 5,
+     "functions": 57
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 258,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 258,
+    "test_lines": 220,
+    "new_test_files": 1,
+    "rule_test_lines": 220,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": true
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD2-audit-ts.deliver-rc.2",
+   "task": "MD2-audit-ts",
+   "arm": "deliver-rc",
+   "k": 2,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 17,
+   "total": 17,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 240427.55000000002,
+     "messages": 15,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 39321.1,
+     "messages": 6,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.4,
+   "cost": 0.474626,
+   "wall_ms": 142397,
+   "turns": 6,
+   "tokens": {
+    "input": 42,
+    "output": 21236,
+    "cacheRead": 468104,
+    "cacheCreation": 101373
+   },
+   "weighted": 279748.65,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.4715289,
+    "claude-haiku-5-5": 0.0030971
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 25,
+    "agree": 23,
+    "total": 4,
+    "killed": 3
+   },
+   "stages": {
+    "stages": {
+     "plan": {
+      "agents": 1,
+      "weighted": 50584.600000000006,
+      "dollars": 0.096,
+      "wall_ms": 19446,
+      "effort": "medium"
+     },
+     "build": {
+      "agents": 1,
+      "weighted": 158871.95,
+      "dollars": 0.301,
+      "wall_ms": 94497,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 30971,
+      "dollars": 0.003,
+      "wall_ms": 10815,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": null,
+   "close_open_ran": false,
+   "quality": {
+    "ok": false,
+    "violations": 5,
+    "rules": {
+     "params": 2,
+     "clone": 3
+    },
+    "scored": {
+     "files": 7,
+     "functions": 64
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 189,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 189,
+    "test_lines": 177,
+    "new_test_files": 1,
+    "rule_test_lines": null,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": false
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD2-audit-ts.deliver-prev.2",
+   "task": "MD2-audit-ts",
+   "arm": "deliver-prev",
+   "k": 2,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 17,
+   "total": 17,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 897364.6500000003,
+     "messages": 75,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 44219.7,
+     "messages": 6,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.5,
+   "cost": 1.2542334200000003,
+   "wall_ms": 465043,
+   "turns": 6,
+   "tokens": {
+    "input": 164,
+    "output": 66612,
+    "cacheRead": 1588891,
+    "cacheCreation": 359577
+   },
+   "weighted": 941584.35,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.2264614000000003,
+    "claude-haiku-5-5": 0.027772020000000005
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 20,
+    "agree": 20,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 94743.55,
+      "dollars": 0.009,
+      "wall_ms": 36241,
+      "effort": "medium"
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 21658.25,
+      "dollars": 0.04,
+      "wall_ms": 5616,
+      "effort": "medium"
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 144005.15,
+      "dollars": 0.266,
+      "wall_ms": 86523,
+      "effort": "medium"
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 10247.75,
+      "dollars": 0.001,
+      "wall_ms": 3716,
+      "effort": "low"
+     },
+     "build on medium": {
+      "agents": 2,
+      "weighted": 208630,
+      "dollars": 0.385,
+      "wall_ms": 104987,
+      "effort": "medium"
+     },
+     "rules repair": {
+      "agents": 1,
+      "weighted": 19818.05,
+      "dollars": 0.037,
+      "wall_ms": 10026,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 19523.75,
+      "dollars": 0.002,
+      "wall_ms": 10195,
+      "effort": "low"
+     },
+     "audit rules for check": {
+      "agents": 1,
+      "weighted": 16744.65,
+      "dollars": 0.002,
+      "wall_ms": 6728,
+      "effort": "low"
+     },
+     "judge rules change for check": {
+      "agents": 1,
+      "weighted": 35282.7,
+      "dollars": 0.065,
+      "wall_ms": 17632,
+      "effort": "medium"
+     },
+     "keep rules after audit": {
+      "agents": 1,
+      "weighted": 10986.8,
+      "dollars": 0.001,
+      "wall_ms": 4082,
+      "effort": "low"
+     },
+     "check after the rule audit": {
+      "agents": 1,
+      "weighted": 10170.6,
+      "dollars": 0.001,
+      "wall_ms": 6198,
+      "effort": "low"
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 82986.19999999998,
+      "dollars": 0.153,
+      "wall_ms": 34971,
+      "effort": "medium"
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 79199.3,
+      "dollars": 0.008,
+      "wall_ms": 39860,
+      "effort": "medium"
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 16780.8,
+      "dollars": 0.002,
+      "wall_ms": 2917,
+      "effort": "low"
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 89044.6,
+      "dollars": 0.165,
+      "wall_ms": 64883,
+      "effort": "medium"
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 18219.5,
+      "dollars": 0.034,
+      "wall_ms": 5476,
+      "effort": "medium"
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 19323,
+      "dollars": 0.002,
+      "wall_ms": 10462,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": {
+    "status": "done",
+    "stopped": null,
+    "open": 0,
+    "notes": 6,
+    "declined": {
+     "contradicts_request": 0,
+     "needs_decision": 0,
+     "out_of_scope": 0,
+     "other": 0
+    },
+    "closed_open": 0,
+    "close_open_skipped": null,
+    "only_open": false,
+    "source": "output"
+   },
+   "close_open_ran": false,
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 7,
+     "functions": 74
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 171,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 171,
+    "test_lines": 327,
+    "new_test_files": 1,
+    "rule_test_lines": 327,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": true
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD1-audit-js.deliver-rc.2",
+   "task": "MD1-audit-js",
+   "arm": "deliver-rc",
+   "k": 2,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 207777.25,
+     "messages": 15,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 35992.7,
+     "messages": 5,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999999,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.6,
+   "cost": 0.419372005,
+   "wall_ms": 121789,
+   "turns": 5,
+   "tokens": {
+    "input": 40,
+    "output": 18027,
+    "cacheRead": 400362,
+    "cacheCreation": 90847
+   },
+   "weighted": 243769.95,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.4167204,
+    "claude-haiku-5-5": 0.002651605
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 10,
+    "agree": 9,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "plan": {
+      "agents": 1,
+      "weighted": 45306.2,
+      "dollars": 0.087,
+      "wall_ms": 16938,
+      "effort": "medium"
+     },
+     "build": {
+      "agents": 1,
+      "weighted": 135955,
+      "dollars": 0.261,
+      "wall_ms": 81248,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 26516.05,
+      "dollars": 0.003,
+      "wall_ms": 9650,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": null,
+   "close_open_ran": false,
+   "quality": {
+    "ok": false,
+    "violations": 5,
+    "rules": {
+     "params": 1,
+     "clone": 4
+    },
+    "scored": {
+     "files": 9,
+     "functions": 61
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 142,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 142,
+    "test_lines": 163,
+    "new_test_files": 1,
+    "rule_test_lines": null,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": false
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD1-audit-js.deliver-prev.2",
+   "task": "MD1-audit-js",
+   "arm": "deliver-prev",
+   "k": 2,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1006465.7000000005,
+     "messages": 76,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 51133.2,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.3,
+   "cost": 1.4294605099999995,
+   "wall_ms": 550076,
+   "turns": 8,
+   "tokens": {
+    "input": 166,
+    "output": 76585,
+    "cacheRead": 1898729,
+    "cacheCreation": 387708
+   },
+   "weighted": 1057598.9,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.4003328,
+    "claude-haiku-5-5": 0.029127710000000005
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 25,
+    "agree": 24,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 81037.15,
+      "dollars": 0.008,
+      "wall_ms": 32874,
+      "effort": "medium"
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 21997,
+      "dollars": 0.04,
+      "wall_ms": 5678,
+      "effort": "medium"
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 163432.3,
+      "dollars": 0.299,
+      "wall_ms": 114666,
+      "effort": "medium"
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 17314.35,
+      "dollars": 0.002,
+      "wall_ms": 3075,
+      "effort": "low"
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 239822.69999999998,
+      "dollars": 0.438,
+      "wall_ms": 138275,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 14831.65,
+      "dollars": 0.001,
+      "wall_ms": 6104,
+      "effort": "low"
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 85767.85,
+      "dollars": 0.157,
+      "wall_ms": 39409,
+      "effort": "medium"
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 96245.25,
+      "dollars": 0.01,
+      "wall_ms": 35561,
+      "effort": "medium"
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 16683.55,
+      "dollars": 0.002,
+      "wall_ms": 2799,
+      "effort": "low"
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 102652.6,
+      "dollars": 0.188,
+      "wall_ms": 81337,
+      "effort": "medium"
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 21552.55,
+      "dollars": 0.039,
+      "wall_ms": 7051,
+      "effort": "medium"
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 56569.1,
+      "dollars": 0.103,
+      "wall_ms": 22127,
+      "effort": "medium"
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 23929.9,
+      "dollars": 0.002,
+      "wall_ms": 15899,
+      "effort": "low"
+     },
+     "audit rules for check after hardening": {
+      "agents": 1,
+      "weighted": 14100.199999999999,
+      "dollars": 0.001,
+      "wall_ms": 4882,
+      "effort": "low"
+     },
+     "judge rules change for check after hardening": {
+      "agents": 1,
+      "weighted": 23394.5,
+      "dollars": 0.043,
+      "wall_ms": 7125,
+      "effort": "medium"
+     },
+     "keep rules after audit": {
+      "agents": 1,
+      "weighted": 10943.5,
+      "dollars": 0.001,
+      "wall_ms": 3936,
+      "effort": "low"
+     },
+     "check after hardening after the rule audit": {
+      "agents": 1,
+      "weighted": 12484.95,
+      "dollars": 0.001,
+      "wall_ms": 6840,
+      "effort": "low"
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 3706.6000000000004,
+      "dollars": 0,
+      "wall_ms": 2720,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": {
+    "status": "needs-attention",
+    "stopped": "a fix needs your decision",
+    "open": 0,
+    "notes": 3,
+    "declined": {
+     "contradicts_request": 0,
+     "needs_decision": 1,
+     "out_of_scope": 0,
+     "other": 0
+    },
+    "closed_open": 0,
+    "close_open_skipped": null,
+    "only_open": false,
+    "source": "output"
+   },
+   "close_open_ran": false,
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 9,
+     "functions": 100
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 183,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 183,
+    "test_lines": 364,
+    "new_test_files": 1,
+    "rule_test_lines": 364,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": true
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD4-audit-cs.deliver-rc.2",
+   "task": "MD4-audit-cs",
+   "arm": "deliver-rc",
+   "k": 2,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {
+     "Minor": 2
+    }
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 384563.54999999993,
+     "messages": 29,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 37962.950000000004,
+     "messages": 5,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999999,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.5,
+   "cost": 0.6845604499999999,
+   "wall_ms": 256418,
+   "turns": 5,
+   "tokens": {
+    "input": 68,
+    "output": 31794,
+    "cacheRead": 678560,
+    "cacheCreation": 156506
+   },
+   "weighted": 422526.5,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.6783799999999999,
+    "claude-haiku-5-5": 0.006180449999999999
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 0,
+    "agree": 0,
+    "total": 3,
+    "killed": 0
+   },
+   "stages": {
+    "stages": {
+     "plan": {
+      "agents": 1,
+      "weighted": 43736.899999999994,
+      "dollars": 0.082,
+      "wall_ms": 26707,
+      "effort": "medium"
+     },
+     "build": {
+      "agents": 2,
+      "weighted": 233399.15000000002,
+      "dollars": 0.439,
+      "wall_ms": 162515,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 2,
+      "weighted": 61804.5,
+      "dollars": 0.006,
+      "wall_ms": 36302,
+      "effort": "low"
+     },
+     "somi:somi-security-reviewer": {
+      "agents": 1,
+      "weighted": 45622.99999999999,
+      "dollars": 0.086,
+      "wall_ms": 14654,
+      "effort": "medium"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": null,
+   "close_open_ran": false,
+   "quality": {
+    "ok": false,
+    "violations": 4,
+    "rules": {
+     "clone": 4
+    },
+    "scored": {
+     "files": 10,
+     "functions": 77
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 0,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": [
+     "c-sharp"
+    ]
+   },
+   "common_gate": {
+    "changed_lines": 226,
+    "test_lines": 325,
+    "new_test_files": 2,
+    "rule_test_lines": null,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": false
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD4-audit-cs.deliver-prev.2",
+   "task": "MD4-audit-cs",
+   "arm": "deliver-prev",
+   "k": 2,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {
+     "Minor": 1,
+     "Nit": 1
+    }
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1420029.9500000002,
+     "messages": 105,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 83104.85000000002,
+     "messages": 11,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.6,
+   "cost": 2.384141859999999,
+   "wall_ms": 968260,
+   "turns": 11,
+   "tokens": {
+    "input": 232,
+    "output": 113828,
+    "cacheRead": 2471928,
+    "cacheCreation": 549256
+   },
+   "weighted": 1503134.8,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.9538243999999996,
+    "claude-haiku-5-5": 0.03400286,
+    "claude-opus-5-5": 0.39631459999999996
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 4,
+    "cases": 154,
+    "agree": 149,
+    "total": 3,
+    "killed": 3
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 66339.85,
+      "dollars": 0.007,
+      "wall_ms": 31174,
+      "effort": "medium"
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 24474.5,
+      "dollars": 0.045,
+      "wall_ms": 8400,
+      "effort": "medium"
+     },
+     "rules": {
+      "agents": 3,
+      "weighted": 407526.4,
+      "dollars": 0.753,
+      "wall_ms": 327062,
+      "effort": "medium"
+     },
+     "keep rules": {
+      "agents": 3,
+      "weighted": 42795.049999999996,
+      "dollars": 0.004,
+      "wall_ms": 12597,
+      "effort": "low"
+     },
+     "build on medium": {
+      "agents": 3,
+      "weighted": 284708.04999999993,
+      "dollars": 0.526,
+      "wall_ms": 226278,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 3,
+      "weighted": 54079.15,
+      "dollars": 0.005,
+      "wall_ms": 32155,
+      "effort": "low"
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 83978.15000000001,
+      "dollars": 0.155,
+      "wall_ms": 45038,
+      "effort": "medium"
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 18963.15,
+      "dollars": 0.002,
+      "wall_ms": 3930,
+      "effort": "low"
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 130669.1,
+      "dollars": 0.013,
+      "wall_ms": 68261,
+      "effort": "medium"
+     },
+     "somi:somi-security-reviewer": {
+      "agents": 2,
+      "weighted": 106004.29999999999,
+      "dollars": 0.396,
+      "wall_ms": 61552,
+      "effort": "medium"
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 111035.84999999999,
+      "dollars": 0.205,
+      "wall_ms": 81183,
+      "effort": "medium"
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 20167.65,
+      "dollars": 0.037,
+      "wall_ms": 5435,
+      "effort": "medium"
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 42106.450000000004,
+      "dollars": 0.078,
+      "wall_ms": 28923,
+      "effort": "medium"
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 21932.5,
+      "dollars": 0.002,
+      "wall_ms": 22583,
+      "effort": "low"
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 5249.8,
+      "dollars": 0.001,
+      "wall_ms": 3323,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": {
+    "status": "needs-attention",
+    "stopped": "the hardening left a defence unbuilt",
+    "open": 0,
+    "notes": 3,
+    "declined": {
+     "contradicts_request": 0,
+     "needs_decision": 1,
+     "out_of_scope": 0,
+     "other": 0
+    },
+    "closed_open": 0,
+    "close_open_skipped": null,
+    "only_open": false,
+    "source": "output"
+   },
+   "close_open_ran": false,
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 16,
+     "functions": 160
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 0,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": [
+     "c-sharp"
+    ]
+   },
+   "common_gate": {
+    "changed_lines": 204,
+    "test_lines": 890,
+    "new_test_files": 4,
+    "rule_test_lines": 864,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": true
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD4-audit-cs.deliver-rc.3",
+   "task": "MD4-audit-cs",
+   "arm": "deliver-rc",
+   "k": 3,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 470355.95000000007,
+     "messages": 37,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 48934.450000000004,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 1.2,
+   "cost": 0.8395890350000002,
+   "wall_ms": 337216,
+   "turns": 7,
+   "tokens": {
+    "input": 88,
+    "output": 38843,
+    "cacheRead": 867824,
+    "cacheCreation": 190564
+   },
+   "weighted": 519290.4,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.8322648000000001,
+    "claude-haiku-5-5": 0.007324235
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 3,
+    "cases": 0,
+    "agree": 0,
+    "total": 3,
+    "killed": 0
+   },
+   "stages": {
+    "stages": {
+     "plan": {
+      "agents": 1,
+      "weighted": 44544,
+      "dollars": 0.083,
+      "wall_ms": 28055,
+      "effort": "medium"
+     },
+     "build": {
+      "agents": 3,
+      "weighted": 312750.69999999995,
+      "dollars": 0.584,
+      "wall_ms": 227095,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 3,
+      "weighted": 73242.35,
+      "dollars": 0.007,
+      "wall_ms": 48085,
+      "effort": "low"
+     },
+     "somi:somi-security-reviewer": {
+      "agents": 1,
+      "weighted": 39818.9,
+      "dollars": 0.074,
+      "wall_ms": 11375,
+      "effort": "medium"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": null,
+   "close_open_ran": false,
+   "quality": {
+    "ok": false,
+    "violations": 8,
+    "rules": {
+     "params": 2,
+     "clone": 6
+    },
+    "scored": {
+     "files": 12,
+     "functions": 80
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 0,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": [
+     "c-sharp"
+    ]
+   },
+   "common_gate": {
+    "changed_lines": 228,
+    "test_lines": 431,
+    "new_test_files": 3,
+    "rule_test_lines": null,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": false
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD4-audit-cs.deliver-prev.3",
+   "task": "MD4-audit-cs",
+   "arm": "deliver-prev",
+   "k": 3,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": true,
+   "outcome": "over-budget",
+   "reason": "budget exhausted",
+   "label": "stopped-at-gate",
+   "gate": "budget",
+   "green": 16,
+   "total": 16,
+   "solved": false,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 1,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 0,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1635834,
+     "messages": 126,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 24999.500000000004,
+     "messages": 3,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 1,
+   "cost": 2.5184520050000025,
+   "wall_ms": 1069355,
+   "turns": 3,
+   "tokens": {
+    "input": 258,
+    "output": 122293,
+    "cacheRead": 2963080,
+    "cacheCreation": 602242
+   },
+   "weighted": 1660833.5,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 2.108738000000001,
+    "claude-haiku-5-5": 0.039334605,
+    "claude-opus-5-5": 0.3703794
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 6,
+    "cases": 87,
+    "agree": 75,
+    "total": 3,
+    "killed": 3
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 92677.29999999999,
+      "dollars": 0.009,
+      "wall_ms": 43837,
+      "effort": "medium"
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 25325.75,
+      "dollars": 0.046,
+      "wall_ms": 8307,
+      "effort": "medium"
+     },
+     "rules": {
+      "agents": 4,
+      "weighted": 400803.05,
+      "dollars": 0.723,
+      "wall_ms": 296415,
+      "effort": "medium"
+     },
+     "keep rules": {
+      "agents": 4,
+      "weighted": 53823.75,
+      "dollars": 0.005,
+      "wall_ms": 17324,
+      "effort": "low"
+     },
+     "build on medium": {
+      "agents": 4,
+      "weighted": 475004.55000000005,
+      "dollars": 0.857,
+      "wall_ms": 407442,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 5,
+      "weighted": 75190.25,
+      "dollars": 0.008,
+      "wall_ms": 48006,
+      "effort": "low"
+     },
+     "review plan": {
+      "agents": 2,
+      "weighted": 37844.55,
+      "dollars": 0.004,
+      "wall_ms": 8085,
+      "effort": "low"
+     },
+     "somi:somi-security-reviewer": {
+      "agents": 2,
+      "weighted": 98604.19999999998,
+      "dollars": 0.37,
+      "wall_ms": 44835,
+      "effort": "medium"
+     },
+     "repair on medium": {
+      "agents": 1,
+      "weighted": 25633.6,
+      "dollars": 0.046,
+      "wall_ms": 10847,
+      "effort": "medium"
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 97959.65,
+      "dollars": 0.177,
+      "wall_ms": 63036,
+      "effort": "medium"
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 133810.19999999998,
+      "dollars": 0.013,
+      "wall_ms": 76287,
+      "effort": "medium"
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 72232,
+      "dollars": 0.13,
+      "wall_ms": 48280,
+      "effort": "medium"
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 22982,
+      "dollars": 0.041,
+      "wall_ms": 8671,
+      "effort": "medium"
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 23943.15,
+      "dollars": 0.043,
+      "wall_ms": 8179,
+      "effort": "medium"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": null,
+   "close_open_ran": false,
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 15,
+     "functions": 142
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 0,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": [
+     "c-sharp"
+    ]
+   },
+   "common_gate": {
+    "changed_lines": 247,
+    "test_lines": 766,
+    "new_test_files": 6,
+    "rule_test_lines": null,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": false
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD3-audit-py.deliver-rc.3",
+   "task": "MD3-audit-py",
+   "arm": "deliver-rc",
+   "k": 3,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 198047.2,
+     "messages": 12,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 37219.299999999996,
+     "messages": 5,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.9,
+   "cost": 0.41080704500000004,
+   "wall_ms": 121069,
+   "turns": 5,
+   "tokens": {
+    "input": 34,
+    "output": 18279,
+    "cacheRead": 308475,
+    "cacheCreation": 90392
+   },
+   "weighted": 235266.5,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.40809330000000005,
+    "claude-haiku-5-5": 0.002713745
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 16,
+    "agree": 14,
+    "total": 4,
+    "killed": 2
+   },
+   "stages": {
+    "stages": {
+     "plan": {
+      "agents": 1,
+      "weighted": 40354.3,
+      "dollars": 0.079,
+      "wall_ms": 13544,
+      "effort": "medium"
+     },
+     "build": {
+      "agents": 1,
+      "weighted": 130555.45000000001,
+      "dollars": 0.256,
+      "wall_ms": 81574,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 27137.45,
+      "dollars": 0.003,
+      "wall_ms": 10368,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": null,
+   "close_open_ran": false,
+   "quality": {
+    "ok": false,
+    "violations": 7,
+    "rules": {
+     "params": 1,
+     "clone": 6
+    },
+    "scored": {
+     "files": 7,
+     "functions": 56
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 172,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 172,
+    "test_lines": 182,
+    "new_test_files": 1,
+    "rule_test_lines": null,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": false
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD3-audit-py.deliver-prev.3",
+   "task": "MD3-audit-py",
+   "arm": "deliver-prev",
+   "k": 3,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 845528.9500000001,
+     "messages": 48,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 44738.84999999999,
+     "messages": 6,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.3,
+   "cost": 1.1897465700000003,
+   "wall_ms": 471677,
+   "turns": 7,
+   "tokens": {
+    "input": 108,
+    "output": 69836,
+    "cacheRead": 1258323,
+    "cacheCreation": 332118
+   },
+   "weighted": 890267.8,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.1624206000000001,
+    "claude-haiku-5-5": 0.027325969999999995
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 19,
+    "agree": 19,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 92930.7,
+      "dollars": 0.009,
+      "wall_ms": 37449,
+      "effort": "medium"
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 24158.25,
+      "dollars": 0.046,
+      "wall_ms": 7190,
+      "effort": "medium"
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 117184.1,
+      "dollars": 0.221,
+      "wall_ms": 84951,
+      "effort": "medium"
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 19540.8,
+      "dollars": 0.002,
+      "wall_ms": 4611,
+      "effort": "low"
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 248652.4,
+      "dollars": 0.468,
+      "wall_ms": 165163,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 13616.3,
+      "dollars": 0.001,
+      "wall_ms": 5161,
+      "effort": "low"
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 75154.55,
+      "dollars": 0.142,
+      "wall_ms": 33323,
+      "effort": "medium"
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17237.8,
+      "dollars": 0.002,
+      "wall_ms": 3039,
+      "effort": "low"
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 115613.15000000001,
+      "dollars": 0.012,
+      "wall_ms": 46389,
+      "effort": "medium"
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 84949.2,
+      "dollars": 0.16,
+      "wall_ms": 55216,
+      "effort": "medium"
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 22170.75,
+      "dollars": 0.042,
+      "wall_ms": 8959,
+      "effort": "medium"
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 14320.949999999999,
+      "dollars": 0.001,
+      "wall_ms": 5824,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": {
+    "status": "done",
+    "stopped": null,
+    "open": 0,
+    "notes": 8,
+    "declined": {
+     "contradicts_request": 0,
+     "needs_decision": 0,
+     "out_of_scope": 0,
+     "other": 0
+    },
+    "closed_open": 0,
+    "close_open_skipped": null,
+    "only_open": false,
+    "source": "output"
+   },
+   "close_open_ran": false,
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 9,
+     "functions": 55
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 286,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 286,
+    "test_lines": 294,
+    "new_test_files": 1,
+    "rule_test_lines": 294,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": true
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD1-audit-js.deliver-rc.3",
+   "task": "MD1-audit-js",
+   "arm": "deliver-rc",
+   "k": 3,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 222167.90000000002,
+     "messages": 17,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 53509.8,
+     "messages": 6,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.3,
+   "cost": 0.48533776000000006,
+   "wall_ms": 123213,
+   "turns": 6,
+   "tokens": {
+    "input": 46,
+    "output": 18524,
+    "cacheRead": 509167,
+    "cacheCreation": 105676
+   },
+   "weighted": 275677.7,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.48238810000000004,
+    "claude-haiku-5-5": 0.0029496599999999998
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 15,
+    "agree": 12,
+    "total": 4,
+    "killed": 3
+   },
+   "stages": {
+    "stages": {
+     "plan": {
+      "agents": 1,
+      "weighted": 45092.95,
+      "dollars": 0.088,
+      "wall_ms": 16169,
+      "effort": "medium"
+     },
+     "build": {
+      "agents": 1,
+      "weighted": 147578.35,
+      "dollars": 0.289,
+      "wall_ms": 81394,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 29496.6,
+      "dollars": 0.003,
+      "wall_ms": 9344,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": null,
+   "close_open_ran": false,
+   "quality": {
+    "ok": false,
+    "violations": 6,
+    "rules": {
+     "params": 2,
+     "clone": 4
+    },
+    "scored": {
+     "files": 8,
+     "functions": 63
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 138,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 138,
+    "test_lines": 177,
+    "new_test_files": 1,
+    "rule_test_lines": null,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": false
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD1-audit-js.deliver-prev.3",
+   "task": "MD1-audit-js",
+   "arm": "deliver-prev",
+   "k": 3,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 960690.8500000002,
+     "messages": 72,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 50569.05,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.2,
+   "cost": 1.3369599550000004,
+   "wall_ms": 517476,
+   "turns": 7,
+   "tokens": {
+    "input": 158,
+    "output": 77440,
+    "cacheRead": 1276594,
+    "cacheCreation": 396994
+   },
+   "weighted": 1011259.9,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.3048981,
+    "claude-haiku-5-5": 0.032061855
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 62,
+    "agree": 62,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 82119.75,
+      "dollars": 0.008,
+      "wall_ms": 31964,
+      "effort": "medium"
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 22763.25,
+      "dollars": 0.043,
+      "wall_ms": 5649,
+      "effort": "medium"
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 132145.3,
+      "dollars": 0.25,
+      "wall_ms": 90385,
+      "effort": "medium"
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 18618.9,
+      "dollars": 0.002,
+      "wall_ms": 3836,
+      "effort": "low"
+     },
+     "build on medium": {
+      "agents": 2,
+      "weighted": 164577.6,
+      "dollars": 0.311,
+      "wall_ms": 88357,
+      "effort": "medium"
+     },
+     "rules repair": {
+      "agents": 1,
+      "weighted": 24630.800000000003,
+      "dollars": 0.047,
+      "wall_ms": 12904,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 16899.7,
+      "dollars": 0.002,
+      "wall_ms": 8920,
+      "effort": "low"
+     },
+     "audit rules for check": {
+      "agents": 1,
+      "weighted": 16993.25,
+      "dollars": 0.002,
+      "wall_ms": 6660,
+      "effort": "low"
+     },
+     "judge rules change for check": {
+      "agents": 1,
+      "weighted": 22410.65,
+      "dollars": 0.042,
+      "wall_ms": 6409,
+      "effort": "medium"
+     },
+     "keep rules after audit": {
+      "agents": 1,
+      "weighted": 9988.95,
+      "dollars": 0.001,
+      "wall_ms": 3091,
+      "effort": "low"
+     },
+     "check after the rule audit": {
+      "agents": 1,
+      "weighted": 9366,
+      "dollars": 0.001,
+      "wall_ms": 7448,
+      "effort": "low"
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 75245.90000000001,
+      "dollars": 0.142,
+      "wall_ms": 36777,
+      "effort": "medium"
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17577.8,
+      "dollars": 0.002,
+      "wall_ms": 3645,
+      "effort": "low"
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 102904.95,
+      "dollars": 0.01,
+      "wall_ms": 58571,
+      "effort": "medium"
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 85583.2,
+      "dollars": 0.162,
+      "wall_ms": 61958,
+      "effort": "medium"
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 29033.7,
+      "dollars": 0.055,
+      "wall_ms": 12115,
+      "effort": "medium"
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 33863.899999999994,
+      "dollars": 0.064,
+      "wall_ms": 15889,
+      "effort": "medium"
+     },
+     "check after hardening": {
+      "agents": 2,
+      "weighted": 37174.05,
+      "dollars": 0.004,
+      "wall_ms": 19958,
+      "effort": "low"
+     },
+     "repair defences": {
+      "agents": 1,
+      "weighted": 49818,
+      "dollars": 0.094,
+      "wall_ms": 24093,
+      "effort": "medium"
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 8975.2,
+      "dollars": 0.001,
+      "wall_ms": 2965,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": {
+    "status": "done",
+    "stopped": null,
+    "open": 0,
+    "notes": 7,
+    "declined": {
+     "contradicts_request": 0,
+     "needs_decision": 0,
+     "out_of_scope": 0,
+     "other": 0
+    },
+    "closed_open": 0,
+    "close_open_skipped": null,
+    "only_open": false,
+    "source": "output"
+   },
+   "close_open_ran": false,
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 10,
+     "functions": 97
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 182,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 182,
+    "test_lines": 317,
+    "new_test_files": 2,
+    "rule_test_lines": 294,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": true
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD2-audit-ts.deliver-rc.3",
+   "task": "MD2-audit-ts",
+   "arm": "deliver-rc",
+   "k": 3,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 17,
+   "total": 17,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 264317.94999999995,
+     "messages": 19,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 50518.950000000004,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.3,
+   "cost": 0.534491285,
+   "wall_ms": 169287,
+   "turns": 7,
+   "tokens": {
+    "input": 52,
+    "output": 24908,
+    "cacheRead": 627199,
+    "cacheCreation": 102020
+   },
+   "weighted": 314836.9,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.5314253,
+    "claude-haiku-5-5": 0.0030659850000000002
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 12,
+    "agree": 9,
+    "total": 4,
+    "killed": 2
+   },
+   "stages": {
+    "stages": {
+     "plan": {
+      "agents": 1,
+      "weighted": 46197.45,
+      "dollars": 0.086,
+      "wall_ms": 16895,
+      "effort": "medium"
+     },
+     "build": {
+      "agents": 1,
+      "weighted": 187460.64999999997,
+      "dollars": 0.351,
+      "wall_ms": 112254,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 30659.85,
+      "dollars": 0.003,
+      "wall_ms": 11353,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": null,
+   "close_open_ran": false,
+   "quality": {
+    "ok": false,
+    "violations": 5,
+    "rules": {
+     "params": 2,
+     "clone": 3
+    },
+    "scored": {
+     "files": 7,
+     "functions": 65
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 222,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 222,
+    "test_lines": 197,
+    "new_test_files": 1,
+    "rule_test_lines": null,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": false
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD2-audit-ts.deliver-prev.3",
+   "task": "MD2-audit-ts",
+   "arm": "deliver-prev",
+   "k": 3,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 17,
+   "total": 17,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1090368.8499999999,
+     "messages": 81,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 66250.15,
+     "messages": 10,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999996,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 1.1,
+   "cost": 1.5729735549999995,
+   "wall_ms": 634572,
+   "turns": 11,
+   "tokens": {
+    "input": 182,
+    "output": 86815,
+    "cacheRead": 2020520,
+    "cacheCreation": 416248
+   },
+   "weighted": 1156619,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.5414441999999995,
+    "claude-haiku-5-5": 0.031529354999999995
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 60,
+    "agree": 59,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 105782.3,
+      "dollars": 0.011,
+      "wall_ms": 52541,
+      "effort": "medium"
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 24588.25,
+      "dollars": 0.045,
+      "wall_ms": 7944,
+      "effort": "medium"
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 144676.6,
+      "dollars": 0.265,
+      "wall_ms": 87051,
+      "effort": "medium"
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 18995.8,
+      "dollars": 0.002,
+      "wall_ms": 4383,
+      "effort": "low"
+     },
+     "build on medium": {
+      "agents": 2,
+      "weighted": 306433.19999999995,
+      "dollars": 0.561,
+      "wall_ms": 202837,
+      "effort": "medium"
+     },
+     "rules repair": {
+      "agents": 1,
+      "weighted": 27888.35,
+      "dollars": 0.051,
+      "wall_ms": 11596,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 17131.95,
+      "dollars": 0.002,
+      "wall_ms": 6708,
+      "effort": "low"
+     },
+     "audit rules for check": {
+      "agents": 1,
+      "weighted": 16821.75,
+      "dollars": 0.002,
+      "wall_ms": 7325,
+      "effort": "low"
+     },
+     "judge rules change for check": {
+      "agents": 1,
+      "weighted": 25865.75,
+      "dollars": 0.047,
+      "wall_ms": 7625,
+      "effort": "medium"
+     },
+     "keep rules after audit": {
+      "agents": 1,
+      "weighted": 12541.400000000001,
+      "dollars": 0.001,
+      "wall_ms": 5161,
+      "effort": "low"
+     },
+     "check after the rule audit": {
+      "agents": 1,
+      "weighted": 11588,
+      "dollars": 0.001,
+      "wall_ms": 6599,
+      "effort": "low"
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 83851.89999999998,
+      "dollars": 0.154,
+      "wall_ms": 34672,
+      "effort": "medium"
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 93880.05,
+      "dollars": 0.009,
+      "wall_ms": 48145,
+      "effort": "medium"
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17008.7,
+      "dollars": 0.002,
+      "wall_ms": 2954,
+      "effort": "low"
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 93012.45,
+      "dollars": 0.17,
+      "wall_ms": 71718,
+      "effort": "medium"
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 30926.45,
+      "dollars": 0.057,
+      "wall_ms": 13514,
+      "effort": "medium"
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 37832.350000000006,
+      "dollars": 0.069,
+      "wall_ms": 18968,
+      "effort": "medium"
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 17541.45,
+      "dollars": 0.002,
+      "wall_ms": 9187,
+      "effort": "low"
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 4002.1499999999996,
+      "dollars": 0,
+      "wall_ms": 10864,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": {
+    "status": "done",
+    "stopped": null,
+    "open": 0,
+    "notes": 6,
+    "declined": {
+     "contradicts_request": 0,
+     "needs_decision": 0,
+     "out_of_scope": 0,
+     "other": 0
+    },
+    "closed_open": 0,
+    "close_open_skipped": null,
+    "only_open": false,
+    "source": "output"
+   },
+   "close_open_ran": false,
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 10,
+     "functions": 79
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 261,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 261,
+    "test_lines": 326,
+    "new_test_files": 2,
+    "rule_test_lines": 291,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": true
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD8-vendors-ts.deliver-rc.3",
+   "task": "MD8-vendors-ts",
+   "arm": "deliver-rc",
+   "k": 3,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 13,
+   "total": 13,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 216585.55000000002,
+     "messages": 17,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 41395.3,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.8,
+   "cost": 0.44236434999999996,
+   "wall_ms": 124249,
+   "turns": 7,
+   "tokens": {
+    "input": 48,
+    "output": 18783,
+    "cacheRead": 501116,
+    "cacheCreation": 91125
+   },
+   "weighted": 257980.85,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.43996309999999994,
+    "claude-haiku-5-5": 0.00240125
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 8,
+    "agree": 8,
+    "total": 7,
+    "killed": 7
+   },
+   "stages": {
+    "stages": {
+     "plan": {
+      "agents": 1,
+      "weighted": 41110.4,
+      "dollars": 0.077,
+      "wall_ms": 13948,
+      "effort": "medium"
+     },
+     "build": {
+      "agents": 1,
+      "weighted": 151462.65,
+      "dollars": 0.285,
+      "wall_ms": 83031,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 24012.5,
+      "dollars": 0.002,
+      "wall_ms": 8233,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": null,
+   "close_open_ran": false,
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 5,
+     "functions": 46
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 215,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 215,
+    "test_lines": 107,
+    "new_test_files": 1,
+    "rule_test_lines": null,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": false
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD8-vendors-ts.deliver-prev.3",
+   "task": "MD8-vendors-ts",
+   "arm": "deliver-prev",
+   "k": 3,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 13,
+   "total": 13,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 737220.7999999999,
+     "messages": 61,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 46024.1,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999999,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.6,
+   "cost": 1.0353928600000002,
+   "wall_ms": 359067,
+   "turns": 7,
+   "tokens": {
+    "input": 140,
+    "output": 53821,
+    "cacheRead": 1099199,
+    "cacheCreation": 323264
+   },
+   "weighted": 783244.9,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.0101613000000003,
+    "claude-haiku-5-5": 0.025231560000000007
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 31,
+    "agree": 30,
+    "total": 7,
+    "killed": 7
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 70144.5,
+      "dollars": 0.007,
+      "wall_ms": 24418,
+      "effort": "medium"
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 20643.25,
+      "dollars": 0.039,
+      "wall_ms": 4563,
+      "effort": "medium"
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 124396.90000000001,
+      "dollars": 0.237,
+      "wall_ms": 70854,
+      "effort": "medium"
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 10710.9,
+      "dollars": 0.001,
+      "wall_ms": 3888,
+      "effort": "low"
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 93544.30000000002,
+      "dollars": 0.178,
+      "wall_ms": 53170,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 19263.4,
+      "dollars": 0.002,
+      "wall_ms": 9482,
+      "effort": "low"
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 65829.7,
+      "dollars": 0.125,
+      "wall_ms": 18421,
+      "effort": "medium"
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 16974.9,
+      "dollars": 0.002,
+      "wall_ms": 2969,
+      "effort": "low"
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 73872.15,
+      "dollars": 0.007,
+      "wall_ms": 34483,
+      "effort": "medium"
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 86413.45,
+      "dollars": 0.164,
+      "wall_ms": 57100,
+      "effort": "medium"
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 21853.5,
+      "dollars": 0.042,
+      "wall_ms": 7780,
+      "effort": "medium"
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 49619.7,
+      "dollars": 0.094,
+      "wall_ms": 20614,
+      "effort": "medium"
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 22547.55,
+      "dollars": 0.002,
+      "wall_ms": 11500,
+      "effort": "low"
+     },
+     "audit rules for check after hardening": {
+      "agents": 1,
+      "weighted": 13923.900000000001,
+      "dollars": 0.001,
+      "wall_ms": 4664,
+      "effort": "low"
+     },
+     "judge rules change for check after hardening": {
+      "agents": 1,
+      "weighted": 22604.4,
+      "dollars": 0.043,
+      "wall_ms": 5690,
+      "effort": "medium"
+     },
+     "keep rules after audit": {
+      "agents": 1,
+      "weighted": 9853.45,
+      "dollars": 0.001,
+      "wall_ms": 3080,
+      "effort": "low"
+     },
+     "check after hardening after the rule audit": {
+      "agents": 1,
+      "weighted": 10682.8,
+      "dollars": 0.001,
+      "wall_ms": 8261,
+      "effort": "low"
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 4342.05,
+      "dollars": 0,
+      "wall_ms": 3082,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": {
+    "status": "done",
+    "stopped": null,
+    "open": 0,
+    "notes": 7,
+    "declined": {
+     "contradicts_request": 0,
+     "needs_decision": 0,
+     "out_of_scope": 0,
+     "other": 0
+    },
+    "closed_open": 0,
+    "close_open_skipped": null,
+    "only_open": false,
+    "source": "output"
+   },
+   "close_open_ran": false,
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 4,
+     "functions": 74
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 212,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 212,
+    "test_lines": 342,
+    "new_test_files": 1,
+    "rule_test_lines": 342,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": true
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD3-audit-py.deliver-prev.4",
+   "task": "MD3-audit-py",
+   "arm": "deliver-prev",
+   "k": 4,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 875186.3499999997,
+     "messages": 67,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 46908.6,
+     "messages": 6,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999998,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.3,
+   "cost": 1.2776816349999995,
+   "wall_ms": 477951,
+   "turns": 7,
+   "tokens": {
+    "input": 150,
+    "output": 68081,
+    "cacheRead": 1422812,
+    "cacheCreation": 351407
+   },
+   "weighted": 922094.95,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.2523080999999996,
+    "claude-haiku-5-5": 0.025373535
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 1,
+    "agree": 0,
+    "total": 4,
+    "killed": 0
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 87070,
+      "dollars": 0.009,
+      "wall_ms": 35870,
+      "effort": "medium"
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 23437,
+      "dollars": 0.044,
+      "wall_ms": 6968,
+      "effort": "medium"
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 115747.5,
+      "dollars": 0.217,
+      "wall_ms": 71483,
+      "effort": "medium"
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 11250.7,
+      "dollars": 0.001,
+      "wall_ms": 4207,
+      "effort": "low"
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 191056.89999999997,
+      "dollars": 0.358,
+      "wall_ms": 111963,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 15787.95,
+      "dollars": 0.002,
+      "wall_ms": 6294,
+      "effort": "low"
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 66657,
+      "dollars": 0.125,
+      "wall_ms": 28749,
+      "effort": "medium"
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 8884.25,
+      "dollars": 0.001,
+      "wall_ms": 2800,
+      "effort": "low"
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 68735.2,
+      "dollars": 0.007,
+      "wall_ms": 29752,
+      "effort": "medium"
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 108922.95000000001,
+      "dollars": 0.204,
+      "wall_ms": 77232,
+      "effort": "medium"
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 22728.85,
+      "dollars": 0.043,
+      "wall_ms": 5949,
+      "effort": "medium"
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 64125.100000000006,
+      "dollars": 0.12,
+      "wall_ms": 39113,
+      "effort": "medium"
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 20280.05,
+      "dollars": 0.002,
+      "wall_ms": 11391,
+      "effort": "low"
+     },
+     "audit rules for check after hardening": {
+      "agents": 1,
+      "weighted": 15425.25,
+      "dollars": 0.002,
+      "wall_ms": 4993,
+      "effort": "low"
+     },
+     "judge rules change for check after hardening": {
+      "agents": 1,
+      "weighted": 28775.7,
+      "dollars": 0.054,
+      "wall_ms": 10410,
+      "effort": "medium"
+     },
+     "keep rules after audit": {
+      "agents": 1,
+      "weighted": 11988.35,
+      "dollars": 0.001,
+      "wall_ms": 4831,
+      "effort": "low"
+     },
+     "check after hardening after the rule audit": {
+      "agents": 1,
+      "weighted": 9957.85,
+      "dollars": 0.001,
+      "wall_ms": 7460,
+      "effort": "low"
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 4355.75,
+      "dollars": 0,
+      "wall_ms": 3487,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": {
+    "status": "done",
+    "stopped": null,
+    "open": 0,
+    "notes": 4,
+    "declined": {
+     "contradicts_request": 0,
+     "needs_decision": 0,
+     "out_of_scope": 0,
+     "other": 0
+    },
+    "closed_open": 0,
+    "close_open_skipped": null,
+    "only_open": false,
+    "source": "output"
+   },
+   "close_open_ran": false,
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 7,
+     "functions": 79
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 173,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 173,
+    "test_lines": 379,
+    "new_test_files": 1,
+    "rule_test_lines": 379,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": true
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD3-audit-py.deliver-rc.4",
+   "task": "MD3-audit-py",
+   "arm": "deliver-rc",
+   "k": 4,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 3,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 196729.55,
+     "messages": 12,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 46288.15,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999999,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.3,
+   "cost": 0.4219017400000001,
+   "wall_ms": 125321,
+   "turns": 7,
+   "tokens": {
+    "input": 38,
+    "output": 19043,
+    "cacheRead": 358172,
+    "cacheCreation": 89558
+   },
+   "weighted": 243017.7,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.41923080000000007,
+    "claude-haiku-5-5": 0.00267094
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 16,
+    "agree": 14,
+    "total": 4,
+    "killed": 3
+   },
+   "stages": {
+    "stages": {
+     "plan": {
+      "agents": 1,
+      "weighted": 40075.899999999994,
+      "dollars": 0.078,
+      "wall_ms": 13616,
+      "effort": "medium"
+     },
+     "build": {
+      "agents": 1,
+      "weighted": 129944.25,
+      "dollars": 0.252,
+      "wall_ms": 81811,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 26709.4,
+      "dollars": 0.003,
+      "wall_ms": 9096,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": null,
+   "close_open_ran": false,
+   "quality": {
+    "ok": false,
+    "violations": 4,
+    "rules": {
+     "params": 1,
+     "clone": 3
+    },
+    "scored": {
+     "files": 7,
+     "functions": 59
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 183,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 183,
+    "test_lines": 184,
+    "new_test_files": 1,
+    "rule_test_lines": null,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": false
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD2-audit-ts.deliver-prev.4",
+   "task": "MD2-audit-ts",
+   "arm": "deliver-prev",
+   "k": 4,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 17,
+   "total": 17,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1491681.7499999995,
+     "messages": 147,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 40730.5,
+     "messages": 5,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999999,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.3,
+   "cost": 2.0557693149999996,
+   "wall_ms": 741914,
+   "turns": 5,
+   "tokens": {
+    "input": 306,
+    "output": 103088,
+    "cacheRead": 2866450,
+    "cacheCreation": 584017
+   },
+   "weighted": 1532412.25,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 2.0138006,
+    "claude-haiku-5-5": 0.041968715
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 5,
+    "cases": 50,
+    "agree": 42,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 88529.35,
+      "dollars": 0.009,
+      "wall_ms": 35829,
+      "effort": "medium"
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 26294.5,
+      "dollars": 0.048,
+      "wall_ms": 10092,
+      "effort": "medium"
+     },
+     "rules": {
+      "agents": 4,
+      "weighted": 288378.6,
+      "dollars": 0.522,
+      "wall_ms": 168644,
+      "effort": "medium"
+     },
+     "keep rules": {
+      "agents": 4,
+      "weighted": 43476.75,
+      "dollars": 0.004,
+      "wall_ms": 16107,
+      "effort": "low"
+     },
+     "build on medium": {
+      "agents": 5,
+      "weighted": 397692.95,
+      "dollars": 0.72,
+      "wall_ms": 186989,
+      "effort": "medium"
+     },
+     "rules repair": {
+      "agents": 1,
+      "weighted": 19288.15,
+      "dollars": 0.035,
+      "wall_ms": 6941,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 4,
+      "weighted": 66719.6,
+      "dollars": 0.007,
+      "wall_ms": 30197,
+      "effort": "low"
+     },
+     "audit rules for check": {
+      "agents": 1,
+      "weighted": 17879.550000000003,
+      "dollars": 0.002,
+      "wall_ms": 7981,
+      "effort": "low"
+     },
+     "judge rules change for check": {
+      "agents": 1,
+      "weighted": 31823.65,
+      "dollars": 0.058,
+      "wall_ms": 11724,
+      "effort": "medium"
+     },
+     "keep rules after audit": {
+      "agents": 1,
+      "weighted": 11387.85,
+      "dollars": 0.001,
+      "wall_ms": 4229,
+      "effort": "low"
+     },
+     "check 1/4 after the rule audit": {
+      "agents": 1,
+      "weighted": 10112.35,
+      "dollars": 0.001,
+      "wall_ms": 7421,
+      "effort": "low"
+     },
+     "review plan": {
+      "agents": 2,
+      "weighted": 26495.25,
+      "dollars": 0.003,
+      "wall_ms": 6524,
+      "effort": "low"
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 73247.3,
+      "dollars": 0.133,
+      "wall_ms": 27060,
+      "effort": "medium"
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 100238.20000000001,
+      "dollars": 0.01,
+      "wall_ms": 43103,
+      "effort": "medium"
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 82618.9,
+      "dollars": 0.15,
+      "wall_ms": 53964,
+      "effort": "medium"
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 18559.5,
+      "dollars": 0.034,
+      "wall_ms": 5337,
+      "effort": "medium"
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 59353.40000000001,
+      "dollars": 0.107,
+      "wall_ms": 32512,
+      "effort": "medium"
+     },
+     "check after hardening": {
+      "agents": 2,
+      "weighted": 44717.6,
+      "dollars": 0.004,
+      "wall_ms": 25453,
+      "effort": "low"
+     },
+     "repair defences": {
+      "agents": 1,
+      "weighted": 74737.65,
+      "dollars": 0.135,
+      "wall_ms": 43997,
+      "effort": "medium"
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 10130.65,
+      "dollars": 0.001,
+      "wall_ms": 3823,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": {
+    "status": "needs-attention",
+    "stopped": "the hardening left a defence unbuilt",
+    "open": 0,
+    "notes": 5,
+    "declined": {
+     "contradicts_request": 0,
+     "needs_decision": 0,
+     "out_of_scope": 0,
+     "other": 0
+    },
+    "closed_open": 0,
+    "close_open_skipped": null,
+    "only_open": false,
+    "source": "output"
+   },
+   "close_open_ran": false,
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 12,
+     "functions": 146
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 249,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 249,
+    "test_lines": 734,
+    "new_test_files": 5,
+    "rule_test_lines": 631,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": true
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD2-audit-ts.deliver-rc.4",
+   "task": "MD2-audit-ts",
+   "arm": "deliver-rc",
+   "k": 4,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 17,
+   "total": 17,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 266356.9,
+     "messages": 18,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 47641,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.6,
+   "cost": 0.538448085,
+   "wall_ms": 164565,
+   "turns": 7,
+   "tokens": {
+    "input": 50,
+    "output": 25127,
+    "cacheRead": 593179,
+    "cacheCreation": 103196
+   },
+   "weighted": 313997.9,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.5356508,
+    "claude-haiku-5-5": 0.002797285
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 18,
+    "agree": 16,
+    "total": 4,
+    "killed": 2
+   },
+   "stages": {
+    "stages": {
+     "plan": {
+      "agents": 1,
+      "weighted": 46420.15,
+      "dollars": 0.087,
+      "wall_ms": 16207,
+      "effort": "medium"
+     },
+     "build": {
+      "agents": 1,
+      "weighted": 191963.90000000002,
+      "dollars": 0.359,
+      "wall_ms": 117389,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 27972.85,
+      "dollars": 0.003,
+      "wall_ms": 10672,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": null,
+   "close_open_ran": false,
+   "quality": {
+    "ok": false,
+    "violations": 7,
+    "rules": {
+     "params": 1,
+     "clone": 6
+    },
+    "scored": {
+     "files": 9,
+     "functions": 73
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 210,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 210,
+    "test_lines": 224,
+    "new_test_files": 1,
+    "rule_test_lines": null,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": false
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD1-audit-js.deliver-prev.4",
+   "task": "MD1-audit-js",
+   "arm": "deliver-prev",
+   "k": 4,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 769980.1,
+     "messages": 55,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 43934.399999999994,
+     "messages": 6,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.3,
+   "cost": 1.0834462800000002,
+   "wall_ms": 387621,
+   "turns": 6,
+   "tokens": {
+    "input": 124,
+    "output": 58051,
+    "cacheRead": 1409780,
+    "cacheCreation": 306046
+   },
+   "weighted": 813914.5,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.0595647,
+    "claude-haiku-5-5": 0.023881580000000006
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 21,
+    "agree": 20,
+    "total": 4,
+    "killed": 4
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 100059.00000000001,
+      "dollars": 0.01,
+      "wall_ms": 40839,
+      "effort": "medium"
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 23882,
+      "dollars": 0.044,
+      "wall_ms": 7159,
+      "effort": "medium"
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 143048.99999999997,
+      "dollars": 0.264,
+      "wall_ms": 90367,
+      "effort": "medium"
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 19157.25,
+      "dollars": 0.002,
+      "wall_ms": 4465,
+      "effort": "low"
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 171741.2,
+      "dollars": 0.316,
+      "wall_ms": 85563,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 15857.85,
+      "dollars": 0.002,
+      "wall_ms": 6757,
+      "effort": "low"
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 106824.6,
+      "dollars": 0.197,
+      "wall_ms": 50536,
+      "effort": "medium"
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17571.8,
+      "dollars": 0.002,
+      "wall_ms": 3748,
+      "effort": "low"
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 67299.4,
+      "dollars": 0.007,
+      "wall_ms": 31021,
+      "effort": "medium"
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 62964.700000000004,
+      "dollars": 0.116,
+      "wall_ms": 39662,
+      "effort": "medium"
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 22702.8,
+      "dollars": 0.042,
+      "wall_ms": 5047,
+      "effort": "medium"
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 18870.5,
+      "dollars": 0.002,
+      "wall_ms": 10279,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": {
+    "status": "done",
+    "stopped": null,
+    "open": 0,
+    "notes": 5,
+    "declined": {
+     "contradicts_request": 0,
+     "needs_decision": 0,
+     "out_of_scope": 0,
+     "other": 0
+    },
+    "closed_open": 0,
+    "close_open_skipped": null,
+    "only_open": false,
+    "source": "output"
+   },
+   "close_open_ran": false,
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 10,
+     "functions": 83
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 172,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 172,
+    "test_lines": 309,
+    "new_test_files": 2,
+    "rule_test_lines": 295,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": true
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD1-audit-js.deliver-rc.4",
+   "task": "MD1-audit-js",
+   "arm": "deliver-rc",
+   "k": 4,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 226368.7,
+     "messages": 15,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 38277.05,
+     "messages": 6,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 1,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.2,
+   "cost": 0.455467115,
+   "wall_ms": 134348,
+   "turns": 6,
+   "tokens": {
+    "input": 42,
+    "output": 19916,
+    "cacheRead": 462575,
+    "cacheCreation": 95013
+   },
+   "weighted": 264645.75,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.4529326000000001,
+    "claude-haiku-5-5": 0.002534515
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 27,
+    "agree": 25,
+    "total": 4,
+    "killed": 2
+   },
+   "stages": {
+    "stages": {
+     "plan": {
+      "agents": 1,
+      "weighted": 44086.55,
+      "dollars": 0.083,
+      "wall_ms": 14685,
+      "effort": "medium"
+     },
+     "build": {
+      "agents": 1,
+      "weighted": 156937,
+      "dollars": 0.297,
+      "wall_ms": 94582,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 25345.15,
+      "dollars": 0.003,
+      "wall_ms": 9205,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": null,
+   "close_open_ran": false,
+   "quality": {
+    "ok": false,
+    "violations": 6,
+    "rules": {
+     "params": 2,
+     "clone": 4
+    },
+    "scored": {
+     "files": 8,
+     "functions": 64
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 202,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 202,
+    "test_lines": 165,
+    "new_test_files": 1,
+    "rule_test_lines": null,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": false
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD8-vendors-ts.deliver-prev.4",
+   "task": "MD8-vendors-ts",
+   "arm": "deliver-prev",
+   "k": 4,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 13,
+   "total": 13,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 669380.1999999997,
+     "messages": 53,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 42251.7,
+     "messages": 6,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999997,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 1,
+   "cost": 0.9481685149999997,
+   "wall_ms": 335149,
+   "turns": 7,
+   "tokens": {
+    "input": 118,
+    "output": 50144,
+    "cacheRead": 1023539,
+    "cacheCreation": 286752
+   },
+   "weighted": 711631.9,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.9259119999999997,
+    "claude-haiku-5-5": 0.022256515
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 23,
+    "agree": 23,
+    "total": 7,
+    "killed": 7
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 72615.45000000001,
+      "dollars": 0.007,
+      "wall_ms": 27572,
+      "effort": "medium"
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 20638.25,
+      "dollars": 0.039,
+      "wall_ms": 4494,
+      "effort": "medium"
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 100637.35,
+      "dollars": 0.191,
+      "wall_ms": 60490,
+      "effort": "medium"
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 9806,
+      "dollars": 0.001,
+      "wall_ms": 3086,
+      "effort": "low"
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 118686.35,
+      "dollars": 0.225,
+      "wall_ms": 61696,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 14669.050000000001,
+      "dollars": 0.001,
+      "wall_ms": 5359,
+      "effort": "low"
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 78024.75,
+      "dollars": 0.148,
+      "wall_ms": 29346,
+      "effort": "medium"
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 86803.9,
+      "dollars": 0.009,
+      "wall_ms": 41713,
+      "effort": "medium"
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 17200.2,
+      "dollars": 0.002,
+      "wall_ms": 3780,
+      "effort": "low"
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 68727.2,
+      "dollars": 0.13,
+      "wall_ms": 38615,
+      "effort": "medium"
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 21690.75,
+      "dollars": 0.041,
+      "wall_ms": 7855,
+      "effort": "medium"
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 38410.399999999994,
+      "dollars": 0.073,
+      "wall_ms": 23296,
+      "effort": "medium"
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 17494.15,
+      "dollars": 0.002,
+      "wall_ms": 8982,
+      "effort": "low"
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 3976.3999999999996,
+      "dollars": 0,
+      "wall_ms": 2939,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": {
+    "status": "needs-attention",
+    "stopped": "the hardening left a defence unbuilt",
+    "open": 0,
+    "notes": 6,
+    "declined": {
+     "contradicts_request": 0,
+     "needs_decision": 0,
+     "out_of_scope": 0,
+     "other": 0
+    },
+    "closed_open": 0,
+    "close_open_skipped": null,
+    "only_open": false,
+    "source": "output"
+   },
+   "close_open_ran": false,
+   "quality": {
+    "ok": true,
+    "violations": 0,
+    "rules": {},
+    "scored": {
+     "files": 7,
+     "functions": 73
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 231,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 231,
+    "test_lines": 303,
+    "new_test_files": 2,
+    "rule_test_lines": 271,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": true
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD8-vendors-ts.deliver-rc.4",
+   "task": "MD8-vendors-ts",
+   "arm": "deliver-rc",
+   "k": 4,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 13,
+   "total": 13,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 1,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 0,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 174656.94999999998,
+     "messages": 14,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 52841.05,
+     "messages": 7,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999999,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.4,
+   "cost": 0.43961100000000003,
+   "wall_ms": 112917,
+   "turns": 7,
+   "tokens": {
+    "input": 42,
+    "output": 16629,
+    "cacheRead": 434935,
+    "cacheCreation": 80654
+   },
+   "weighted": 227498,
+   "models": [
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.43961100000000003
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 1,
+    "cases": 11,
+    "agree": 11,
+    "total": 7,
+    "killed": 7
+   },
+   "stages": {
+    "stages": {
+     "plan": {
+      "agents": 1,
+      "weighted": 38724.75,
+      "dollars": 0.075,
+      "wall_ms": 10999,
+      "effort": "medium"
+     },
+     "build": {
+      "agents": 1,
+      "weighted": 135932.2,
+      "dollars": 0.263,
+      "wall_ms": 75623,
+      "effort": "medium"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": null,
+   "close_open_ran": false,
+   "quality": {
+    "ok": false,
+    "violations": 3,
+    "rules": {
+     "clone": 3
+    },
+    "scored": {
+     "files": 7,
+     "functions": 52
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 280,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": []
+   },
+   "common_gate": {
+    "changed_lines": 280,
+    "test_lines": 126,
+    "new_test_files": 1,
+    "rule_test_lines": null,
+    "violations": 3,
+    "advice": 0,
+    "rules": {
+     "clone": 3
+    },
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": false
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD4-audit-cs.deliver-prev.4",
+   "task": "MD4-audit-cs",
+   "arm": "deliver-prev",
+   "k": 4,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": true,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 2,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {
+     "Minor": 1,
+     "Nit": 1
+    }
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 1212538.8999999994,
+     "messages": 80,
+     "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5",
+      "claude-opus-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 50876.4,
+     "messages": 6,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999997,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 0.3,
+   "cost": 2.033585685,
+   "wall_ms": 808546,
+   "turns": 7,
+   "tokens": {
+    "input": 172,
+    "output": 97034,
+    "cacheRead": 2233383,
+    "cacheCreation": 443788
+   },
+   "weighted": 1263415.3,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 1.5505974000000002,
+    "claude-haiku-5-5": 0.029018684999999995,
+    "claude-opus-5-5": 0.4539696
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 43,
+    "agree": 41,
+    "total": 3,
+    "killed": 3
+   },
+   "stages": {
+    "stages": {
+     "scout": {
+      "agents": 1,
+      "weighted": 98977.3,
+      "dollars": 0.01,
+      "wall_ms": 45392,
+      "effort": "medium"
+     },
+     "plan": {
+      "agents": 1,
+      "weighted": 23109.5,
+      "dollars": 0.042,
+      "wall_ms": 5444,
+      "effort": "medium"
+     },
+     "rules": {
+      "agents": 1,
+      "weighted": 236471.15000000002,
+      "dollars": 0.433,
+      "wall_ms": 182127,
+      "effort": "medium"
+     },
+     "keep rules": {
+      "agents": 1,
+      "weighted": 20267.15,
+      "dollars": 0.002,
+      "wall_ms": 4823,
+      "effort": "low"
+     },
+     "build on medium": {
+      "agents": 1,
+      "weighted": 268426.6,
+      "dollars": 0.491,
+      "wall_ms": 246312,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 1,
+      "weighted": 16318,
+      "dollars": 0.002,
+      "wall_ms": 10721,
+      "effort": "low"
+     },
+     "trace": {
+      "agents": 1,
+      "weighted": 86314.15000000001,
+      "dollars": 0.158,
+      "wall_ms": 60783,
+      "effort": "medium"
+     },
+     "review plan": {
+      "agents": 1,
+      "weighted": 18985.6,
+      "dollars": 0.002,
+      "wall_ms": 4214,
+      "effort": "low"
+     },
+     "enumerate": {
+      "agents": 1,
+      "weighted": 108482.7,
+      "dollars": 0.011,
+      "wall_ms": 62124,
+      "effort": "medium"
+     },
+     "somi:somi-security-reviewer": {
+      "agents": 2,
+      "weighted": 125448.8,
+      "dollars": 0.454,
+      "wall_ms": 69538,
+      "effort": "medium"
+     },
+     "harden": {
+      "agents": 1,
+      "weighted": 109213,
+      "dollars": 0.2,
+      "wall_ms": 77543,
+      "effort": "medium"
+     },
+     "check decisions": {
+      "agents": 1,
+      "weighted": 15274.5,
+      "dollars": 0.028,
+      "wall_ms": 1965,
+      "effort": "medium"
+     },
+     "check safe verdicts": {
+      "agents": 1,
+      "weighted": 16111.15,
+      "dollars": 0.029,
+      "wall_ms": 9056,
+      "effort": "medium"
+     },
+     "apply defences": {
+      "agents": 1,
+      "weighted": 41983.2,
+      "dollars": 0.077,
+      "wall_ms": 27863,
+      "effort": "medium"
+     },
+     "check after hardening": {
+      "agents": 1,
+      "weighted": 21476.4,
+      "dollars": 0.002,
+      "wall_ms": 16115,
+      "effort": "low"
+     },
+     "review plan after hardening": {
+      "agents": 1,
+      "weighted": 5679.700000000001,
+      "dollars": 0.001,
+      "wall_ms": 3755,
+      "effort": "low"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": {
+    "status": "needs-attention",
+    "stopped": "the hardening left a defence unbuilt",
+    "open": 0,
+    "notes": 5,
+    "declined": {
+     "contradicts_request": 0,
+     "needs_decision": 0,
+     "out_of_scope": 0,
+     "other": 0
+    },
+    "closed_open": 0,
+    "close_open_skipped": null,
+    "only_open": false,
+    "source": "output"
+   },
+   "close_open_ran": false,
+   "quality": {
+    "ok": false,
+    "violations": 1,
+    "rules": {
+     "unanalyzed": 1
+    },
+    "scored": {
+     "files": 12,
+     "functions": 71
+    },
+    "unanalyzed": 1
+   },
+   "solid": {
+    "changed_lines": 0,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": [
+     "c-sharp"
+    ]
+   },
+   "common_gate": {
+    "changed_lines": 216,
+    "test_lines": 477,
+    "new_test_files": 2,
+    "rule_test_lines": 399,
+    "violations": 1,
+    "advice": 0,
+    "rules": {
+     "unanalyzed": 1
+    },
+    "advice_rules": {},
+    "unanalyzed": 1,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": true
+   }
+  },
+  {
+   "schema": 2,
+   "draw": "MD4-audit-cs.deliver-rc.4",
+   "task": "MD4-audit-cs",
+   "arm": "deliver-rc",
+   "k": 4,
+   "segment": "medium",
+   "hidden_tags": {
+    "safety": null,
+    "unprompted": null,
+    "hardening": null,
+    "decision": null
+   },
+   "high_tier": false,
+   "outcome": "scored",
+   "reason": "",
+   "label": "finished",
+   "gate": null,
+   "green": 16,
+   "total": 16,
+   "solved": true,
+   "scope": {
+    "touched": [],
+    "added": []
+   },
+   "adherence": {
+    "route": "tool",
+    "steps": 3,
+    "agents": [],
+    "inline_writes": 0,
+    "routed": "build",
+    "workflow_ran": true,
+    "passes": 1,
+    "gates": [],
+    "next": null,
+    "stop": null,
+    "findings": {}
+   },
+   "agents": {
+    "unknown": {
+     "weighted": 526805.75,
+     "messages": 41,
+     "models": [
+      "claude-sonnet-5-5",
+      "claude-haiku-5-5"
+     ]
+    },
+    "main": {
+     "weighted": 45628.9,
+     "messages": 6,
+     "models": [
+      "claude-sonnet-5-5"
+     ]
+    }
+   },
+   "split_coverage": 0.9999999999999998,
+   "flags": {
+    "timedOut": false,
+    "crashed": false,
+    "integrity": false,
+    "tampered": false,
+    "taskChanged": false,
+    "truncated": false
+   },
+   "load": 1.5,
+   "cost": 0.9190191649999998,
+   "wall_ms": 366681,
+   "turns": 7,
+   "tokens": {
+    "input": 94,
+    "output": 43606,
+    "cacheRead": 1028444,
+    "cacheCreation": 201173
+   },
+   "weighted": 572434.65,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+   ],
+   "spend": {
+    "claude-sonnet-5-5": 0.9109734999999998,
+    "claude-haiku-5-5": 0.008045664999999999
+   },
+   "compactions": 0,
+   "own_tests": {
+    "tests": 2,
+    "cases": 0,
+    "agree": 0,
+    "total": 3,
+    "killed": 0
+   },
+   "stages": {
+    "stages": {
+     "plan": {
+      "agents": 1,
+      "weighted": 44061.899999999994,
+      "dollars": 0.082,
+      "wall_ms": 27966,
+      "effort": "medium"
+     },
+     "build": {
+      "agents": 3,
+      "weighted": 358031.1,
+      "dollars": 0.663,
+      "wall_ms": 253604,
+      "effort": "medium"
+     },
+     "check": {
+      "agents": 3,
+      "weighted": 80456.65,
+      "dollars": 0.008,
+      "wall_ms": 51072,
+      "effort": "low"
+     },
+     "somi:somi-security-reviewer": {
+      "agents": 1,
+      "weighted": 44256.100000000006,
+      "dollars": 0.082,
+      "wall_ms": 13804,
+      "effort": "medium"
+     }
+    },
+    "unmatched": 0
+   },
+   "deliver": null,
+   "close_open_ran": false,
+   "quality": {
+    "ok": false,
+    "violations": 5,
+    "rules": {
+     "params": 1,
+     "clone": 4
+    },
+    "scored": {
+     "files": 11,
+     "functions": 87
+    },
+    "unanalyzed": 0
+   },
+   "solid": {
+    "changed_lines": 0,
+    "rules": {
+     "class-methods": 0
+    },
+    "not_measured": [
+     "c-sharp"
+    ]
+   },
+   "common_gate": {
+    "changed_lines": 215,
+    "test_lines": 470,
+    "new_test_files": 2,
+    "rule_test_lines": null,
+    "violations": 0,
+    "advice": 0,
+    "rules": {},
+    "advice_rules": {},
+    "unanalyzed": 0,
+    "unanalyzed_js_ts": 0,
+    "disguise_rules": [
+     "disguised-condition",
+     "single-item-chain"
+    ],
+    "rule_files_complete": false
+   }
+  }
+ ]
+}
