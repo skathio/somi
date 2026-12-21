@@ -71,7 +71,8 @@ export function reviewPlan(ctx, { base, always = false, security = false, staged
   // A clean review still vouches for a change until something new fires, so acting on its comments does not pay for it again. A user asking
   // is the exception, and so is an open blocking finding, whose fix needs a look. A sensitive request is answered only by a sensitive review,
   // since a review on medium does not stand for the one on high it asks for.
-  const covered = agents.length > 0 && !always && !security && coveringReview(ctx, tree, agents, uncovered && agents.includes(SECURITY_REVIEWER));
+  // A staged run's reviewer is there because a diff's names can miss every signal, so only a review of this very tree answers for it.
+  const covered = agents.length > 0 && !always && !security && coveringReview(ctx, tree, { needed: agents, sensitive: uncovered && agents.includes(SECURITY_REVIEWER), exact: staged === true });
   if (covered && (covered.findings ?? []).filter(isBlocking).length === 0) return { needed: false, covered: true, reviewers: [], required: agents, base: from, tree, signals: fired };
   const diff = reviewDiffCommand(from, tree);
   const request = agents.length > 0 ? saveRequest(ctx.root, ctx.env) : null;
@@ -142,20 +143,22 @@ export function recordReviews(ctx, { reviews, base, tree: reviewed, always = fal
 }
 
 // Whether a record still vouches for the tree now. A later change that fires no signal does not undo it. One that does needs its own look.
-function covers(ctx, record, tree, needed) {
+function covers(ctx, record, { tree, needed, exact = false }) {
   if (!OBJECT_ID.test(String(record.tree))) return false;
   const agents = (record.verdicts ?? []).map((v) => bare(v.agent));
   if (!needed.every((a) => answers(agents, a))) return false;
   if (record.tree === tree) return true;
+  if (exact) return false;
   try { return triggers(signalsFor(ctx, record.tree, tree)).length === 0; } catch { return false; }
 }
 
-const coveringReview = (ctx, tree, needed, sensitive = false) => [...readReviews(ctx.root, ctx.env)].reverse().find((r) => (!sensitive || r.sensitive === true) && covers(ctx, r, tree, needed)) ?? null;
+// `exact` lets only a review of this very tree answer, and `sensitive` only one recorded as sensitive.
+const coveringReview = (ctx, tree, { needed, sensitive = false, exact = false }) => [...readReviews(ctx.root, ctx.env)].reverse().find((r) => (!sensitive || r.sensitive === true) && covers(ctx, r, { tree, needed, exact })) ?? null;
 
 // The review gate. Findings are taken from the newest review that covers the tree, so a clean re-review clears an earlier blocker.
 export function prGate(ctx, { base } = {}) {
   const plan = reviewPlan(ctx, { base });
-  const covering = coveringReview(ctx, plan.tree, plan.required);
+  const covering = coveringReview(ctx, plan.tree, { needed: plan.required });
   if (!plan.needed && !covering) return { ok: true, plan, review: null };
   if (!covering) return { ok: false, reason: 'not-reviewed', signals: plan.signals, plan, review: null };
   const blocking = (covering.findings ?? []).filter(isBlocking);

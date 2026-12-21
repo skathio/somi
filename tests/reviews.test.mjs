@@ -93,6 +93,18 @@ test('a changed interface or a large diff alone is recorded and does not start a
   assert.deepEqual(reviewPlan(ctx).signals, ['tests-weakened']);
 });
 
+test('a staged run is answered only by a review of the same tree, since new work there may fire no signal', (t) => {
+  const ctx = makeCtx(makeRepo(t));
+  writeFiles(ctx.root, SMALL);
+  const first = reviewPlan(ctx, { staged: true });
+  assert.equal(recordReviews(ctx, { reviews: [{ agent: 'somi:somi-security-reviewer', verdict: 'approve', findings: [] }], tree: first.tree }).verdict, 'clear');
+  assert.equal(reviewPlan(ctx, { staged: true }).needed, false, 'the reviewed tree is not paid for twice');
+  writeFiles(ctx.root, { 'src/render.js': 'export const page = (title) => `<h1>${title}</h1>`;\n' });
+  const later = reviewPlan(ctx, { staged: true });
+  assert.deepEqual(later.signals, []);
+  assert.deepEqual(later.reviewers.map((r) => r.agent), ['somi:somi-security-reviewer']);
+});
+
 test('a staged run\'s security review answers for weakened tests, and a code review never answers for a security one', (t) => {
   const dir = makeRepo(t, { 'src/app.js': 'export const one = 1;\n', 'test/a.test.js': 'test("a", () => assert(true));\n', '.gitignore': '.somi\n' });
   const ctx = makeCtx(dir);
