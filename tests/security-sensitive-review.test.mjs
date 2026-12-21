@@ -72,10 +72,10 @@ const changes = (findings) => ({ verdict: 'request-changes', findings });
 test('a sensitive run asks for the review plan with --sensitive, and any other run without it', async () => {
   const seats = [onMedium(CODE_REVIEWER)];
   const approve = { verdict: 'approve', findings: [] };
-  assert.ok((await runWorkflow({ seats, firstReview: approve, sensitive: true })).commands.includes('somi review --sensitive'));
+  assert.ok((await runWorkflow({ seats, firstReview: approve, sensitive: true })).commands.includes('somi review --staged --sensitive'));
   for (const sensitive of [undefined, false, 'yes']) {
     const { commands } = await runWorkflow({ seats, firstReview: approve, sensitive });
-    assert.ok(commands.includes('somi review') && !commands.includes('somi review --sensitive'), String(sensitive));
+    assert.ok(commands.includes('somi review --staged') && !commands.includes('somi review --staged --sensitive'), String(sensitive));
   }
 });
 

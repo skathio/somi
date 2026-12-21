@@ -37,7 +37,7 @@ import { renderStatus } from './lib/views.mjs';
 // What `somi --help` and `somi <command> --help` print. Agents read this, so each line names every option the command parses.
 const USAGE = [
   ['route', 'somi route <request> [--hint ROUTE] [--sensitive]       what a request should run as, at which tier'],
-  ['review', 'somi review [--always] [--security] [--sensitive] [--base REF] which reviewers a change needs'],
+  ['review', 'somi review [--always] [--security] [--staged] [--sensitive] [--base REF] which reviewers a change needs'],
   ['review', 'somi review --record [--input FILE] [--tree T]          records what reviewers returned, from stdin by default'],
   ['check', 'somi check [--full] [--scope commit|pr]                 the fast pre-commit gate; --full is the push gate'],
   ['quality', 'somi quality [--scope pr|commit|repo] [--from REF | --base REF [--head REF]] [--benchmark]   the quality gate: the branch, a commit, the whole codebase, or a pull request by its revisions'],
@@ -100,7 +100,7 @@ function checkAndRecord(ctx, { full = false, scope } = {}) {
 
 
 function review(ctx, args) {
-  const { values } = parseArgs({ args, options: { record: { type: 'boolean' }, input: { type: 'string' }, tree: { type: 'string' }, base: { type: 'string' }, always: { type: 'boolean' }, security: { type: 'boolean' }, sensitive: { type: 'boolean' } } });
+  const { values } = parseArgs({ args, options: { record: { type: 'boolean' }, input: { type: 'string' }, tree: { type: 'string' }, base: { type: 'string' }, always: { type: 'boolean' }, security: { type: 'boolean' }, staged: { type: 'boolean' }, sensitive: { type: 'boolean' } } });
   if (!values.record) return print(sensitiveReviewPlan(ctx, values));
   let reviews;
   try { reviews = JSON.parse(fs.readFileSync(values.input ?? 0, 'utf8')); } catch { throw new ReviewInputError('the reviews are not valid JSON'); }

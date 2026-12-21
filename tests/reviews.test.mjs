@@ -74,6 +74,16 @@ test('a user asking only ever adds a review, and the strongest one they ask for'
   assert.deepEqual(reviewPlan(ctx, { always: true, security: true }).reviewers.map((r) => r.agent), ['somi:somi-security-reviewer']);
 });
 
+test('a staged run gets the security reviewer on its usual tier when no signal fires, and an empty diff still gets none', (t) => {
+  const ctx = makeCtx(makeRepo(t));
+  assert.equal(reviewPlan(ctx, { staged: true }).needed, false);
+  writeFiles(ctx.root, SMALL);
+  assert.equal(reviewPlan(ctx).needed, false);
+  const plan = reviewPlan(ctx, { staged: true });
+  assert.deepEqual(plan.reviewers.map((r) => [r.agent, r.tier]), [['somi:somi-security-reviewer', 'medium']]);
+  assert.doesNotMatch(plan.reviewers[0].brief, /asked for this security review/i);
+});
+
 test('a changed interface or a large diff alone is recorded and does not start a review; weakened tests still do', (t) => {
   const dir = makeRepo(t, { 'src/app.js': 'export const one = 1;\n', 'test/a.test.js': 'test("a", () => assert(true));\n', '.gitignore': '.somi\n' });
   const ctx = makeCtx(dir);

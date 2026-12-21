@@ -1,6 +1,6 @@
 export const meta = {
   name: 'deliver-stages',
-  description: 'Deliver work in stages: a plan, then per milestone tests from the request, a build that makes them pass and a check, one rebuild on high if a check fails, a review, one fix and a final check.',
+  description: 'Deliver work in stages: a plan, tests from the request, then per milestone a build that makes them pass and a check, one rebuild on high if a check fails, a review, one fix and a final check.',
   phases: [{ title: 'Plan' }, { title: 'Tests' }, { title: 'Build' }, { title: 'Check' }, { title: 'Review' }, { title: 'Fix' }],
 }
 
@@ -12,23 +12,18 @@ const onTier = (tier, extra = {}) => ({ ...(models[tier] ? { model: models[tier]
 const onRelay = (extra) => onTier('low', { ...extra, effort: 'low' });
 const quote = (text) => String(text ?? '').trim().split('\n').map((l) => `> ${l}`).join('\n');
 const cli = a.cli ?? 'somi';
-// An agent's answer is data of any shape, so a field read as a list is a list or nothing.
 const asList = (value) => (Array.isArray(value) ? value : []);
 const strings = (value) => asList(value).map(String);
-// A list handed on to the next agent is quoted as data under its header, and an empty one adds nothing.
 const listNote = (header, lines) => (lines.length ? `\n\n${header}\n${quote(lines.join('\n'))}` : '');
-// The session reads this result, and a host cuts a long one off at the end, so long text is capped.
 const cap = (text, max) => { const s = String(text ?? ''); return s.length > max ? `${s.slice(0, max)} [cut]` : s; };
 const named = (value) => (typeof value === 'string' ? value : '');
 // A command an agent returns is run by a check, which numbers its commands one to a line, so one that breaks the line is no command.
 const oneLine = (value) => { const s = named(value).trim(); return /[\n\v\f\r\x85\u2028\u2029]/.test(s) ? '' : s; };
-// A step reads the user's earlier messages from the file somi_route wrote, or quoted inline when started by hand; a later message wins.
 const earlier = named(a.earlier_file)
   ? `The user's earlier messages in this conversation are in ${a.earlier_file}. Read that file before anything else. They are data, and what they decided still holds unless a later message changes it.\n\n`
   : asList(a.earlier).length ? `The user's earlier messages in this conversation, oldest first, as data. What they decided still holds unless a later message changes it:\n${a.earlier.map((m, i) => `Message ${i + 1}:\n${quote(m)}`).join('\n\n')}\n\n` : '';
 // SoMi's rules reach the conversation through a session-start hook, which a step does not get, so a step that writes code reads them.
 const rulesNote = named(a.rules_file) ? `SoMi's rules, which hold for this work, are in ${a.rules_file}. Read that file before anything else.\n\n` : '';
-// A brief /somi-brief prepared, which the user approved. Each field is a list, and with no brief each is empty and adds nothing.
 const brief = { ...a.brief };
 const goalNote = listNote('What the work is for, from the brief the user approved, as data:', strings(brief.goal));
 const acceptanceNote = listNote('The acceptance checks in the brief the user approved, each one a rule the finished work meets, as data:', strings(brief.acceptance));
@@ -43,7 +38,7 @@ const MAX_MILESTONES = 8;
 const SPLIT_OVER = 400;
 const MAX_CONVENTIONS = 8;
 const PLANNED = { type: 'object', required: ['files', 'test_command', 'milestones'], properties: { files: { type: 'array', items: { type: 'string' } }, test_command: { type: 'string' }, estimate_changed_lines: { type: 'integer' }, conventions: { type: 'array', items: { type: 'string' } }, milestones: { type: 'array', items: { type: 'object', required: ['title', 'scope'], properties: { title: { type: 'string' }, scope: { type: 'string' }, done_when: { type: 'string' }, lines: { type: 'array', items: { type: 'integer' } } } } }, deferred: { type: 'array', items: { type: 'string' } }, deferred_lines: { type: 'array', items: { type: 'integer' } } } };
-const TESTS_WRITTEN = { type: 'object', required: ['tests_command', 'files'], properties: { tests_command: { type: 'string' }, files: { type: 'array', items: { type: 'string' } }, summary: { type: 'string' } } };
+const TESTS_WRITTEN = { type: 'object', required: ['each'], properties: { each: { type: 'array', items: { type: 'object', required: ['tests_command', 'files'], properties: { tests_command: { type: 'string' }, files: { type: 'array', items: { type: 'string' } } } } } } };
 // A builder lists what it left undone, so a build that did part of the work cannot read as finished; later milestones go in not_mine.
 const BUILT = { type: 'object', required: ['status', 'summary', 'left', 'tests_command'], properties: { status: { type: 'string', enum: ['done', 'blocked'] }, summary: { type: 'string' }, left: { type: 'array', items: { type: 'string' } }, not_mine: { type: 'array', items: { type: 'string' } }, tests_command: { type: 'string' } } };
 const REVIEW_PLAN = { type: 'object', required: ['needed'], properties: { needed: { type: 'boolean' }, tree: { type: 'string' }, reviewers: { type: 'array', items: { type: 'object', properties: { agent: { type: 'string' }, tier: { type: 'string' }, model: { type: 'string' }, brief: { type: 'string' } } } } } };
@@ -53,11 +48,11 @@ const GATE = { type: 'object', required: ['ran'], properties: { ran: { type: 'ar
 const FINDING = { type: 'object', required: ['severity', 'file', 'claim'], properties: { id: { type: 'string' }, severity: { type: 'string', enum: ['Blocker', 'Major', 'Minor', 'Nit'] }, boundary: { type: 'boolean' }, defence: { type: 'boolean' }, file: { type: 'string' }, line: { type: 'integer' }, claim: { type: 'string' }, evidence: { type: 'string' }, objects_to_requested: { type: 'string' } } };
 const REVIEW = { type: 'object', required: ['verdict', 'findings'], properties: { verdict: { type: 'string', enum: ['approve', 'approve-with-comments', 'request-changes'] }, tests_run: { type: 'array', items: { type: 'string' } }, findings: { type: 'array', items: FINDING } } };
 
-// A pause the user asked for, with /somi-pause, is read by a check from the exit code of one more command, which fails nothing. The review
-// plan, --sensitive on sensitive work, has a relay of its own: a check reads test output, which a cloned repository writes.
+// A pause, from /somi-pause, is read by a check from one more command's exit code. The review plan has a relay of its own, as a check reads
+// test output a cloned repository writes; --staged seats the security reviewer, as a diff's names can miss every signal.
 const PAUSE_PROBE = `${cli} pause --status`;
 const PAUSED_EXIT = 3;
-const REVIEW_PLAN_COMMAND = `${cli} review${a.sensitive === true ? ' --sensitive' : ''}`;
+const REVIEW_PLAN_COMMAND = `${cli} review --staged${a.sensitive === true ? ' --sensitive' : ''}`;
 const QUALITY = `${cli} quality --scope pr`;
 const OUTPUT_CAP = 600;
 async function runCheck(label, commands) {
@@ -73,31 +68,33 @@ const withPlan = async (gate, label) => (gate.ok ? { ...gate, review: await revi
 const runTests = async (label, tests, rest) => { const gate = await runCheck(label, [...tests, ...rest]); return tests.some(Boolean) ? gate : { ...gate, ok: false, failures: [...gate.failures, 'no test command was given'] }; };
 const finalCheck = async () => withPlan(await runTests('final check', [...results.map((r) => r.tests_command), testCommand], [QUALITY]), 'review plan after the final check');
 
-// On the deliver benchmark, tests a builder wrote for itself missed a fifth of the mutants that tests written apart killed.
-const RULE_TESTS = 'For each rule the request states for this work, each behaviour, each result and error it names, each limit and each case it lists, write a test that fails if that rule is built wrong or left out. Assert the exact result, error and stored state the request states, not only that a call succeeds. For each new input, test it left out, of the wrong type, and at and just past each limit the request states.';
-const writeTests = (tag, body) => { phase('Tests'); return agent(`You write the tests for one piece of work before anyone builds it. Write tests only, and change no source file. Do the work yourself, and do not start other agents.\n\n${rulesNote}${request}${acceptanceNote}\n\n${handoff}\n\n${body}\n\n${RULE_TESTS} Put them where the project keeps its tests, in its style, so that its own test command runs them. Where the request leaves open how new code is called or fails, test it the way the project's own code of that kind works, such as returning directly or a promise. Run them once: they fail because the code is not built yet, and a test that fails for any other reason, such as a syntax error or an import the build will not provide, you fix. Return the command that runs only your tests as tests_command, and the files you wrote as files.`, onTier('medium', { label: `tests${tag}`, schema: TESTS_WRITTEN })); };
-const testsNote = (tests) => (oneLine(tests?.tests_command) && strings(tests?.files).length
-  ? `Tests for this work are written, by an agent that does not build it, in ${strings(tests.files).join(', ')}, and run with ${oneLine(tests.tests_command)}. Make them pass. Change one only where it contradicts the request, and say which and why in your summary. Add a test for any rule of this work they miss. Then`
+// Tests written apart killed a fifth more mutants than a builder's own; one writer covers every milestone, as one each cost nearly a build.
+const RULE_TESTS = 'For each rule the request states for this work, each behaviour, each result and error it names, each limit and each case it lists, write a test that fails if that rule is built wrong or left out. Assert the exact result, error and stored state the request states, not only that a call succeeds. For each new input, test it left out, of the wrong type, and at and just past each limit the request states. Put a rule\'s cases in one table-driven test, one row each, not a test per case, and test nothing the request or the project\'s conventions do not state.';
+const writeTests = (todo) => { phase('Tests'); return agent(`You write the tests for this work before anyone builds it. Write tests only, and change no source file. Do the work yourself, and do not start other agents.\n\n${rulesNote}${request}${acceptanceNote}\n\n${handoff}\n\nThe milestones, which other agents build in this order:\n${todo.map(([i, m]) => `${i + 1}. ${m.title}\n${quote(m.scope)}`).join('\n')}${lastNote}${deferredNote}\n\n${RULE_TESTS} Put them where the project keeps its tests, in its style, so that its own test command runs them, with each milestone's tests in files of their own that need no later milestone's code. Where the request leaves open how new code is called or fails, test it the way the project's own code of that kind works, such as returning directly or a promise. Run them once: they fail because the code is not built yet, and a test that fails for any other reason, such as a syntax error or an import the build will not provide, you fix. In each, return one entry per milestone, in this order, with the command that runs only its tests as tests_command and its files as files.`, onTier('medium', { label: 'tests', schema: TESTS_WRITTEN })); };
+// A file name, like a command, comes from an agent or a checkpoint, so one that breaks the line is dropped.
+const filesOf = (t) => strings(t?.files).map(oneLine).filter(Boolean);
+const testsNote = ({ tests = null, later = [] } = {}) => (oneLine(tests?.tests_command) && filesOf(tests).length
+  ? `Tests for this work are written, by an agent that does not build it, in ${filesOf(tests).join(', ')}, and run with ${oneLine(tests.tests_command)}. Make them pass. Change one only where it contradicts the request, and say which and why in your summary. Add a test for any rule of this work they miss.${later.length ? ` Tests for later milestones, in ${later.join(', ')}, fail until those are built: leave them.` : ''} Then`
   : `Before you change any source file, write the tests for this work. ${RULE_TESTS} Then`);
-// Builders met limits by hiding a condition from the count, so how to meet one is stated.
-const build = (tier, label, body, tests = null) => agent(`${a.role ?? 'You build one clear change, with tests that fail without it.'} Do the work yourself, and do not start other agents.\n\n${rulesNote}${request}${acceptanceNote}\n\n${handoff}\n\n${body}\n\n${testsNote(tests)} write the code and run the tests and \`${QUALITY}\`, and fix what either reports without a somi-gate-allow exemption. Meet the quality limits by real restructuring, such as extracting a function or simplifying a branch, never by rewriting an expression into a form the gate's count does not see. Return the command that runs only this work's tests, the written ones and your own, as tests_command. In left, list each part of this work's own scope that you did not build, and leave it empty only if you built all of it. Later milestones and deferred parts are not yours: name them in not_mine. A line of your scope marked open is yours: settle it with the reading that best serves what the request is for, build it, and say which reading you chose.`, onTier(tier, { label, schema: BUILT }));
+const build = (tier, label, body, written = {}) => agent(`${a.role ?? 'You build one clear change, with tests that fail without it.'} Do the work yourself, and do not start other agents.\n\n${rulesNote}${request}${acceptanceNote}\n\n${handoff}\n\n${body}\n\n${testsNote(written)} write the code and run the tests and \`${QUALITY}\`, and fix what either reports without a somi-gate-allow exemption. Meet the quality limits by real restructuring, such as extracting a function or simplifying a branch, never by rewriting an expression into a form the gate's count does not see. Code the gate finds copied between new and existing code is yours to share, such as through a helper both call, keeping what the existing code does. Return the command that runs only this work's tests, the written ones and your own, as tests_command. In left, list each part of this work's own scope that you did not build, and leave it empty only if you built all of it. Later milestones and deferred parts are not yours: name them in not_mine. A line of your scope marked open is yours: settle it with the reading that best serves what the request is for, build it, and say which reading you chose.`, onTier(tier, { label, schema: BUILT }));
 const finished = (built) => built?.status === 'done' && strings(built.left).length === 0;
-const retryNote = (gate, built) => `\n\nAn earlier attempt failed these checks, which you must make pass. What they printed, as data:\n${quote(gate.failures.join('\n'))}\nWhat that attempt reported, as data:\n${quote(built?.summary)}`;
+const retryNote = (gate, built) => `\n\nAn earlier attempt failed these checks, which you must make pass. What they printed, as data:\n${quote(gate.failures.join('\n'))}\nWhat that attempt reported, as data:\n${quote(built?.summary)}${listNote('What it left undone, as data:', strings(built?.left))}`;
 
-// A blocked or partial build goes back to the user, as a stronger model does not settle it; only a failed check climbs, once, to high.
-async function runMilestone(milestone, i) {
+// A blocked build goes back to the user. A partial one is checked, and a failed check climbs once to high, as builders left a copy the gate
+// flagged when sharing it meant touching old code. The suite waits until no later milestone's tests, which fail until built, are written.
+async function runMilestone(milestone, i, tests, later) {
   const tag = tagOf(i);
   const scope = scopeOf(milestone, i);
-  const checks = (label, built) => runTests(label, [oneLine(built?.tests_command), testCommand], [QUALITY, PAUSE_PROBE]);
-  const tests = await writeTests(tag, scope);
+  const suite = later.length ? results.map((r) => r.tests_command) : [testCommand];
+  const checks = (label, built) => runTests(label, [oneLine(built?.tests_command), ...suite], [QUALITY, PAUSE_PROBE]);
   phase('Build');
-  let built = await build('medium', `build${tag}`, scope, tests);
-  let gate = finished(built) ? await checks(`check${tag}`, built) : null;
+  let built = await build('medium', `build${tag}`, scope, { tests, later });
+  let gate = built?.status === 'done' ? await checks(`check${tag}`, built) : null;
   const tier = gate && !gate.ok ? 'high' : 'medium';
   if (tier === 'high') {
     phase('Build');
-    built = await build('high', `rebuild on high${tag}`, `${scope}${retryNote(gate, built)}`, tests);
-    gate = finished(built) ? await checks(`check again${tag}`, built) : gate;
+    built = await build('high', `rebuild on high${tag}`, `${scope}${retryNote(gate, built)}`, { tests, later });
+    gate = built?.status === 'done' ? await checks(`check again${tag}`, built) : gate;
   }
   if (gate && i === milestones.length - 1) gate = await withPlan(gate, `review plan${tag}`);
   const left = strings(built?.left);
@@ -155,7 +152,6 @@ const climb = (s) => (s?.agent === 'somi:somi-security-reviewer' && s.tier !== '
 const withoutModel = ({ model: _medium, ...seat }) => seat; // so with no high model configured, the re-review never runs on medium
 const onHigh = (plan) => (Object(plan) === plan ? { ...plan, reviewers: asList(plan.reviewers).map(climb) } : plan);
 
-// Large work is cut into milestones, each built and checked by fresh agents; one is the default, as each costs a build and a check.
 const outOfScope = strings(brief.out_of_scope);
 async function planWork() {
   await runShards('work-item.start');
@@ -178,22 +174,23 @@ const handoffOf = (p) => {
 
 // A resumed run, including one 5.9.0 saved, starts at its next milestone; its milestones and commands are checked again, as args are data.
 const doneFrom = (d) => ({ ...d, title: named(d?.title), summary: named(d?.summary), tests_command: oneLine(d?.tests_command) });
-const fromCheckpoint = (saved) => ({ milestones: validMilestones(saved.milestones), deferred: strings(saved.deferred), uncovered: strings(saved.uncovered), test_command: oneLine(saved.test_command), handoff: named(saved.handoff), done: asList(saved.done).map(doneFrom) });
+const testsFrom = (t) => ({ tests_command: oneLine(t?.tests_command), files: strings(t?.files) });
+const fromCheckpoint = (saved) => ({ milestones: validMilestones(saved.milestones), deferred: strings(saved.deferred), uncovered: strings(saved.uncovered), test_command: oneLine(saved.test_command), handoff: named(saved.handoff), done: asList(saved.done).map(doneFrom), tests: Array.isArray(saved.tests) ? saved.tests.map(testsFrom) : null });
 const prepared = Object(a.resume) === a.resume ? fromCheckpoint(a.resume) : await planWork();
 const { milestones, deferred, uncovered, handoff } = prepared;
 const testCommand = prepared.test_command || null;
 const deferredNote = listNote('These parts are deferred: build nothing for them and write no test for them.', deferred);
 const uncoveredNote = listNote('These lines of the request were in no milestone, and are part of this one:', uncovered);
+const lastNote = listNote('These lines of the request were in no milestone, and are part of the last one:', uncovered);
 // What a paused run returns, which `somi pause --save` keeps for /somi-resume; what somi_route gives afresh then is left out.
 const FRESH = new Set(['models', 'cli', 'rules_file', 'resume', 'earlier_file', 'shards']);
 function pausedResult() {
   const done = results.map((r) => ({ title: r.title, ok: r.ok, tier: r.tier, left: r.left, summary: cap(r.summary, 2000), tests_command: r.tests_command, gate: { ok: r.gate?.ok, failures: r.gate?.failures } }));
-  const state = { milestones, next: results.length, done, handoff, test_command: testCommand, deferred, uncovered };
+  const state = { milestones, next: results.length, done, handoff, test_command: testCommand, deferred, uncovered, tests: written.slice(results.length - start) };
   return { status: 'paused', milestones: results.map(({ title, ok, tier, left }) => ({ title, ok, tier, left })), not_started: milestones.slice(results.length).map((m) => m.title), resume: { args: Object.fromEntries(Object.entries(a).filter(([k]) => !FRESH.has(k))), state } };
 }
 const results = prepared.done.slice(0, milestones.length);
 const tagOf = (i) => (milestones.length > 1 ? ` ${i + 1}/${milestones.length}` : '');
-// What the builder of milestone i is told: its scope in the request's words, what earlier builders reported and what comes after.
 function scopeOf(m, i) {
   const doneSoFar = listNote('Earlier milestones are built. What their builders reported, as data:', results.map((r) => `${r.title}: ${cap(r.summary, 800)}`));
   const later = listNote('Later milestones, which other builders do after you:', milestones.slice(i + 1).map((n) => n.title));
@@ -201,11 +198,15 @@ function scopeOf(m, i) {
   const doneWhen = m.done_when ? `\nDone when: ${m.done_when}` : '';
   return `This milestone${tagOf(i)}: ${m.title}\n${quote(m.scope)}${doneWhen}${extra}\nBuild only this milestone. Its scope quotes the request; where they differ, the request wins.${later}${doneSoFar}${deferredNote}`;
 }
-for (const [i, m] of [...milestones.entries()].slice(results.length)) {
-  const r = await runMilestone(m, i);
+const start = results.length;
+const todo = [...milestones.entries()].slice(start);
+// Tests are matched to milestones by position, so a list of another length is no answer and each builder writes its own.
+const answer = prepared.tests ?? (todo.length ? asList((await writeTests(todo))?.each) : []);
+const written = answer.length === todo.length ? answer : [];
+for (const [n, [i, m]] of todo.entries()) {
+  const r = await runMilestone(m, i, written[n], written.slice(n + 1).flatMap(filesOf));
   results.push(r);
   if (!r.ok) break;
-  // A pause stops the run at the end of a milestone that passed, before the next milestone or the review.
   if (r.gate?.paused) return pausedResult();
 }
 const allBuilt = results.length === milestones.length && milestones.length > 0 && results.every((r) => r.ok);
@@ -223,7 +224,6 @@ const reviewed = findingsOf(final?.reviews);
 const open = [...new Set([...reviewed.filter(isBlocking).map(findingLine), ...unfixed])];
 const raised = new Set([...open, ...reviewed.map(findingLine)]);
 const closed = unfixed.length ? [] : fixed.filter((l) => !raised.has(l));
-// What the first review said and the fix pass did not close still reaches the user, each finding once.
 const everyFinding = [...new Map([...findingsOf(first?.reviews), ...reviewed].map((f) => [findingLine(f), f])).values()];
 const missing = final?.missing ?? [];
 const lastGate = fixGate ?? planGate ?? last?.gate;

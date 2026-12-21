@@ -107,7 +107,7 @@ async function runWorkflow(args, milestones, planned = {}) {
 test('a sensitive staged run asks the review plan with --sensitive, which raises the tier without adding a reviewer', async () => {
   const { calls } = await runWorkflow({ request: 'Add a thing', sensitive: true }, [{ title: 'Only', scope: 'All.' }]);
   const asked = calls.find((c) => c.schema?.properties?.needed);
-  assert.match(asked.prompt, /`somi review --sensitive`/);
+  assert.match(asked.prompt, /`somi review --staged --sensitive`/);
   assert.doesNotMatch(asked.prompt, /--security/);
 });
 
@@ -121,16 +121,17 @@ test('the review plan comes from a relay that runs only somi review, never from 
   }
   const asked = calls.filter((c) => c.schema?.properties?.needed);
   assert.equal(asked.length, 1);
-  assert.match(asked[0].prompt, /`somi review`.*Run nothing else/s);
+  assert.match(asked[0].prompt, /`somi review --staged`.*Run nothing else/s);
   assert.ok(calls.indexOf(asked[0]) > calls.indexOf(checks.at(-1)), 'asked after the check passed, of the tree it left');
 });
 
-test('each milestone\'s tests are written before its build, by an agent told to change no source file, and the build is told to make them pass', async () => {
+test('one agent writes every milestone\'s tests before any build, told to change no source file, and each build is told to make them pass', async () => {
   const { calls } = await runWorkflow({ request: 'Add a thing' }, [{ title: 'First', scope: 'One.' }, { title: 'Second', scope: 'Two.' }]);
-  const writes = (c) => Boolean(c.schema?.properties?.files && !c.schema.properties.milestones);
+  const writes = (c) => Boolean(c.schema?.properties?.each);
   const steps = calls.filter((c) => writes(c) || c.schema?.properties?.status).map((c) => (writes(c) ? 'tests' : 'build'));
-  assert.deepEqual(steps, ['tests', 'build', 'tests', 'build']);
+  assert.deepEqual(steps, ['tests', 'build', 'build']);
   const writer = calls.find(writes);
+  assert.ok(writer.prompt.includes('1. First') && writer.prompt.includes('2. Second'), 'the writer sees every milestone');
   assert.match(writer.prompt, /change no source file/);
   assert.match(writer.prompt, /left out, of the wrong type, and at and just past each limit/);
 });

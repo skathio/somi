@@ -44,6 +44,15 @@ test('the pause is read at each milestone\'s check, and a pause after one of two
   assert.equal(countOf(kinds, 'build'), 1, 'the pause is no failed check, and the next milestone waits');
   assert.equal(checkpointProblem(value.resume), null);
   assert.deepEqual([value.resume.state.next, value.resume.state.done.length, value.resume.state.milestones.length], [1, 1, 2]);
+  assert.equal(value.resume.state.tests.length, 1, 'the next milestone\'s written tests are kept');
+});
+
+test('a run resumed from its own checkpoint writes no tests again and hands the next builder those already written', async () => {
+  const waiting = { tests_command: 'node --test tests/kept.test.mjs', files: ['tests/kept.test.mjs'] };
+  const state = { milestones: milestonesOf(2), next: 1, done: [{ title: 'Milestone 1', ok: true, tier: 'medium', left: [], summary: 's', tests_command: 'node --test x' }], handoff: 'h', test_command: 'node --test', deferred: [], uncovered: [], tests: [waiting] };
+  const { calls, kinds } = await runWorkflow(baseArgs({ resume: state }), scenario({ milestones: milestonesOf(2) }));
+  assert.equal(countOf(kinds, 'tests'), 0);
+  assert.ok(ofKind(calls, 'build')[0].prompt.includes('tests/kept.test.mjs'));
 });
 
 // What 5.9.0 saved when it paused after the first of two milestones.

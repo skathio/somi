@@ -26,7 +26,9 @@ export const WRITER_KINDS = new Set(['build', 'fix']);
 export const ONE_MILESTONE = [{ title: 'Only milestone', scope: 'Everything the request asks for.', lines: [1] }];
 export const milestonesOf = (n) => Array.from({ length: n }, (_, i) => ({ title: `Milestone ${i + 1}`, scope: `Part ${i + 1}.`, lines: [1] }));
 export const BUILT_DONE = { status: 'done', summary: 'built', left: [], command: MILESTONE_TESTS_COMMAND, tests_command: MILESTONE_TESTS_COMMAND, test_command: MILESTONE_TESTS_COMMAND };
-export const TESTS_WRITTEN = { tests_command: MILESTONE_TESTS_COMMAND, files: ['tests/milestone-under-test.test.mjs'], summary: 'written' };
+export const TESTS_ENTRY = { tests_command: MILESTONE_TESTS_COMMAND, files: ['tests/milestone-under-test.test.mjs'] };
+export const TESTS_WRITTEN = { each: [TESTS_ENTRY] };
+export const writtenFor = (milestones) => ({ each: milestones.map(() => TESTS_ENTRY) });
 export const NO_REVIEW = { needed: false, reviewers: [], tree: 'tree-1' };
 export const ONE_REVIEWER = { needed: true, tree: 'tree-1', reviewers: [{ agent: REVIEWER_AGENT, brief: REVIEWER_BRIEF }] };
 export const APPROVED = { verdict: 'approve', findings: [] };
@@ -40,7 +42,7 @@ export const KIND_RULES = [
   ['reviewer', (call) => Boolean(call.agentType || call.agent)],
   ['check', (call, props) => Boolean(props.ran)],
   ['plan', (call, props) => Boolean(props.milestones)],
-  ['tests', (call, props) => Boolean(props.files && props.tests_command)],
+  ['tests', (call, props) => Boolean(props.each)],
   ['review-plan', (call, props) => Boolean(props.needed || props.reviewers)],
   ['fix', (call, props) => Boolean(props.status) && isFixCall(call)],
   ['build', (call, props) => Boolean(props.status)],
@@ -64,7 +66,7 @@ export function checkAnswer(call, nth, setup, counters) {
 
 // Each scenario answers every stage; a test overrides only the answers its rule is about.
 export function scenario(overrides = {}) {
-  const setup = { tests: () => TESTS_WRITTEN, milestones: ONE_MILESTONE, exitOf: () => 0, outputOf: () => FAILURE_MARK, paused: () => 0, built: () => BUILT_DONE, fixed: () => BUILT_DONE, reviewPlan: NO_REVIEW, reviewed: () => APPROVED, checkReport: (_, report) => report, ...overrides };
+  const setup = { tests: () => writtenFor(setup.milestones), milestones: ONE_MILESTONE, exitOf: () => 0, outputOf: () => FAILURE_MARK, paused: () => 0, built: () => BUILT_DONE, fixed: () => BUILT_DONE, reviewPlan: NO_REVIEW, reviewed: () => APPROVED, checkReport: (_, report) => report, ...overrides };
   const counters = { tests: 0, check: 0, build: 0, fix: 0, reviewer: 0, probe: 0 };
   const byKind = {
     plan: () => ({ milestones: setup.milestones, files: ['src/a.js'], test_command: SUITE_COMMAND, suite_command: SUITE_COMMAND }),

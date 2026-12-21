@@ -49,9 +49,10 @@ function signalsFor(ctx, from, to) {
   return computeSignals(readDiff(ctx.root, from, to), ctx.configLayers ?? []);
 }
 
-// What this change needs, read from the diff. `always` and `security` come from a user asking, and only ever add a reviewer. `uncovered`
+// What this change needs, read from the diff. `always` and `security` come from a user asking, and only ever add a reviewer. `staged`
+// comes from /somi-deliver and adds the security reviewer on its usual tier, since a diff's names can miss every signal. `uncovered`
 // lets only a review recorded as sensitive answer for a tree that needs a security reviewer; it adds no reviewer.
-export function reviewPlan(ctx, { base, always = false, security = false, uncovered = false } = {}) {
+export function reviewPlan(ctx, { base, always = false, security = false, staged = false, uncovered = false } = {}) {
   const from = baseOf(ctx, base);
   const tree = snapshotTree(ctx.root);
   const signals = signalsFor(ctx, from, tree);
@@ -61,7 +62,7 @@ export function reviewPlan(ctx, { base, always = false, security = false, uncove
   // One reviewer per change. When a security signal fired, the security reviewer also reads the change as the code reviewer would, so
   // its attack paths and its defects come from one pass: a second reviewer on the same diff found little the first had not, at about
   // twice the cost.
-  if (!empty && (signals.security.length > 0 || security)) agents.push(SECURITY_REVIEWER);
+  if (!empty && (signals.security.length > 0 || security || staged === true)) agents.push(SECURITY_REVIEWER);
   else if (!empty && (fired.length > 0 || always)) agents.push(REVIEWER);
   // A clean review still vouches for a change until something new fires, so acting on its comments does not pay for it again. A user asking
   // is the exception, and so is an open blocking finding, whose fix needs a look. A sensitive request is answered only by a sensitive review,
