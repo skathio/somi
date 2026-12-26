@@ -12,13 +12,13 @@ const NAMES = ['eslint', 'ruff', 'clang-tidy', 'roslynator'];
 const read = (...parts) => fs.readFileSync(path.join(REPO, ...parts), 'utf8');
 
 test('the guides, the architecture and the changelog cover C++, the linters and effort', () => {
-  const unreleased = /\n## \[Unreleased\][^\n]*\n([\s\S]*?)(?=\n## \[)/.exec(read('CHANGELOG.md'))?.[1] ?? '';
+  const entry = /\n## \[6\.1\.0-beta\.1\][^\n]*\n([\s\S]*?)(?=\n## \[)/.exec(read('CHANGELOG.md'))?.[1] ?? '';
   const rows = [
     ['docs/configuration.md', read('docs', 'configuration.md'), [/C\+\+/, /quality\.lint/, /"?enabled"?/, /project_config/, /"effort"/, /xhigh/, /minimal/]],
     ['docs/ARCHITECTURE.md', read('docs', 'ARCHITECTURE.md'), [/C\+\+/, /lint-failed/, /lint-unavailable/, /\beffort\b/, ...NAMES.map((n) => new RegExp(n, 'i'))]],
     ['docs/commands.md', read('docs', 'commands.md'), [/C\+\+/, /somi linters/, /linters install/, /\beffort\b/]],
     ['docs/sandbox.md', read('docs', 'sandbox.md'), [/linters install/, /project_config/, /ESLint/]],
-    ['CHANGELOG.md, Unreleased', unreleased, [/C\+\+/, /\beffort\b/, /linters install/, ...NAMES.map((n) => new RegExp(n, 'i'))]],
+    ['CHANGELOG.md, 6.1.0-beta.1', entry, [/C\+\+/, /\beffort\b/, /linters install/, ...NAMES.map((n) => new RegExp(n, 'i'))]],
   ];
   for (const [name, text, needs] of rows) for (const need of needs) assert.match(text, need, name);
 });

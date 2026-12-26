@@ -143,7 +143,7 @@ for (const doc of ['docs/configuration.md', 'docs/ARCHITECTURE.md']) {
 
 test('every version file says the release VERSION names, 5.5.0 or later', () => {
   const current = read('VERSION').trim();
-  const [major, minor] = (/^(\d+)\.(\d+)\.\d+$/.exec(current) ?? []).slice(1).map(Number);
+  const [major, minor] = (/^(\d+)\.(\d+)\.\d+(?:-beta\.[1-9]\d*)?$/.exec(current) ?? []).slice(1).map(Number);
   assert.ok(major > 5 || (major === 5 && minor >= 5), `VERSION is a release from 5.5.0 on, got ${current}`);
   for (const f of ['package.json', '.claude-plugin/plugin.json', '.copilot-extension/extension.json']) assert.equal(json(f).version, current, f);
   assert.equal(json('package-lock.json').version, current);

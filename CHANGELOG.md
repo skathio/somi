@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ## [Unreleased]
 
+## [6.1.0-beta.1] — 2026-12-26 — feat: the quality gate reads C++ and lints what it scores, and a tier takes an effort
+
+**Beta.** It is not on npm: install it directly as a plugin. Nothing here removes or renames anything, but the gate now fails changes it passed before: C++ is scored, and lint errors count in every language it reads. To turn the linters off, set `quality.lint.enabled` to `false` in your global config.
+
 ### Added
 
 - **The quality gate reads C++.** `.cpp`, `.cc`, `.cxx`, `.hpp`, `.hh`, `.hxx` and `.h` files are parsed with a vendored, hash-checked grammar (tree-sitter-cpp, MIT, from @vscode/tree-sitter-wasm 0.3.1). Each function, method, constructor, destructor, operator and lambda is held to the function limits under its qualified name, C++ files to the file limits, and copies are looked for among C++ files. Lines the parser cannot follow are `unanalyzed` advice, and the rest of the file is still scored. `.c` files stay uncovered.
