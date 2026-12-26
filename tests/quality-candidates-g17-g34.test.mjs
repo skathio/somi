@@ -347,6 +347,28 @@ test('suppression fires on an added C# #pragma warning disable, [SuppressMessage
   });
 });
 
+test('a C# suppression is found by the name the compiler gives it: through an alias, a namespace alias, an @ or a character escape', async (t) => {
+  const CODE = 'System.Diagnostics.CodeAnalysis';
+  const using = (directives, attribute) => `${directives}\n${suppressFile(attribute)}`;
+  await assertFires(t, 'suppression', {
+    fires: {
+      'src/Alias.cs': using(`using S = ${CODE}.SuppressMessageAttribute;`, '[S("x", "RCS1033")]'),
+      'src/Global.cs': using(`global using S = global::${CODE}.UnconditionalSuppressMessageAttribute;`, '[S("x", "RCS1033")]'),
+      'src/Commented.cs': using(`using S = ${CODE}.SuppressMessageAttribute /* x */;`, '[S("x", "RCS1033")]'),
+      'src/Suffix.cs': using(`using QuietAttribute = ${CODE}.SuppressMessageAttribute;`, '[Quiet("x", "RCS1033")]'),
+      'src/Chain.cs': `using S = ${CODE}.SuppressMessageAttribute;\nnamespace N { using T = S; class C { [T("x", "RCS1033")] void F() { } } }\n`,
+      'src/Namespace.cs': using(`using D = ${CODE};`, '[D::SuppressMessage("x", "RCS1033")]'),
+      'src/At.cs': suppressFile('[@SuppressMessage("x", "RCS1033")]'),
+      'src/Escape.cs': suppressFile('[Suppress\\u004Dessage("x", "RCS1033")]'),
+    },
+    quiet: {
+      'src/OtherAlias.cs': using('using S = System.ObsoleteAttribute;', '[S("x")]'),
+      'src/AliasUnused.cs': using(`using S = ${CODE}.SuppressMessageAttribute;`, '[Obsolete("x")]'),
+      'src/AliasJustified.cs': using(`using S = ${CODE}.SuppressMessageAttribute;`, '[S("x", "RCS1033", Justification = "the caller logs every failure")]'),
+    },
+  });
+});
+
 test('a C# suppression is held to the suppressions limit, only where the change added it, and always in a benchmark', async (t) => {
   const list = await found(t, { 'src/Bare.cs': pragmaFile('#pragma warning disable CS0618') });
   assert.deepEqual(of(list, 'suppression').map((f) => [f.line, f.limit]), [[1, DEFAULT_LIMITS.suppressions.added]]);

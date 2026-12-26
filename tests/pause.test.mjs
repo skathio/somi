@@ -46,21 +46,20 @@ test('a note is not empty and at most 16 KB', (t) => {
   assert.throws(() => saveNote(dir, 'x'.repeat(MAX_NOTE + 1), { env }), /over 16 KB/);
 });
 
-test('a checkpoint is the staged workflow\'s, with from 1 to 8 milestones and one finished milestone before each it skips', () => {
+test('a checkpoint is the staged workflow\'s, with at least one milestone and one finished milestone before each it skips', () => {
   assert.equal(checkpointProblem(CHECKPOINT), null);
   assert.equal(checkpointProblem(withState({ next: 0, done: [] })), null, 'paused before any milestone finished');
   assert.equal(checkpointProblem(withState({ next: 2, done: [{}, {}] })), null, 'paused before the final checks');
   const cases = [
     [null, /object with args and state/], [[], /object with args and state/], [{ args: CHECKPOINT.args }, /object with args and state/],
     [{ ...CHECKPOINT, args: {} }, /names no request/], [{ ...CHECKPOINT, args: { request: '  ' } }, /names no request/], [{ ...CHECKPOINT, args: { request: 7 } }, /names no request/],
-    [withState({ milestones: [], next: 0, done: [] }), /from 1 to 8 milestones/], [withState({ milestones: 'Schema' }), /from 1 to 8 milestones/],
-    [withState({ milestones: Array.from({ length: 9 }, (_, i) => milestone(`m${i}`)) }), /from 1 to 8 milestones/],
+    [withState({ milestones: [], next: 0, done: [] }), /no milestones/], [withState({ milestones: 'Schema' }), /no milestones/],
     [withState({ milestones: [{ title: 'Schema' }, milestone('API')] }), /title and a scope/], [withState({ milestones: [null, milestone('API')] }), /title and a scope/],
     [withState({ next: 3, done: [{}, {}, {}] }), /next milestone is not one of its/], [withState({ next: -1 }), /next milestone/], [withState({ next: '1' }), /next milestone/], [withState({ next: 1.5 }), /next milestone/],
     [withState({ done: [] }), /one finished milestone before each/], [withState({ done: 'Schema' }), /one finished milestone before each/],
   ];
   for (const [value, problem] of cases) assert.match(checkpointProblem(value) ?? 'accepted', problem, JSON.stringify(value)?.slice(0, 80));
-  assert.equal(checkpointProblem(withState({ milestones: Array.from({ length: 8 }, (_, i) => milestone(`m${i}`)) })), null, 'eight is the most');
+  assert.equal(checkpointProblem(withState({ milestones: Array.from({ length: 40 }, (_, i) => milestone(`m${i}`)) })), null, 'large work has as many as it needs');
 });
 
 test('a checkpoint that is not JSON, not one, or over 256 KB is refused and leaves the pause as it was', (t) => {

@@ -1,9 +1,9 @@
-// launch.mjs: starts Claude Code or Copilot CLI with SoMi's agent, on the model the user's global config sets for the conversation's
-// tier. Only the global config counts here: a project's is cloned input, and it should not pick the model a session starts on.
+// launch.mjs: starts Claude Code or Copilot CLI with SoMi's agent, on the model and effort the user's global config sets for the
+// conversation's tier. Only the global config counts here: a project's is cloned input, and it should not pick the model a session starts on.
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { mainTier, resolveSpawn } from './tiers.mjs';
+import { EFFORT_FLAG, mainTier, resolveSpawn } from './tiers.mjs';
 
 export const LAUNCH_HOSTS = Object.freeze(['claude', 'copilot']);
 const AGENT = 'somi:somi';
@@ -13,10 +13,11 @@ const passed = (extra, flag) => extra.some((a) => a === flag || a.startsWith(`${
 /** The command and arguments to run. What the user passes comes last, and a flag they pass themselves is not added. */
 export function launchPlan({ host, config = {}, extra = [] }) {
   const tier = mainTier(config);
-  const { model } = resolveSpawn(config, host, tier);
+  const { model, effort } = resolveSpawn(config, host, tier);
   const args = [
     ...(passed(extra, '--agent') ? [] : ['--agent', AGENT]),
     ...(model && !passed(extra, '--model') ? ['--model', model] : []),
+    ...(effort && !passed(extra, EFFORT_FLAG[host]) ? [EFFORT_FLAG[host], effort] : []),
     // /somi-deliver runs as a Copilot workflow, which needs experimental mode.
     ...(host === 'copilot' && !passed(extra, '--experimental') && !passed(extra, '--no-experimental') ? ['--experimental'] : []),
     ...extra,

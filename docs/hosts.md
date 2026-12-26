@@ -7,6 +7,8 @@ SoMi runs on Claude Code and GitHub Copilot CLI from the same plugin. Most of it
 | Command names | `/somi-review` or `/somi:somi-review` | `/somi-review` only |
 | `/somi-deliver` | From the plugin's `workflows/` folder | Registered at session start, and needs `/experimental` |
 | Default tier models | `haiku`, `sonnet` and `opus` | None: set them yourself |
+| Effort levels for a tier | `low`, `medium`, `high`, `xhigh`, `max` | The same, and `none` and `minimal` |
+| Effort of a worker outside `/somi-deliver` | Its tier's | The session's: no documented option sets it |
 | Sandbox | `/sandbox`, with the profile in `profiles/claude.json` | `/sandbox enable`, in public preview |
 
 ## Command names

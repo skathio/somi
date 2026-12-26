@@ -35,7 +35,7 @@ A brief holds at most 200 lines, 16 KB and 40 requirements. SoMi refuses to save
 
 `/somi-deliver <work or ticket>` runs large work as SoMi's staged workflow. Only you can start it. Typed with nothing after it, it builds the open brief. The steps run in code, so each one gets its tier and none can be skipped or repeated:
 
-1. **Plan:** one agent on medium reads the request, or the open brief, lists the files to change, and runs the project's whole test suite once to return its command. It keeps to one milestone unless it estimates more than 400 changed lines or the request names stages; then it makes at most 8, each naming the request lines it covers. A request line no milestone covers, and that the request does not defer, is added to the last one.
+1. **Plan:** one agent on medium reads the request, or the open brief, lists the files to change, and runs the project's whole test suite once to return its command. It splits the work into milestones by [the rules below](#how-work-is-split-into-milestones), each naming the request lines it covers. A request line no milestone covers, and that the request does not defer, is added to the last one.
 2. **Tests:** one agent on medium that builds nothing writes the tests for every milestone, each milestone's in files of their own, for each rule its request lines state, including each new input left out, of the wrong type, and at and just past each limit the request states, with a rule's cases in one table. It changes no source file. One writer per milestone had cost nearly what each build did. On the deliver benchmark, tests a builder wrote for itself missed a fifth of the reference's mutants that tests written apart killed.
 3. **Build:** one agent on medium makes those tests pass, changing a test only where it contradicts the request and saying so, and adds a test for any rule they miss. It returns `done` or `blocked`, what it left undone, and the command that runs only its tests. Milestones run one after another, so no two agents write at once.
 4. **Check:** a relay on low runs the milestone's tests, the project's suite and `somi quality --scope pr`, and reports each command's exit code. While later milestones' tests are waiting, which fail until those are built, it runs the earlier milestones' tests in place of the suite. The check passes only when every exit code is 0. A failed check, including after a build that left part of its work undone, gets one rebuild on high, given the failures and what was left, and the check runs once more.
@@ -43,7 +43,25 @@ A brief holds at most 200 lines, 16 KB and 40 requirements. SoMi refuses to save
 6. **Fix:** a Blocker, or a Major that the review policy counts as blocking, gets one fix on medium. The same fix adds a protection the security reviewer says the change lacks, graded Major or Minor, when a small change in the files it touches closes the gap without altering the request. One that needs your decision comes back as a note, and so do all other Minor and Nit findings.
 7. **Final check:** after a fix, the tests, the suite and the quality gate run again, and the reviewers `somi_review` named read the change once more.
 
-Each of these runs at most once, so the run cannot loop. A second failed check, a blocked build, or a build that leaves work undone after its checks, stops the run and returns the milestone, the failures and what was left to you. The run is done only when every milestone is built, the final check passes and no blocking finding is open.
+**A conflict stops the run early.** When the plan, or the agent that writes the tests, finds that the request contradicts itself or something the project has decided, nothing is built. The run returns the question under `needs_decision`, and you start it again once you have answered.
+
+Each of these runs at most once, so the run cannot loop. A second failed check, a blocked build, or a build that leaves work undone after its checks, stops the run and returns the milestone, the failures and what was left to you. The run is done only when every milestone is built, the final check passes and no blocking finding is open. A gap in security that the second review finds also counts as open, because the one fix is spent.
+
+**What comes back first** is what you must act on, each entry in full: `needs_decision` holds questions only you can settle, `warnings` risks and defects the builders saw outside their work, `not_mine` anything the request needs that nothing covered, and `after_build` long jobs to run now. On Claude Code, `somi steps <run id>` then shows the time and tokens each step took.
+
+### How work is split into milestones
+
+Each milestone pays again for reading the code, building and checking, so the plan starts from one and splits only for a reason it has to name:
+
+- **Size:** the work is too big for one builder. About 1,000 changed lines is a guide, not a limit.
+- **Dependency:** later work needs this part finished and proven first.
+- **Area:** it uses mostly other files and other knowledge.
+- **Risk:** a migration or a security boundary, say, that must be proven before more is built on it.
+- **Asked:** your request names it as a stage.
+
+A milestone is a complete result with its own tests, docs and changelog lines. A phase such as discovery, docs or cleanup is never one, nor is a small leftover, nor one item of a list of similar things unless it is large by itself. Long measurement jobs are kept out of the build and come back under `after_build`.
+
+There is no limit on how many there are, since large work can need many. Code looks at the split: a milestone with no reason, one under about 200 changed lines, or one that works mostly on the files of the one before it when one builder could take both, sends the plan back once. What it keeps is built, nothing is dropped, and what is still questioned comes back under `milestone_flags`. A stage you asked for is never questioned.
 
 On Copilot, `/somi-deliver` needs `/experimental`. See [Hosts](hosts.md).
 

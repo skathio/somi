@@ -13,6 +13,8 @@
 // only tighten: a looser value there is ignored and reported. A benchmark scores a whole draw as a pull request with the defaults alone,
 // so its results stay comparable.
 
+import { resolveLint } from './lint-settings.mjs';
+
 // commit and pr gate a change. repo is a report on the whole codebase as it stands, for cleanups and refactors.
 export const CHANGE_SCOPES = Object.freeze(['commit', 'pr']);
 export const SCOPES = Object.freeze([...CHANGE_SCOPES, 'repo']);
@@ -163,7 +165,7 @@ function apply(limits, ignored, { where, prefix, group, key, value }) {
 
 function applyLayer(limits, ignored, { where, prefix, layer }) {
   for (const [group, values] of Object.entries(layer ?? {})) {
-    if (prefix === 'quality' && (SCOPES.includes(group) || ['timeout_seconds', 'level', FORBID_KEY].includes(group))) continue;
+    if (prefix === 'quality' && (SCOPES.includes(group) || ['timeout_seconds', 'level', 'lint', FORBID_KEY].includes(group))) continue;
     if (removedLimit(group)) continue;
     // Own keys only: a name such as constructor or __proto__ would otherwise reach Object and its prototype.
     if (!Object.hasOwn(DEFAULT_LIMITS, group)) { ignored.push({ where, key: `${prefix}.${group}`, reason: NOT_A_LIMIT }); continue; }
@@ -173,7 +175,7 @@ function applyLayer(limits, ignored, { where, prefix, layer }) {
 
 /**
  * { limits, level, ignored } at one scope: the scope's defaults at the chosen level, then the global file's shared quality and its quality.<scope>, then the
- * project file's, in that order.
+ * project file's, in that order. ignored also holds what either file sets for the timeout and for linting that does not apply.
  */
 export function resolveLimits({ global = {}, project = {}, scope = 'pr' } = {}) {
   const chosen = resolveLevel({ global, project });
@@ -183,7 +185,7 @@ export function resolveLimits({ global = {}, project = {}, scope = 'pr' } = {}) 
     applyLayer(limits, ignored, { where, prefix: 'quality', layer: file?.quality });
     applyLayer(limits, ignored, { where, prefix: `quality.${scope}`, layer: file?.quality?.[scope] });
   }
-  return { limits, level: chosen.level, ignored: [...ignored, ...resolveTimeout({ global, project }).ignored] };
+  return { limits, level: chosen.level, ignored: [...ignored, ...resolveTimeout({ global, project }).ignored, ...resolveLint({ global, project }).ignored] };
 }
 
 // Folders that must not import others, as quality.forbid_imports: [{ "from": "src/ui/", "to": "src/db/" }]. Each rule only adds a

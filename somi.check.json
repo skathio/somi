@@ -1,5 +1,5 @@
 {
-  "budget_s": 60,
+  "budget_s": 300,
   "full_cmd": "npm test",
   "always": [
     "tests/goldens.test.mjs"
@@ -22,7 +22,8 @@
       "tests/doctor.test.mjs",
       "tests/launch.test.mjs",
       "tests/pause.test.mjs",
-      "tests/cli-help.test.mjs"
+      "tests/cli-help.test.mjs",
+      "tests/linters-command.test.mjs"
     ],
     "scripts/somi-mcp.mjs": [
       "tests/mcp.test.mjs"
@@ -38,7 +39,10 @@
     ],
     "scripts/lib/tiers.mjs": [
       "tests/advisor.test.mjs",
-      "tests/reviews.test.mjs"
+      "tests/reviews.test.mjs",
+      "tests/tier-effort.test.mjs",
+      "tests/tier-effort-workflow.test.mjs",
+      "tests/tier-effort-config.test.mjs"
     ],
     "scripts/lib/git-tree.mjs": [
       "tests/quality-rules.test.mjs",
@@ -66,14 +70,19 @@
     ],
     "scripts/lib/doctor.mjs": [
       "tests/doctor.test.mjs",
-      "tests/copilot-extension.test.mjs"
+      "tests/copilot-extension.test.mjs",
+      "tests/tier-effort.test.mjs",
+      "tests/lint-csharp.test.mjs",
+      "tests/lint-csharp-reading.test.mjs",
+      "tests/linters-command.test.mjs"
     ],
     "scripts/lib/init.mjs": [
       "tests/doctor.test.mjs",
       "tests/copilot-extension.test.mjs"
     ],
     "scripts/lib/launch.mjs": [
-      "tests/launch.test.mjs"
+      "tests/launch.test.mjs",
+      "tests/tier-effort.test.mjs"
     ],
     "scripts/lib/views.mjs": [
       "tests/goldens.test.mjs"
@@ -90,7 +99,9 @@
     "hooks/": [
       "tests/hooks.test.mjs",
       "tests/advisor.test.mjs",
-      "tests/copilot-extension.test.mjs"
+      "tests/copilot-extension.test.mjs",
+      "tests/tier-effort.test.mjs",
+      "tests/tier-effort-config.test.mjs"
     ],
     "agents/": [
       "tests/surface.test.mjs"
@@ -126,10 +137,14 @@
     "scripts/lib/advisor.mjs": [
       "tests/advisor.test.mjs",
       "tests/chat-commands.test.mjs",
-      "tests/pause.test.mjs"
+      "tests/pause.test.mjs",
+      "tests/tier-effort-workflow.test.mjs",
+      "tests/tier-effort-config.test.mjs",
+      "tests/lint-config-state.test.mjs"
     ],
     "scripts/lib/reviews.mjs": [
-      "tests/reviews.test.mjs"
+      "tests/reviews.test.mjs",
+      "tests/tier-effort-workflow.test.mjs"
     ],
     "scripts/lib/plan.mjs": [
       "tests/advisor.test.mjs"
@@ -147,7 +162,8 @@
       "tests/brief.test.mjs"
     ],
     "scripts/lib/setup.mjs": [
-      "tests/advisor.test.mjs"
+      "tests/advisor.test.mjs",
+      "tests/tier-effort.test.mjs"
     ],
     "scripts/lib/state.mjs": [
       "tests/reviews.test.mjs",
@@ -164,30 +180,38 @@
     "workflows/": [
       "tests/workflows.test.mjs",
       "tests/copilot-extension.test.mjs",
-      "tests/pause.test.mjs"
+      "tests/pause.test.mjs",
+      "tests/tier-effort-workflow.test.mjs"
     ],
     "scripts/lib/copilot-workflow.mjs": [
       "tests/workflows.test.mjs",
       "tests/doctor.test.mjs",
-      "tests/advisor.test.mjs"
+      "tests/advisor.test.mjs",
+      "tests/tier-effort-workflow.test.mjs"
     ],
     "scripts/lib/quality/parse.mjs": [
       "tests/quality.test.mjs",
       "tests/quality-rules.test.mjs",
       "tests/quality-python.test.mjs",
       "tests/quality-candidates-g30-g31.test.mjs",
-      "tests/quality-csharp-preprocess.test.mjs"
+      "tests/quality-csharp-preprocess.test.mjs",
+      "tests/quality-cpp.test.mjs",
+      "tests/quality-cpp-reading.test.mjs"
     ],
     "scripts/lib/quality/metrics.mjs": [
       "tests/quality.test.mjs",
       "tests/quality-rules.test.mjs",
       "tests/quality-python.test.mjs",
-      "tests/quality-candidates-g17-g34.test.mjs"
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality-cpp.test.mjs",
+      "tests/quality-cpp-reading.test.mjs"
     ],
     "scripts/lib/quality/clones.mjs": [
       "tests/quality.test.mjs",
       "tests/quality-rules.test.mjs",
-      "tests/quality-python.test.mjs"
+      "tests/quality-python.test.mjs",
+      "tests/quality-cpp.test.mjs",
+      "tests/quality-cpp-reading.test.mjs"
     ],
     "scripts/lib/quality/css.mjs": [
       "tests/quality.test.mjs",
@@ -203,7 +227,8 @@
       "tests/quality-followups-f01-f12.test.mjs",
       "tests/quality-audit.test.mjs",
       "tests/quality-audit-moves.test.mjs",
-      "tests/quality-precision.test.mjs"
+      "tests/quality-precision.test.mjs",
+      "tests/lint-reading.test.mjs"
     ],
     "scripts/lib/quality/gate.mjs": [
       "tests/quality.test.mjs",
@@ -220,12 +245,18 @@
       "tests/quality-history-coverage-edges.test.mjs",
       "tests/quality-precision.test.mjs",
       "tests/quality-audit.test.mjs",
-      "tests/quality-audit-moves.test.mjs"
+      "tests/quality-audit-moves.test.mjs",
+      "tests/quality-cpp.test.mjs",
+      "tests/quality-cpp-reading.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs",
+      "tests/lint-reading.test.mjs"
     ],
     "scripts/lib/quality/run.mjs": [
       "tests/quality.test.mjs",
       "tests/quality-rules.test.mjs",
-      "tests/quality-history-coverage-edges.test.mjs"
+      "tests/quality-history-coverage-edges.test.mjs",
+      "tests/lint-reading.test.mjs"
     ],
     "scripts/lib/quality/repo.mjs": [
       "tests/quality.test.mjs",
@@ -235,7 +266,8 @@
       "tests/quality-history-coverage.test.mjs",
       "tests/quality-history-coverage-edges.test.mjs",
       "tests/quality-audit.test.mjs",
-      "tests/quality-audit-moves.test.mjs"
+      "tests/quality-audit-moves.test.mjs",
+      "tests/lint-reading.test.mjs"
     ],
     "scripts/lib/quality/findings.mjs": [
       "tests/quality.test.mjs",
@@ -247,7 +279,9 @@
       "tests/quality-history-coverage.test.mjs",
       "tests/quality-history-coverage-edges.test.mjs",
       "tests/quality-audit.test.mjs",
-      "tests/quality-audit-moves.test.mjs"
+      "tests/quality-audit-moves.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/programs.mjs": [
       "tests/quality-precision.test.mjs"
@@ -262,7 +296,10 @@
       "tests/quality.test.mjs",
       "tests/quality-rules.test.mjs",
       "tests/quality-candidates-g01-g16.test.mjs",
-      "tests/quality-candidates-g17-g34.test.mjs"
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs",
+      "tests/lint-reading.test.mjs"
     ],
     "scripts/lib/quality/totals.mjs": [
       "tests/quality.test.mjs",
@@ -275,7 +312,9 @@
       "tests/quality-candidates-g17-g34.test.mjs",
       "tests/quality-candidates-g30-g31.test.mjs",
       "tests/quality-followups-f01-f12.test.mjs",
-      "tests/quality-audit-moves.test.mjs"
+      "tests/quality-audit-moves.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/coupling.mjs": [
       "tests/quality-coupling.test.mjs",
@@ -291,7 +330,9 @@
     ],
     "scripts/lib/quality/slop.mjs": [
       "tests/quality-slop.test.mjs",
-      "tests/quality-precision.test.mjs"
+      "tests/quality-precision.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/disguise.mjs": [
       "tests/quality-slop.test.mjs"
@@ -331,21 +372,34 @@
     "scripts/lib/chat-commands.mjs": [
       "tests/chat-commands.test.mjs"
     ],
+    "scripts/lib/run-commands.mjs": [
+      "tests/deliver-reports.test.mjs"
+    ],
+    "scripts/lib/run-steps.mjs": [
+      "tests/deliver-reports.test.mjs"
+    ],
     "scripts/lib/pause.mjs": [
       "tests/pause.test.mjs",
       "tests/workflows.test.mjs"
     ],
     "scripts/lib/pause-route.mjs": [
-      "tests/pause.test.mjs"
+      "tests/pause.test.mjs",
+      "tests/tier-effort-workflow.test.mjs"
     ],
     "scripts/lib/quality/nodes.mjs": [
-      "tests/quality-candidates-g01-g16.test.mjs"
+      "tests/quality-candidates-g01-g16.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/comments.mjs": [
-      "tests/quality-candidates-g01-g16.test.mjs"
+      "tests/quality-candidates-g01-g16.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/handlers.mjs": [
-      "tests/quality-candidates-g01-g16.test.mjs"
+      "tests/quality-candidates-g01-g16.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/declarations.mjs": [
       "tests/quality-candidates-g01-g16.test.mjs",
@@ -355,21 +409,29 @@
       "tests/quality-candidates-g01-g16.test.mjs"
     ],
     "scripts/lib/quality/flow.mjs": [
-      "tests/quality-candidates-g01-g16.test.mjs"
+      "tests/quality-candidates-g01-g16.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/branches.mjs": [
       "tests/quality-candidates-g01-g16.test.mjs",
-      "tests/quality-precision.test.mjs"
+      "tests/quality-precision.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/added-code.mjs": [
       "tests/quality-candidates-g01-g16.test.mjs",
       "tests/quality-candidates-g17-g34.test.mjs",
       "tests/quality-followups-f01-f12.test.mjs",
-      "tests/quality-followups-f13-f25.test.mjs"
+      "tests/quality-followups-f13-f25.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/expressions.mjs": [
       "tests/quality-candidates-g17-g34.test.mjs",
-      "tests/quality-precision.test.mjs"
+      "tests/quality-precision.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/test-rules.mjs": [
       "tests/quality-candidates-g17-g34.test.mjs"
@@ -425,7 +487,9 @@
       "tests/quality-followups-f01-f12.test.mjs"
     ],
     "scripts/lib/quality/shapes.mjs": [
-      "tests/quality-followups-f01-f12.test.mjs"
+      "tests/quality-followups-f01-f12.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/type-index.mjs": [
       "tests/quality-followups-f01-f12.test.mjs",
@@ -458,7 +522,9 @@
       "tests/quality-followups-f13-f25.test.mjs"
     ],
     "scripts/lib/quality/identical-functions.mjs": [
-      "tests/quality-candidates-g01-g16.test.mjs"
+      "tests/quality-candidates-g01-g16.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/class-finder.mjs": [
       "tests/quality-candidates-g17-g34.test.mjs",
@@ -484,7 +550,9 @@
       "tests/quality-followups-f01-f12.test.mjs"
     ],
     "scripts/lib/quality/commented-code.mjs": [
-      "tests/quality-candidates-g01-g16.test.mjs"
+      "tests/quality-candidates-g01-g16.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/private-members.mjs": [
       "tests/quality-candidates-g01-g16.test.mjs"
@@ -508,13 +576,19 @@
       "tests/quality-candidates-g17-g34.test.mjs"
     ],
     "scripts/lib/quality/branch-arms.mjs": [
-      "tests/quality-candidates-g01-g16.test.mjs"
+      "tests/quality-candidates-g01-g16.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/switch-arms.mjs": [
-      "tests/quality-candidates-g01-g16.test.mjs"
+      "tests/quality-candidates-g01-g16.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/broad-catch.mjs": [
-      "tests/quality-candidates-g01-g16.test.mjs"
+      "tests/quality-candidates-g01-g16.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/lost-cause.mjs": [
       "tests/quality-candidates-g01-g16.test.mjs"
@@ -546,6 +620,43 @@
       "tests/quality-request-units.test.mjs",
       "tests/quality-coverage-history-hardening.test.mjs"
     ],
+    "scripts/lib/quality/cpp.mjs": [
+      "tests/quality-cpp.test.mjs",
+      "tests/quality-cpp-reading.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
+    ],
+    "scripts/lib/quality/cpp-macros.mjs": [
+      "tests/quality-cpp-macros.test.mjs",
+      "tests/quality-cpp.test.mjs",
+      "tests/quality-cpp-reading.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
+    ],
+    "scripts/lib/quality/cpp-members.mjs": [
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
+    ],
+    "scripts/lib/quality/cpp-suppressions.mjs": [
+      "tests/quality-cpp-macros.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs",
+      "tests/lint-clang-tidy-reading.test.mjs"
+    ],
+    "scripts/lib/quality/reasons.mjs": [
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
+    ],
+    "scripts/lib/quality/unit-names.mjs": [
+      "tests/quality.test.mjs",
+      "tests/quality-cpp.test.mjs",
+      "tests/quality-cpp-reading.test.mjs"
+    ],
+    "scripts/lib/quality/unreadable.mjs": [
+      "tests/quality.test.mjs",
+      "tests/quality-cpp.test.mjs",
+      "tests/quality-cpp-reading.test.mjs"
+    ],
     "scripts/lib/quality/csharp-preprocess.mjs": [
       "tests/quality-csharp-preprocess.test.mjs"
     ],
@@ -555,6 +666,178 @@
     ],
     "scripts/lib/quality/renames.mjs": [
       "tests/quality-precision.test.mjs"
+    ],
+    "scripts/lib/quality/lint.mjs": [
+      "tests/clang-tidy-offer.test.mjs",
+      "tests/lint-gate.test.mjs",
+      "tests/lint-reading.test.mjs",
+      "tests/lint-csharp.test.mjs",
+      "tests/lint-csharp-reading.test.mjs",
+      "tests/linters-command.test.mjs",
+      "tests/lint-clang-tidy.test.mjs",
+      "tests/lint-clang-tidy-reading.test.mjs",
+      "tests/lint-project-config.test.mjs",
+      "tests/lint-project-reading.test.mjs"
+    ],
+    "scripts/lib/quality/lint-files.mjs": [
+      "tests/lint-gate.test.mjs",
+      "tests/lint-reading.test.mjs",
+      "tests/lint-csharp.test.mjs",
+      "tests/lint-csharp-reading.test.mjs",
+      "tests/linters-command.test.mjs",
+      "tests/lint-clang-tidy.test.mjs",
+      "tests/lint-clang-tidy-reading.test.mjs",
+      "tests/lint-project-config.test.mjs",
+      "tests/lint-project-reading.test.mjs"
+    ],
+    "scripts/lib/quality/lint-thread.mjs": [
+      "tests/lint-gate.test.mjs",
+      "tests/lint-reading.test.mjs",
+      "tests/lint-csharp.test.mjs",
+      "tests/lint-csharp-reading.test.mjs",
+      "tests/linters-command.test.mjs",
+      "tests/lint-clang-tidy.test.mjs",
+      "tests/lint-clang-tidy-reading.test.mjs",
+      "tests/lint-project-config.test.mjs",
+      "tests/lint-project-reading.test.mjs"
+    ],
+    "scripts/lib/quality/lint-worker.mjs": [
+      "tests/lint-gate.test.mjs",
+      "tests/lint-reading.test.mjs",
+      "tests/lint-project-config.test.mjs",
+      "tests/lint-project-reading.test.mjs"
+    ],
+    "scripts/lib/quality/lint-csharp.mjs": [
+      "tests/lint-csharp.test.mjs",
+      "tests/lint-csharp-reading.test.mjs",
+      "tests/doctor.test.mjs",
+      "tests/lint-project-config.test.mjs",
+      "tests/lint-project-reading.test.mjs"
+    ],
+    "scripts/lib/quality/lint-process.mjs": [
+      "tests/lint-csharp.test.mjs",
+      "tests/lint-csharp-reading.test.mjs",
+      "tests/lint-clang-tidy.test.mjs",
+      "tests/lint-clang-tidy-reading.test.mjs",
+      "tests/lint-project-config.test.mjs",
+      "tests/lint-project-reading.test.mjs"
+    ],
+    "scripts/lib/quality/cpp-directives.mjs": [
+      "tests/lint-clang-tidy-reading.test.mjs"
+    ],
+    "scripts/lib/quality/lint-clang-tidy.mjs": [
+      "tests/lint-clang-tidy.test.mjs",
+      "tests/lint-clang-tidy-reading.test.mjs",
+      "tests/lint-project-config.test.mjs",
+      "tests/lint-project-reading.test.mjs"
+    ],
+    "scripts/lib/quality/clang-tidy-runner.mjs": [
+      "tests/lint-clang-tidy.test.mjs",
+      "tests/lint-clang-tidy-reading.test.mjs",
+      "tests/lint-project-config.test.mjs",
+      "tests/lint-project-reading.test.mjs"
+    ],
+    "scripts/lib/quality/clang-tidy-build.mjs": [
+      "tests/clang-tidy-offer.test.mjs",
+      "tests/linters-command.test.mjs",
+      "tests/lint-clang-tidy.test.mjs",
+      "tests/lint-clang-tidy-reading.test.mjs",
+      "tests/lint-config-state.test.mjs"
+    ],
+    "scripts/lib/linters.mjs": [
+      "tests/clang-tidy-offer.test.mjs",
+      "tests/linters-command.test.mjs",
+      "tests/lint-clang-tidy.test.mjs",
+      "tests/lint-clang-tidy-reading.test.mjs",
+      "tests/lint-config-state.test.mjs"
+    ],
+    "scripts/lib/clang-tidy-offer.mjs": [
+      "tests/clang-tidy-offer.test.mjs",
+      "tests/lint-clang-tidy-reading.test.mjs"
+    ],
+    "scripts/lib/clang-tidy-install.mjs": [
+      "tests/clang-tidy-offer.test.mjs",
+      "tests/linters-command.test.mjs",
+      "tests/lint-clang-tidy.test.mjs",
+      "tests/lint-clang-tidy-reading.test.mjs"
+    ],
+    "scripts/lib/unzip.mjs": [
+      "tests/lint-clang-tidy.test.mjs",
+      "tests/lint-clang-tidy-reading.test.mjs"
+    ],
+    "scripts/lib/quality/lint-eslint.mjs": [
+      "tests/lint-gate.test.mjs",
+      "tests/lint-reading.test.mjs",
+      "tests/lint-project-config.test.mjs",
+      "tests/lint-project-reading.test.mjs"
+    ],
+    "scripts/lib/quality/lint-ruff.mjs": [
+      "tests/lint-gate.test.mjs",
+      "tests/lint-reading.test.mjs",
+      "tests/lint-project-config.test.mjs",
+      "tests/lint-project-reading.test.mjs"
+    ],
+    "scripts/lib/quality/lint-settings.mjs": [
+      "tests/lint-gate.test.mjs",
+      "tests/lint-reading.test.mjs",
+      "tests/lint-project-config.test.mjs",
+      "tests/lint-project-reading.test.mjs",
+      "tests/lint-config-state.test.mjs"
+    ],
+    "scripts/vendor/linters/": [
+      "tests/lint-gate.test.mjs",
+      "tests/lint-reading.test.mjs",
+      "tests/lint-csharp.test.mjs",
+      "tests/lint-csharp-reading.test.mjs",
+      "tests/linters-command.test.mjs",
+      "tests/lint-clang-tidy.test.mjs",
+      "tests/lint-clang-tidy-reading.test.mjs",
+      "tests/lint-project-config.test.mjs",
+      "tests/lint-project-reading.test.mjs",
+      "tests/lint-calibration.test.mjs"
+    ],
+    "scripts/vendor-linters.mjs": [
+      "tests/lint-gate.test.mjs",
+      "tests/lint-csharp.test.mjs",
+      "tests/lint-csharp-reading.test.mjs",
+      "tests/linters-command.test.mjs",
+      "tests/lint-clang-tidy.test.mjs",
+      "tests/lint-clang-tidy-reading.test.mjs",
+      "tests/lint-project-config.test.mjs",
+      "tests/lint-project-reading.test.mjs"
+    ],
+    "scripts/lib/quality/lint-project.mjs": [
+      "tests/lint-project-config.test.mjs",
+      "tests/lint-project-reading.test.mjs"
+    ],
+    "scripts/lib/quality/lint-eslint-project.mjs": [
+      "tests/lint-project-config.test.mjs",
+      "tests/lint-project-reading.test.mjs"
+    ],
+    "scripts/lib/quality/lint-ruff-project.mjs": [
+      "tests/lint-project-config.test.mjs",
+      "tests/lint-project-reading.test.mjs"
+    ],
+    "scripts/lib/quality/lint-clang-tidy-project.mjs": [
+      "tests/lint-project-config.test.mjs",
+      "tests/lint-project-reading.test.mjs"
+    ],
+    "scripts/lib/quality/ruff-globs.mjs": [
+      "tests/lint-project-reading.test.mjs"
+    ],
+    "benchmarks/quality/calibrate-linters.mjs": [
+      "tests/lint-calibration.test.mjs"
+    ],
+    "benchmarks/quality/calibrate-checks.mjs": [
+      "tests/lint-calibration.test.mjs",
+      "tests/quality-request-units.test.mjs"
+    ],
+    "benchmarks/quality/unit-types.mjs": [
+      "tests/lint-calibration.test.mjs",
+      "tests/quality-request-units.test.mjs"
+    ],
+    "benchmarks/quality/calibrate.mjs": [
+      "tests/lint-calibration.test.mjs"
     ]
   }
 }

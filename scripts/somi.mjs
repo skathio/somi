@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { advise } from './lib/advisor.mjs';
+import { advise, somiCommand } from './lib/advisor.mjs';
 import { runCheck } from './lib/check.mjs';
 import { ConfigFileError, globalConfigPath, loadConfig, readConfigFile } from './lib/config-files.mjs';
 import { duplicateHookWarnings, runDoctor } from './lib/doctor.mjs';
@@ -19,15 +19,20 @@ import { copilotHomeExists, installCopilotExtension, projectExtensionWarnings } 
 import { LAUNCH_HOSTS, launchPlan, spawnPlan } from './lib/launch.mjs';
 import { briefStatus, closeBrief, readBrief, saveBrief } from './lib/brief.mjs';
 import { addToLedger, readLedger } from './lib/ledger.mjs';
+import { lintersCommand } from './lib/linters.mjs';
 import { migrate } from './lib/migrate.mjs';
 import { lastCheck, migratedFindings, pullRequest } from './lib/pr.mjs';
 import { PAUSED_EXIT, activePause, askPause, clearPause, pauseView, readPause, resumePause, saveCheckpoint, saveNote } from './lib/pause.mjs';
 import { closePlan, markMilestoneDone, planStatus, savePlan } from './lib/plan.mjs';
 import { ReviewInputError } from './lib/policy.mjs';
 import { CHANGE_SCOPES, SCOPES, limitsFor, resolveForbidden, resolveLimits } from './lib/quality/limits.mjs';
+import { LINT_DEFAULTS, resolveLint } from './lib/quality/lint-settings.mjs';
 import { repoQuality } from './lib/quality/repo.mjs';
 import { qualityGate } from './lib/quality/gate.mjs';
 import { readReviews, recordReviews, sensitiveReviewPlan } from './lib/reviews.mjs';
+import { repositoryOffer } from './lib/clang-tidy-offer.mjs';
+import { runCommand } from './lib/run-commands.mjs';
+import { stepsCommand } from './lib/run-steps.mjs';
 import { setupAgent } from './lib/setup.mjs';
 import { ShardError, confirmProjectShards, listShards, slot, unslot } from './lib/shards.mjs';
 import { StateError, statePaths, writeStateFile } from './lib/state.mjs';
@@ -47,19 +52,24 @@ const USAGE = [
   ['brief', 'somi brief | --show | --close                           saves the brief from stdin, shows it, or ends it'],
   ['pause', 'somi pause [--note TEXT] [--save FILE] | --status       asks running work to stop at a safe point; --status exits 3 while one is asked'],
   ['resume', 'somi resume [--clear]                                   marks the pause resumed and shows what it holds; --clear removes it'],
+  ['run', 'somi run <command>...                                   runs each shell command in turn from the repository root and prints its exit code, for a check of the staged workflow'],
+  ['steps', 'somi steps <run id>                                     the time and tokens each step of a staged run took, on Claude Code'],
   ['setup', 'somi setup [--host claude|copilot]                      makes SoMi the session agent, on the model set for its tier'],
   ['slot', 'somi slot <step> <plugin:component> [--mode read|write] [--project] | --list | --remove | --confirm'],
   ['ledger', 'somi ledger --kind decision|constraint|pointer --text T'],
   ['migrate', 'somi migrate                                            imports what is still open from a 4.x .somi/ tree'],
   ['doctor', 'somi doctor [--host claude|copilot] [--profile]         checks the setup and the sandbox; --profile prints the sandbox profile'],
+  ['linters', 'somi linters [install|decline]                          shows the quality gate\'s linters and whether each can run here; install downloads clang-tidy, for C++, and decline stops SoMi from offering it'],
   ['init', 'somi init [--host copilot]                              registers the staged workflow with Copilot CLI, once for every project'],
   ['launch', 'somi launch claude|copilot [args...]                    starts the host with SoMi\'s agent, on the model set for its tier'],
 ];
 const EXIT_CODES = 'Exit codes: 0 done, 1 a check, the doctor or the pull request gate failed, 64 the request was refused.';
 const HELP_FLAGS = new Set(['--help', '-h']);
 
+const usageOf = (command) => USAGE.filter(([name]) => !command || name === command).map(([, line]) => line);
+
 function help(command) {
-  const lines = USAGE.filter(([name]) => !command || name === command).map(([, line]) => line);
+  const lines = usageOf(command);
   const head = command ? '' : 'somi: the command line behind SoMi\'s tools. `somi <command> --help` shows one command.\n\n';
   process.stdout.write(`${head}${lines.join('\n')}\n\n${EXIT_CODES}\n`);
   return 0;
@@ -129,13 +139,14 @@ async function quality(ctx, args) {
   if (!SCOPES.includes(scope)) throw new StateError(`quality takes --scope ${SCOPES.join(', ')}`);
   const { from, to, revisions } = comparison(ctx.root, { scope, from: values.from, base: values.base, head: values.head });
   const { limits, level, ignored } = values.benchmark ? { limits: limitsFor(scope), level: 'strict', ignored: [] } : resolveLimits({ global: ctx.configLayers[0], project: ctx.configLayers[1], scope });
+  const lint = values.benchmark ? LINT_DEFAULTS : resolveLint({ global: ctx.configLayers[0], project: ctx.configLayers[1] }).lint;
   if (scope === 'repo') {
-    const report = await repoQuality(ctx.root, { rev: to, limits, now: ctx.now() });
+    const report = await repoQuality(ctx.root, { rev: to, limits, lint, now: ctx.now() });
     print({ ...report, scope, level, tree: to, ...(ignored.length ? { ignored_config: ignored } : {}) });
     return report.ok ? 0 : 1;
   }
   const rules = values.benchmark ? { forbid: [], ignored: [] } : resolveForbidden({ global: ctx.configLayers[0], project: ctx.configLayers[1] });
-  const result = await qualityGate(ctx.root, { from, to, limits, forbid: rules.forbid, now: ctx.now(), mode: values.benchmark ? 'benchmark' : 'project', repoFiles: listFiles(ctx.root, to) });
+  const result = await qualityGate(ctx.root, { from, to, limits, lint, forbid: rules.forbid, now: ctx.now(), mode: values.benchmark ? 'benchmark' : 'project', repoFiles: listFiles(ctx.root, to) });
   const notApplied = [...ignored, ...rules.ignored];
   const changed = changedPaths(ctx.root, from, to);
   // A pull request named by its revisions with nothing between them was compared wrongly or not at all, so it fails rather than pass.
@@ -245,6 +256,13 @@ function launch(args) {
   });
 }
 
+async function linters(args) {
+  const { code, out, err } = await lintersCommand(args, usageOf('linters').join('\n'));
+  process.stdout.write(out);
+  process.stderr.write(err);
+  return code;
+}
+
 const printed = (value, ok = true) => { print(value); return ok ? 0 : 1; };
 
 // Each command takes the project context and its own arguments, and returns the exit code.
@@ -270,10 +288,12 @@ const COMMANDS = {
   brief: (ctx, args) => { brief(ctx, args); return 0; },
   pause,
   resume,
+  run: async (ctx, args) => printed(await runCommand(ctx.root, args)),
   setup: (ctx, args) => {
     const { values } = parseArgs({ args, options: { host: { type: 'string' } } });
     const result = setupAgent({ host: values.host === 'claude' || values.host === 'copilot' ? values.host : ctx.host, config: ctx.config, pluginRoot: PLUGIN_ROOT, env: ctx.env });
-    return printed(result, result.written);
+    const offer = repositoryOffer(somiCommand, ctx);
+    return printed({ ...result, ...(offer ? { offer } : {}) }, result.written);
   },
   slot: slotCommand,
   ledger: (ctx, args) => {
@@ -284,8 +304,8 @@ const COMMANDS = {
   init: initCommand,
 };
 
-// These need no project context: the doctor's probes and launch run anywhere.
-const WITHOUT_PROJECT = { doctor, launch };
+// These need no project context: the doctor's probes, the linters, launch and a run's steps work anywhere.
+const WITHOUT_PROJECT = { doctor, linters, launch, steps: (args) => printed(stepsCommand(args)) };
 
 function main(argv) {
   const [command, ...args] = argv;
@@ -294,9 +314,8 @@ function main(argv) {
   const known = command !== undefined && (Object.hasOwn(WITHOUT_PROJECT, command) || Object.hasOwn(COMMANDS, command));
   if (known && wantsHelp(command, args)) return help(command);
   if (Object.hasOwn(WITHOUT_PROJECT, command)) return WITHOUT_PROJECT[command](args);
-  if (!known) throw new StateError('somi takes route, review, check, quality, status, pr, plan, brief, pause, resume, setup, slot, ledger, migrate, doctor, init or launch; `somi --help` shows how');
-  const run = COMMANDS[command];
-  return run(makeContext(), args);
+  if (!known) throw new StateError('somi takes route, review, check, quality, status, pr, plan, brief, pause, resume, run, steps, setup, slot, ledger, migrate, doctor, linters, init or launch; `somi --help` shows how');
+  return COMMANDS[command](makeContext(), args);
 }
 
 function fail(e) {
@@ -305,7 +324,8 @@ function fail(e) {
   process.exitCode = refused ? 64 : 70;
 }
 
-// Every command answers at once except the quality gate, which waits on its parser.
+// Every command answers at once except the quality gate, which waits on its parser, an install, which waits on a download, and run, which
+// waits on the commands it was given.
 try {
   const code = main(process.argv.slice(2));
   if (code instanceof Promise) code.then((c) => { process.exitCode = c; }, fail); else process.exitCode = code;

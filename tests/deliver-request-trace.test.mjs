@@ -13,6 +13,7 @@ import { advise } from '../scripts/lib/advisor.mjs';
 import { recordReviews, reviewPlan, sensitiveReviewPlan } from '../scripts/lib/reviews.mjs';
 import { ASKED_SECURITY_REVIEW } from '../scripts/lib/workflows.mjs';
 import { resolveSpawn } from '../scripts/lib/tiers.mjs';
+import { commandsIn } from './lean-deliver-harness.mjs';
 
 const SECURITY_REVIEWER = 'somi:somi-security-reviewer';
 const CODE_REVIEWER = 'somi:somi-reviewer';
@@ -93,7 +94,7 @@ async function runWorkflow(args, milestones, planned = {}) {
   const agent = async (prompt, opts = {}) => {
     calls.push({ prompt: String(prompt), ...opts });
     const props = opts.schema?.properties ?? {};
-    if (props.ran) { const listed = [...String(prompt).matchAll(/^\d+\. (.+)$/gm)]; return { ran: listed.map(() => ({ exit: 0 })) }; }
+    if (props.ran) { const listed = commandsIn(String(prompt)); return { ran: listed.map(() => ({ exit: 0 })) }; }
     if (props.needed) return { needed: false, reviewers: [] };
     if (props.milestones) return { milestones, files: [], test_command: 'npm test', ...planned };
     if (props.status) return { status: 'done', summary: 'built', left: [], tests_command: 'node --test t.mjs' };
@@ -166,7 +167,7 @@ async function runScripted(args, answer) {
   const value = await new AsyncFunction('agent', 'pipeline', 'parallel', 'phase', 'log', 'args', WORKFLOW_SOURCE)(agent, pipeline, async () => [], () => {}, () => {}, { cli: 'somi', ...args });
   return { calls, value };
 }
-const passing = (call) => ({ ran: [...call.prompt.matchAll(/^\d+\. (.+)$/gm)].map(() => ({ exit: 0 })) });
+const passing = (call) => ({ ran: commandsIn(call.prompt).map(() => ({ exit: 0 })) });
 const ONE = [{ title: 'Only', scope: 'All.' }];
 const plainAnswer = (kind, call, review = { needed: false, reviewers: [] }) => ({ check: () => passing(call), 'review plan': () => review, plan: () => ({ milestones: ONE, files: [], test_command: 'npm test' }), build: () => ({ status: 'done', summary: 'built', left: [], tests_command: 'node --test t.mjs' }) })[kind]?.() ?? null;
 const BOUNDARY_MAJOR = { severity: 'Major', boundary: true, file: 'src/app.js', line: 2, claim: 'runs a shell command from input', evidence: 'exec(cmd)' };
@@ -228,7 +229,7 @@ test('notes and decisions from the first review survive a fix pass, and a fix st
   assert.equal(fixed.value.notes.length, 2, 'both Minors, the repeated one once');
   assert.ok(fixed.value.notes.some((l) => l.includes('comment is stale')));
   assert.equal(fixed.value.review_fixes.length, 1);
-  assert.equal(fixed.value.review_decisions.length, 1, 'the decision the first review raised');
+  assert.equal(fixed.value.needs_decision.length, 1, 'the decision the first review raised');
   const still = await rerun({ verdict: 'request-changes', findings: [blocker] });
   assert.equal(still.value.status, 'needs-attention');
   assert.deepEqual(still.value.review_fixes, [], 'a finding still open is not a fix');

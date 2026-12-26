@@ -1,12 +1,12 @@
 // quality/conditions.mjs: condition-complexity's measure (Sonar S1067), the most boolean and conditional operators in one expression of
 // a unit. Cognitive complexity counts a run of like operators once, so `a && b && c && d` costs 1 there and 3 here. An operator under
-// another joins its count, through parentheses and negation. A new count starts in call arguments, an object or dictionary literal and
-// JSX, as SonarJS does, and a nested function is a unit of its own.
+// another joins its count, through parentheses and negation. A new count starts in call arguments, an object, dictionary or C++
+// brace literal and JSX, as SonarJS does, and a nested function is a unit of its own.
 
 const CONDITIONS = new Set(['ternary_expression', 'conditional_expression', 'boolean_operator']);
 const BOOLEAN = new Set(['&&', '||']);
 const FRESH_COUNT = new Set(['arguments', 'argument_list', 'object', 'dictionary', 'jsx_element', 'jsx_self_closing_element', 'jsx_fragment',
-  'anonymous_object_creation_expression', 'initializer_expression']);
+  'anonymous_object_creation_expression', 'initializer_expression', 'initializer_list']);
 
 /** The count for one unit, given where a unit ends, isFunction, and a binary expression's operator. */
 export function conditionCount(unit, { isFunction, operator }) {

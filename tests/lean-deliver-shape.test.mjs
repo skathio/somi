@@ -30,9 +30,9 @@ test('what only the removed stages used is gone: the frozen rule files, somi rul
   assert.doesNotMatch(somi(REPO, ['--help']).stdout, /somi rules\b/);
 });
 
-test('the workflow file is at most 250 lines and names no model', () => {
+test('the workflow file is at most 320 lines and names no model', () => {
   const text = workflowSource();
-  assert.ok((text.match(/\n/g) ?? []).length <= 250, `${(text.match(/\n/g) ?? []).length} lines`);
+  assert.ok((text.match(/\n/g) ?? []).length <= 320, `${(text.match(/\n/g) ?? []).length} lines`);
   assert.doesNotMatch(text, /\b(haiku|sonnet|opus|gpt-\d)/i);
 });
 

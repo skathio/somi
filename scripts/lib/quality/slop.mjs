@@ -60,10 +60,13 @@ const HELD = Object.freeze({
   'rethrow-catch': (clause) => clause.nextNamedSibling?.type !== 'catch_clause',
 });
 
-function scoreCatches(ctx, { file, tree, added, test }) {
+// Of these rules C++ is read for empty-catch alone.
+const readsRule = (language, rule) => language !== 'cpp' || rule === 'empty-catch';
+
+function scoreCatches(ctx, { file, tree, added, language, test }) {
   for (const clause of addedNodes(tree, ['catch_clause'], added)) {
     const rule = catchRule(clause);
-    if (rule && (HELD[rule]?.(clause, test) ?? true)) flag(ctx, file, clause, rule);
+    if (rule && readsRule(language, rule) && (HELD[rule]?.(clause, test) ?? true)) flag(ctx, file, clause, rule);
   }
 }
 
@@ -148,10 +151,10 @@ function scoreFunctions(ctx, { file, tree, added }) {
   for (const fn of nodes(tree.rootNode, FUNCTIONS)) if (overlaps(added, lineOf(fn), fn.endPosition.row + 1)) scoreBindings(ctx, { file, fn, added });
 }
 
-/** Every habit above, and the disguises in disguise.mjs, in what a change added to one file. C# is checked for its catches only. */
+/** Every habit above, and the disguises in disguise.mjs, in what a change added to one file. C# and C++ are checked for their catches only. */
 export function scoreSlop(ctx, { file, tree, added, language, test }) {
-  scoreCatches(ctx, { file, tree, added, test });
-  if (language === 'c-sharp') return;
+  scoreCatches(ctx, { file, tree, added, language, test });
+  if (language === 'c-sharp' || language === 'cpp') return;
   if (test) return scoreTests(ctx, { file, tree, added });
   scoreDebugging(ctx, { file, tree, added });
   scoreFunctions(ctx, { file, tree, added });

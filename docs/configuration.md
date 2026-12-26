@@ -22,7 +22,7 @@ SoMi has three tiers, `low`, `medium` and `high`, mapped to models for each host
 - **`main`** is the tier your conversation runs on, medium by default. Code is written on medium, in the conversation or in `/somi-deliver`'s build, and work above the conversation's tier goes up to a worker. After `main` changes, `/somi-config` runs `somi setup`, which writes `somi-main` to your own agent folder so the conversation runs on that tier's model.
 - **`claude`** has the defaults shown above.
 - **`copilot`** has none, because Copilot's models vary by plan. A tier with no model runs on the session's model, and `somi doctor` says so.
-- **`ceiling`** caps every tier for a session or a project. It can only lower one.
+- **`ceiling`** caps every tier for a session or a project. It can only lower one. Under a ceiling, the model and the effort both come from the tier it caps to.
 
 | Role | Tier |
 |---|---|
@@ -33,6 +33,30 @@ SoMi has three tiers, `low`, `medium` and `high`, mapped to models for each host
 | Design review | high |
 | Security review | medium, and high when something [raises it](#the-security-reviewers-tier) |
 | Code review | medium |
+
+### An effort for each tier
+
+A tier may be a model name, as above, or an object with a `model`, an `effort`, or both:
+
+```json
+{ "tiers": { "claude": { "high": { "model": "opus", "effort": "xhigh" }, "low": { "effort": "low" } } } }
+```
+
+An object without `model` keeps the tier's default model. With no `effort`, SoMi passes none and the host's own choice stands.
+
+| Host | Efforts it takes |
+|---|---|
+| Claude Code | `low`, `medium`, `high`, `xhigh`, `max` |
+| Copilot CLI | the same, and `none` and `minimal` |
+
+Any other value is ignored, and `somi doctor` names it. Where an effort applies:
+
+- **Workers and reviewers on Claude Code** start with their tier's effort, whatever the session passed. A reviewer's effort, like its model, comes only from your global file: a project's cannot set it.
+- **Workers on Copilot** keep the session's effort outside `/somi-deliver`, because Copilot documents no option that sets it.
+- **`/somi-deliver`** passes each step its tier's effort on both hosts. Its relay steps, which only run commands and report, stay at `low`.
+- **The conversation** gets its tier's effort from `somi launch`, unless you pass that flag yourself, and from the start command `somi setup` prints: `--effort` on Claude Code and `--reasoning-effort` on Copilot. `somi setup` also writes it to the agent file on Claude Code, so run it again after you change the effort of the `main` tier.
+
+`/somi-config` shows each tier's effort beside its model.
 
 ## The security reviewer's tier
 
@@ -53,6 +77,8 @@ A project's config can only raise the tier, never lower it. On the benchmark, th
 
 The quality gate checks what a change touched against limits on complexity, nesting, length, parameters, copied code, import cycles, suppressions, and the size of classes and interfaces, and gives advice on file size, options objects, swallowed errors, leftover debugging and names nothing uses. 5.5.0 adds the checks [listed below](#checks-added-in-550). It runs by itself when a turn that changed code ends, and `/somi-quality` runs it on demand. The rules behind it are in [the architecture](ARCHITECTURE.md#quality-gate).
 
+The function, file and copy limits hold JavaScript, TypeScript, Python, C# and C++ alike. A C++ parameter list counts all its parameters with a default as one.
+
 The defaults:
 
 | Kind | Cognitive | Nesting | Lines | Parameters |
@@ -67,7 +93,7 @@ A file may hold at most 100 in cognitive complexity, and one change may add at m
 
 Three design guardrails hold the shape of product code in JavaScript, TypeScript and Python, under `design`: a class may have at most 20 methods (`class_methods`) and 400 lines of code (`class_lines`), and an interface, object type or abstract class at most 15 members (`interface_members`). Each fires on at most 5% of what it checks in the gate's calibration projects. Only a class or interface the change creates over its limit fails. One that was there before is advice when a change takes it over the limit, or makes it bigger while it is over, and says nothing otherwise: splitting a long-standing class is a refactor of its own, not part of the change that tipped it over ([the rule audit](../benchmarks/quality/records/audit-2026-12-17.md)).
 
-In C# a new interface over its limit fails as it does elsewhere, while the class limits are advice, because C#'s calibration projects went over 5% on them; a new Python import loop is advice for the same reason.
+In C# a new interface over its limit fails as it does elsewhere, while the class limits are advice, because C#'s calibration projects went over 5% on them, and C++'s class limits are advice for that reason too ([record](../benchmarks/quality/records/calibration-2026-12-26-linters.md)); a new Python import loop is advice for the same reason.
 
 ### Checks added in 5.5.0
 
@@ -79,31 +105,31 @@ A check with a threshold has one value per level, given as strict / standard / r
 
 | Check | Languages | Fails or advises | Limit, strict / standard / relaxed |
 |---|---|---|---|
-| `commented-out-code` | JavaScript, TypeScript, Python, C# | fails | — |
-| `unreachable-code` | JavaScript, TypeScript, Python | fails | — |
-| `identical-branches` | JavaScript, TypeScript, Python, C# | advice | — |
-| `identical-functions` | JavaScript, TypeScript, Python, C# | fails | — |
+| `commented-out-code` | JavaScript, TypeScript, Python, C#, C++ | fails | — |
+| `unreachable-code` | JavaScript, TypeScript, Python, C++ | fails | — |
+| `identical-branches` | JavaScript, TypeScript, Python, C#, C++ | advice | — |
+| `identical-functions` | JavaScript, TypeScript, Python, C#, C++ | fails | — |
 | `throw-literal` | JavaScript, TypeScript | fails | — |
-| `broad-catch` | Python, C# | advice | — |
+| `broad-catch` | Python, C#, C++ | advice | — |
 | `rethrow-loses-stack` | C# | fails | — |
 | `lost-cause` | JavaScript, TypeScript, Python | advice | — |
 | `mutable-default` | Python | fails | — |
 | `unused-private-member` | JavaScript, TypeScript, Python, C# | fails | — |
 | `explicit-any` | TypeScript | advice | — |
 | `non-null-assertion` | TypeScript | advice | — |
-| `condition-complexity` | JavaScript, TypeScript, Python, C# | advice | `function.conditions` 3 / 4 / 5 |
-| `nested-ternary` | JavaScript, TypeScript, Python, C# | advice | — |
+| `condition-complexity` | JavaScript, TypeScript, Python, C#, C++ | advice | `function.conditions` 3 / 4 / 5 |
+| `nested-ternary` | JavaScript, TypeScript, Python, C#, C++ | advice | — |
 | `trivial-assertion` | JavaScript, TypeScript, Python, C# | fails | — |
 | `async-void` | C# | fails | — |
 | `inheritance-depth` | JavaScript, TypeScript, Python, C# | fails | `design.inheritance_depth` 5 / 7 / 7 |
-| `no-test-change` | JavaScript, TypeScript, Python, C# | fails | `change.untested_lines` 300 / 400 / 400 |
+| `no-test-change` | JavaScript, TypeScript, Python, C#, C++ | fails | `change.untested_lines` 300 / 400 / 400 |
 | `disguised-condition` | JavaScript, TypeScript | fails | — |
 | `single-item-chain` | JavaScript, TypeScript | fails | — |
 | `css-duplicate-property` | CSS | fails | — |
 | `css-duplicate-selector` | CSS | fails | — |
 | `css-empty-block` | CSS | advice | — |
 | `css-shorthand-override` | CSS | fails | — |
-| `repeated-short-copy` | JavaScript, TypeScript, Python, C# | fails | `clones.short_copies` 3 / 4 / 4 |
+| `repeated-short-copy` | JavaScript, TypeScript, Python, C#, C++ | fails | `clones.short_copies` 3 / 4 / 4 |
 | `trivial-comment` | JavaScript, TypeScript, Python, C# | fails | `comments.trivial_percent` 50 / 67 / 67 |
 | `degenerate-override` | JavaScript, TypeScript, Python, C# | fails | — |
 | `contract-changed` | JavaScript, TypeScript, Python | fails | — |
@@ -140,6 +166,41 @@ The gate is strict by default. `quality.level` loosens it all at once, rather th
 
 `standard` loosens each limit by about a third. `relaxed` puts the function limits near what the 99th percentile of well-kept projects' functions reach. No level allows a new suppression or loosens the rules that are not limits, such as a debugger left behind or a swallowed error. A limit you set under `quality` still applies after the level. A project's config may only make the level stricter, and the pull request text names the level when it is not strict.
 
+### Linters
+
+The gate also lints every file it scores, at each scope: ESLint for JavaScript and TypeScript (JSX and TSX included), Ruff for Python, clang-tidy for C++ and Roslynator for C#. A finding's rule is named `lint:<linter>/<rule>`, such as `lint:eslint/no-var`, with its file, line and message. For a commit or a pull request only findings on lines the change added are reported; `somi quality --scope repo` reports them all. An **error fails** the change and a **warning is advice**.
+
+Each linter runs with a default config that ships with SoMi, one per language. They favour readability and anti-patterns and leave out formatting. A rule is an error there only when it flagged at most 5% of the gate's known-good projects' files and commits ([record](../benchmarks/quality/records/calibration-2026-12-26-linters.md)). By default nothing in the repository changes what is linted: no lint config, plugin, build file or compile database is read, and no comment that sets rules. A comment that switches a rule off for some lines still does, and an added one fails as a `suppression` unless it states a reason.
+
+| Linter | Languages | Where it comes from | Licence |
+|---|---|---|---|
+| ESLint 10.17.0 | JavaScript, TypeScript | ships with SoMi, with typescript-eslint 8.77.0 and TypeScript 6.0.3 | MIT (TypeScript: Apache-2.0) |
+| Ruff 0.17.8 | Python | ships with SoMi | MIT |
+| Roslynator 5.1.0 | C# | ships with SoMi, and needs a .NET SDK, 8 or later, on your PATH | Apache-2.0 |
+| clang-tidy 23.1.8 | C++ | downloaded by `somi linters install` | Apache-2.0 WITH LLVM-exception |
+
+Where a change touches C++ and clang-tidy is not installed, or touches C# and no .NET SDK 8 or later is found, the gate adds one `lint-unavailable` warning that says how to fix it, and goes on. For clang-tidy the agent also asks whether to download it ([commands](commands.md#somi-linters)). `somi doctor` says the same, and [`somi linters`](commands.md#somi-linters) shows what can run. A linter that breaks is one `lint-failed` violation, because code that was not linted must not pass as clean.
+
+Two settings, both in your **global** file only:
+
+```json
+{ "quality": { "lint": { "enabled": true, "project_config": ["/home/me/work"] } } }
+```
+
+- **`enabled`** is true by default. False turns linting off.
+- **`project_config`** is a list of absolute folder paths, empty by default. For a repository that is one of them, or lies under one once links are resolved, the project's own lint config is merged on top of SoMi's: where both set a rule the project's value wins, and every other rule keeps SoMi's.
+
+**Loading an ESLint config runs the repository's code**, so list only folders whose repositories you trust. See [Sandbox and trust](sandbox.md#linters). The project configs read are:
+
+| Linter | Project config |
+|---|---|
+| ESLint | the flat config, `eslint.config.*` |
+| Ruff | `ruff.toml`, `.ruff.toml` or `[tool.ruff]` in `pyproject.toml` |
+| clang-tidy | `.clang-tidy`, with the `compile_commands.json` in the root or in `build/` |
+| Roslynator | the diagnostic severities in `.editorconfig` or `.globalconfig` |
+
+With none present, SoMi's default is used alone. A project's `.somi/config.json` cannot set `quality.lint`: it is ignored there, and the gate reports it under `ignored_config`, as it does a looser limit. A value of the wrong type, or a path in the list that is not absolute, is ignored and reported the same way, and the default or the rest of the list stands. A benchmark uses SoMi's default configs alone.
+
 ### Commit, pull request and repository scopes
 
 The gate runs at two scopes that share every limit except how much one change may add to a file. Give either its own values under `quality.commit` or `quality.pr`:
@@ -164,7 +225,7 @@ Each rule needs `from` and `to`, each a path prefix of at most 200 characters, a
 
 ### How long the gate may run
 
-The gate may run for 300 seconds before it counts as failed. Its time grows with the size of the change: about 900,000 changed lines of JavaScript took about three minutes on a 4-core machine. For a larger change, or a slower machine, set `quality.timeout_seconds`, a whole number from 10 to 1800, in your own file, or in the project's, which may only lengthen it:
+The gate, its linters included, may run for 300 seconds before it counts as failed. Its time grows with the size of the change: about 900,000 changed lines of JavaScript took about three minutes on a 4-core machine. For a larger change, or a slower machine, set `quality.timeout_seconds`, a whole number from 10 to 1800, in your own file, or in the project's, which may only lengthen it:
 
 ```json
 { "quality": { "timeout_seconds": 900 } }

@@ -12,19 +12,19 @@
 // The empty tree has no history, so at HEAD the history check is read from HEAD's own: hotspot flags each file that is one now, as the
 // repo report lists it.
 // Writes one JSON line.
-//   node benchmarks/quality/calibrate-checks.mjs <repo> --corpus js|py|cs (--head | --commits 30)
+//   node benchmarks/quality/calibrate-checks.mjs <repo> --corpus js|py|cs|cpp (--head | --commits 30)
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { listFiles } from '../../scripts/lib/git-tree.mjs';
-import { isTest, qualityGate } from '../../scripts/lib/quality/gate.mjs';
+import { TOO_DEEP, isTest, qualityGate } from '../../scripts/lib/quality/gate.mjs';
 import { hotspotsOf, readHistory } from '../../scripts/lib/quality/history.mjs';
 import { DEFAULT_LIMITS, limitsFor } from '../../scripts/lib/quality/limits.mjs';
 import { languageOf } from '../../scripts/lib/quality/parse.mjs';
 import { unitsAtHead } from './check-units.mjs';
 
 const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
-const CORPUS_LANGUAGES = { js: ['javascript', 'typescript', 'tsx', 'css'], py: ['python'], cs: ['c-sharp'] };
+const CORPUS_LANGUAGES = { js: ['javascript', 'typescript', 'tsx', 'css'], py: ['python'], cs: ['c-sharp'], cpp: ['cpp'] };
 
 // Each threshold the new checks hold: the rule it belongs to, where its limit is, the value that makes it report every measured item,
 // and reach 1 for one whose finding's value is over the limit when it is at it rather than above it.
@@ -63,7 +63,7 @@ function atDefault(finding, thresholds) {
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { corpus: { type: 'string' }, head: { type: 'boolean' }, commits: { type: 'string' } } });
 const languages = CORPUS_LANGUAGES[values.corpus];
-if (!languages) throw new Error('usage: calibrate-checks.mjs <repo> --corpus js|py|cs (--head | --commits N)');
+if (!languages) throw new Error('usage: calibrate-checks.mjs <repo> --corpus js|py|cs|cpp (--head | --commits N)');
 const root = path.resolve(positionals[0]);
 const git = (...a) => execFileSync('git', ['-c', 'core.quotePath=false', ...a], { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }).trim();
 const mine = (file) => file === '.' || languages.includes(languageOf(file));
@@ -84,12 +84,15 @@ function populationsOf(files) {
   return { product: product.length, test: code.length - product.length, ts: product.filter(ts).length, css: files.length - code.length };
 }
 
+// C++ is scored around the lines its parser cannot follow, so such a file still counts. One nested too deeply does not.
+const scoredInPart = (u) => languageOf(u.file) === 'cpp' && u.reason !== TOO_DEEP;
+
 async function headPass() {
   const repoFiles = listFiles(root, head);
   const limits = probed(limitsFor('pr'), STRUCTURE);
   limits.file.cognitive = 0;
   const r = await qualityGate(root, { from: EMPTY_TREE, to: head, limits, repoFiles, cache, maxRepoFiles: Infinity, maxGraphFiles: Infinity });
-  const notScored = new Set([...r.skipped, ...r.unanalyzed].map((x) => x.file));
+  const notScored = new Set([...r.skipped, ...r.unanalyzed.filter((u) => !scoredInPart(u))].map((x) => x.file));
   const files = repoFiles.filter(mine).filter((f) => !notScored.has(f));
   const findings = [...r.violations, ...r.warnings];
   const flagged = {};

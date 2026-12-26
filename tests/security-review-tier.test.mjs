@@ -11,6 +11,7 @@ import { MAX_PASSES, isBlocking } from '../scripts/lib/policy.mjs';
 import { reviewPlan } from '../scripts/lib/reviews.mjs';
 import { RECORDED_ONLY, REVIEW_SIGNALS, SECURITY_SIGNALS } from '../scripts/lib/signals.mjs';
 import { ASKED_SECURITY_REVIEW, securityReviewTier, tierForReviewer } from '../scripts/lib/workflows.mjs';
+import { commandsIn } from './lean-deliver-harness.mjs';
 
 const SECURITY_REVIEWER = 'somi:somi-security-reviewer';
 const CODE_REVIEWER = 'somi:somi-reviewer';
@@ -121,7 +122,7 @@ const FOUND = { severity: 'Major', boundary: true, file: 'src/a.js', line: 3, cl
 function stageAnswer(call, reviewed) {
   const props = call.schema?.properties ?? {};
   if (call.agentType || call.agent) return reviewed();
-  if (props.ran) return { ran: [...call.prompt.matchAll(/^\s*\d+[.)]\s+(.+)$/gm)].map(() => ({ exit: 0, output: 'ok' })), review: SEATED_ON_MEDIUM };
+  if (props.ran) return { ran: commandsIn(call.prompt).map(() => ({ exit: 0, output: 'ok' })), review: SEATED_ON_MEDIUM };
   if (props.milestones) return { milestones: [{ title: 'Only milestone', scope: 'All of it.', lines: [1] }], files: ['src/a.js'], test_command: 'npm test' };
   if (props.needed || props.reviewers) return SEATED_ON_MEDIUM;
   if (props.status) return { status: 'done', summary: 'built', left: [], tests_command: MILESTONE_TESTS };

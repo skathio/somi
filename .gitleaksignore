@@ -1,0 +1,6 @@
+# False positives of the CI secret scan, one per finding as file:rule:line, so the rest of the file is still scanned. They name no commit,
+# because CI scans a shallow checkout, whose one commit is new on every run. A rebuild of the bundled ESLint moves these lines.
+# All three are ESLint's own code: a variable whose name holds "key" is set to another variable whose name holds a digit.
+scripts/vendor/linters/eslint/eslint.cjs:generic-api-key:87572
+scripts/vendor/linters/eslint/eslint.cjs:generic-api-key:105705
+scripts/vendor/linters/eslint/eslint.cjs:generic-api-key:110857

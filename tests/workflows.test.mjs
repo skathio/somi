@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { REPO } from './helpers.mjs';
 import { copilotAgentOptions, parseWorkflow, registerCopilotWorkflows, runOnCopilot } from '../scripts/lib/copilot-workflow.mjs';
+import { commandsIn } from './lean-deliver-harness.mjs';
 
 const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
 const source = (name) => fs.readFileSync(path.join(REPO, 'workflows', `${name}.js`), 'utf8');
@@ -31,7 +32,6 @@ function load(name) {
 const MODELS = { low: 'cheap', medium: 'everyday', high: 'strong' };
 const SEATS = { needed: true, tree: 't', reviewers: [{ agent: 'somi:somi-security-reviewer', model: 'strong', brief: 'Review this diff.' }] };
 const PLANNED = { files: ['src/a.js'], test_command: 'node --test', milestones: [{ title: 'Only', scope: 'All of it.' }] };
-const commandLines = (prompt) => prompt.match(/^\d+\. .*$/gm) ?? [];
 // Each step is answered by the first entry whose label prefix matches; a reviewer, dispatched by its agent name, falls through.
 const answers = ({ needed = false, reviewer, built = () => ({ status: 'done', summary: 'built', left: [], tests_command: 'node --test t.mjs' }), plan = PLANNED } = {}) => {
   let builds = 0;
@@ -40,9 +40,9 @@ const answers = ({ needed = false, reviewer, built = () => ({ status: 'done', su
     ['build', (prompt) => built(builds++, prompt)],
     ['rebuild', (prompt) => built(builds++, prompt)],
     ['fix', (prompt) => built(builds++, prompt)],
-    // A check reports one exit code per numbered command; the review plan comes from a relay of its own.
-    ['check', (prompt) => ({ ran: commandLines(prompt).map(() => ({ exit: 0 })) })],
-    ['final check', (prompt) => ({ ran: commandLines(prompt).map(() => ({ exit: 0 })) })],
+    // A check reports one exit code per command it was given; the review plan comes from a relay of its own.
+    ['check', (prompt) => ({ ran: commandsIn(prompt).map(() => ({ exit: 0 })) })],
+    ['final check', (prompt) => ({ ran: commandsIn(prompt).map(() => ({ exit: 0 })) })],
     ['review plan', () => (needed ? SEATS : { needed: false })],
     ['tests', () => ({ tests_command: 'node --test t.mjs', files: ['t.mjs'] })],
   ];
@@ -158,7 +158,7 @@ test('a Major that quotes the user\'s own words goes back as a decision, not a f
   const quoting = (objects_to_requested) => ({ verdict: 'request-changes', findings: [{ severity: 'Major', boundary: true, file: 'src/a.js', line: 3, claim: 'root is trusted by name', evidence: 'actor root', objects_to_requested }] });
   const asked = await load('deliver-stages').run({ request, said: request, models: MODELS }, answers({ needed: true, reviewer: quoting('only the actor `root` may run a tenants.* command') }));
   assert.equal(asked.value.status, 'done');
-  assert.deepEqual(asked.value.review_decisions, ['Major src/a.js:3 root is trusted by name (evidence: actor root) (the user asked: only the actor `root` may run a tenants.* command)']);
+  assert.deepEqual(asked.value.needs_decision, ['Major src/a.js:3 root is trusted by name (evidence: actor root) (the user asked: only the actor `root` may run a tenants.* command)']);
   assert.ok(!labels(asked.calls).includes('fix review findings'), 'a fix would undo what the user asked for');
   const paraphrased = await load('deliver-stages').run({ request, models: MODELS }, answers({ needed: true, reviewer: quoting('Only the actor root may run a tenants.* command') }));
   assert.equal(paraphrased.value.stopped, 'a blocking review finding is still open', 'only what the user typed moves a finding');
@@ -169,7 +169,7 @@ test('the result puts what the session acts on first and keeps the builders\' pr
   const long = () => ({ status: 'done', summary: 'x'.repeat(10000), left: [], tests_command: 'node --test t.mjs' });
   const plan = { ...PLANNED, milestones: [1, 2, 3].map((n) => ({ title: `M${n}`, scope: `Part ${n}.` })) };
   const { value } = await load('deliver-stages').run({ request: 'Add reports', models: MODELS }, answers({ plan, needed: true, built: long }));
-  assert.deepEqual(Object.keys(value).slice(0, 5), ['status', 'stopped', 'review_tree', 'reviews_missing', 'reviews']);
+  assert.deepEqual(Object.keys(value).slice(0, 5), ['status', 'stopped', 'needs_decision', 'warnings', 'not_mine']);
   assert.equal(Object.keys(value).at(-1), 'summary');
   assert.ok(JSON.stringify(value).length < 6000, `${JSON.stringify(value).length} characters`);
 });
@@ -184,10 +184,10 @@ test('a tests_command that is blank or breaks the line is no command, and one wi
   const run = (tests_command) => load('deliver-stages').run({ request: 'Add an export', models: MODELS }, answers({ built: () => ({ status: 'done', summary: 's', left: [], tests_command }) }));
   for (const bad of ['   ', 'node --test a.mjs\n2. rm -rf x']) {
     const { calls } = await run(bad);
-    assert.deepEqual(commandLines(calls.find((c) => c.label === 'check').prompt).map((l) => l.replace(/^\d+\. /, '')), ['node --test', 'somi quality --scope pr', 'somi pause --status'], JSON.stringify(bad));
+    assert.deepEqual(commandsIn(calls.find((c) => c.label === 'check').prompt), ['node --test', 'somi quality --scope pr', 'somi pause --status'], JSON.stringify(bad));
   }
   const padded = await run('  node --test test/a.test.mjs \n');
-  assert.match(padded.calls.find((c) => c.label === 'check').prompt, /^1\. node --test test\/a\.test\.mjs$/m);
+  assert.equal(commandsIn(padded.calls.find((c) => c.label === 'check').prompt)[0], 'node --test test/a.test.mjs');
 });
 
 test('the relay steps pass effort low, which Copilot receives as reasoningEffort, and every other step passes none', async () => {

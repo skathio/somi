@@ -10,6 +10,7 @@ import { report } from './findings.mjs';
 import { hotspotsOf, readHistory, skippedWarning } from './history.mjs';
 import { METRICS, TOO_DEEP, familyOf, exemption, isTest, ruleOf, scoreComments, scoreCss, skipped, total, withTree } from './gate.mjs';
 import { limitsFor } from './limits.mjs';
+import { scoreLint } from './lint.mjs';
 import { codeLines, topLevelCognitive, unitsOf } from './metrics.mjs';
 import { languageOf } from './parse.mjs';
 import { pythonFindings } from './python.mjs';
@@ -92,12 +93,15 @@ function summary(ctx) {
   };
 }
 
-/** The codebase at `rev`, measured against `limits`: { ok, violations, warnings, exemptions, unanalyzed, scored, summary }. */
-export async function repoQuality(root, { rev, limits, now = new Date().toISOString() }) {
-  const ctx = { limits, now, mode: 'project', violations: [], warnings: [], exemptions: [], unanalyzed: [], functions: [], cloneFiles: [], fileTotals: [], scored: { files: 0, functions: 0 }, codeLines: 0, copiedLines: 0 };
+/** The codebase at `rev`, measured against `limits`, and linted when the resolved `lint` setting is given and on: { ok, violations, warnings, exemptions, unanalyzed, scored, summary }. */
+export async function repoQuality(root, { rev, limits, now = new Date().toISOString(), lint = null }) {
+  const lintFiles = [];
+  const ctx = { root, lint, limits, now, mode: 'project', violations: [], warnings: [], exemptions: [], unanalyzed: [], functions: [], cloneFiles: [], fileTotals: [], scored: { files: 0, functions: 0 }, codeLines: 0, copiedLines: 0 };
   for (const file of listFiles(root, rev).filter((f) => languageOf(f))) {
     const text = fileAt(root, rev, file);
-    if (text !== null && !skipped(file, text)) await withTree(file, text, (parsed) => measured(ctx, file, () => scoreParsed(ctx, { file, text, parsed })));
+    if (text === null || skipped(file, text)) continue;
+    lintFiles.push({ file, text, added: EVERY_LINE });
+    await withTree(file, text, (parsed) => measured(ctx, file, () => scoreParsed(ctx, { file, text, parsed })));
   }
   for (const family of new Set(ctx.cloneFiles.map((f) => f.family))) {
     for (const c of findClones({ after: ctx.cloneFiles.filter((f) => f.family === family) })) {
@@ -105,6 +109,7 @@ export async function repoQuality(root, { rev, limits, now = new Date().toISOStr
       ctx.violations.push({ rule: 'clone', file: c.file, line: c.line, value: c.lines, limit: 0, other: c.other, similarity: c.similarity });
     }
   }
+  await scoreLint(ctx, lintFiles);
   ctx.hotspots = hotspots(ctx, root, rev);
   return { ok: ctx.violations.length === 0, violations: ctx.violations, warnings: ctx.warnings, exemptions: ctx.exemptions, unanalyzed: ctx.unanalyzed, scored: ctx.scored, summary: summary(ctx) };
 }

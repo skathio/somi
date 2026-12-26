@@ -11,7 +11,6 @@ import { StateError, readStateFile, statePaths, writeStateFile } from './state.m
 export const PAUSED_EXIT = 3;
 export const MAX_NOTE = 16 * 1024;
 export const MAX_CHECKPOINT = 256 * 1024;
-const MAX_MILESTONES = 8;
 
 const pauseFile = (root, env) => statePaths(root, env).pause;
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -66,7 +65,7 @@ const isMilestone = (m) => isObject(m) && typeof m.title === 'string' && typeof 
 const CHECKPOINT_RULES = [
   (v) => [hasShape(v), 'a checkpoint is an object with args and state'],
   (v) => [typeof v.args.request === 'string' && v.args.request.trim() !== '', 'the checkpoint names no request'],
-  (v) => [Array.isArray(v.state.milestones) && v.state.milestones.length >= 1 && v.state.milestones.length <= MAX_MILESTONES, `the checkpoint has from 1 to ${MAX_MILESTONES} milestones`],
+  (v) => [Array.isArray(v.state.milestones) && v.state.milestones.length >= 1, 'the checkpoint has no milestones'],
   (v) => [v.state.milestones.every(isMilestone), 'each milestone has a title and a scope'],
   (v) => [Number.isInteger(v.state.next) && v.state.next >= 0 && v.state.next <= v.state.milestones.length, 'the checkpoint\'s next milestone is not one of its milestones'],
   (v) => [Array.isArray(v.state.done) && v.state.done.length === v.state.next, 'the checkpoint lists one finished milestone before each it skips'],

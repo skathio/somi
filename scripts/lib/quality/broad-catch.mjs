@@ -1,9 +1,10 @@
-// quality/broad-catch.mjs: broad-catch (Ruff BLE001, Sonar S2221), for handlers.mjs, in Python and C# product code: a handler that
+// quality/broad-catch.mjs: broad-catch (Ruff BLE001, Sonar S2221), for handlers.mjs, in Python, C# and C++ product code: a handler that
 // catches everything, neither raises again nor, in Python, logs the traceback, and ends by going on as if nothing failed: a return, a
-// continue, or a default assigned. An empty one stays swallowed-error or empty-catch.
+// continue, or a default assigned. In C++ it is a `catch (...)` that neither throws, nor
+// passes the exception on, nor logs, however it ends. An empty one stays swallowed-error or empty-catch.
 
 import { inAdded } from './findings.mjs';
-import { descendants, field, flag, lineOf, own, statements } from './nodes.mjs';
+import { calleeOf, descendants, field, flag, lineOf, own, statements } from './nodes.mjs';
 
 const BROAD_PY = /\b(BaseException|Exception)\b/;
 const BROAD_CS = /^(global::)?(System\.)?Exception$/;
@@ -45,10 +46,32 @@ function csharpBroad(clause) {
   return Boolean(body) && own(body, ['throw_statement']).length === 0 && goesOn(body);
 }
 
-/** broad-catch on one Python or C# product file the change touched: { file, tree, added, language }. */
+// What hands the exception on: std::rethrow_exception, std::throw_with_nested, or std::current_exception kept for another thread.
+const PASSES_ON = /(^|::)(rethrow_exception|throw_with_nested|current_exception)$/;
+// A log call by the words of what it calls, as LOG(ERROR), logger->error, spdlog::error, LogError or perror, so that catalog.clear is none.
+const WORD_BREAK = /[^A-Za-z]+|(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/;
+const LOG_WORD = /^((spd|sys|g|v)?log(ger|ging)?|perror)$/i;
+const ERROR_STREAM = /^(w?cerr|w?clog|stderr)$/;
+const reportsError = (callee) => PASSES_ON.test(callee) || callee.split(WORD_BREAK).some((w) => LOG_WORD.test(w));
+
+function cppBroad(clause) {
+  const body = field(clause, 'body');
+  const everything = field(clause, 'parameters')?.children.some((c) => c.type === '...');
+  if (!everything || statements(body).length === 0 || own(body, ['throw_statement']).length > 0) return false;
+  return !own(body, ['call_expression']).some((c) => reportsError(calleeOf(c))) && !own(body, ['identifier']).some((i) => ERROR_STREAM.test(i.text));
+}
+
+const CATCH = new Set(['catch_clause']);
+const READERS = Object.freeze({
+  python: { clauses: PY_EXCEPT, broad: pythonBroad },
+  'c-sharp': { clauses: CATCH, broad: csharpBroad },
+  cpp: { clauses: CATCH, broad: cppBroad },
+});
+
+/** broad-catch on one Python, C# or C++ product file the change touched: { file, tree, added, language }. */
 export function scoreBroadCatches(ctx, { file, tree, added, language }) {
-  const python = language === 'python';
-  for (const clause of descendants(tree.rootNode, python ? PY_EXCEPT : new Set(['catch_clause']))) {
-    if (inAdded(added, lineOf(clause)) && (python ? pythonBroad(clause) : csharpBroad(clause))) flag(ctx, file, clause, 'broad-catch');
+  const { clauses, broad } = READERS[language];
+  for (const clause of descendants(tree.rootNode, clauses)) {
+    if (inAdded(added, lineOf(clause)) && broad(clause)) flag(ctx, file, clause, 'broad-catch');
   }
 }

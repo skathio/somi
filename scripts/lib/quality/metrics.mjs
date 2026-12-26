@@ -1,55 +1,51 @@
-// quality/metrics.mjs: per-function structure of JavaScript, TypeScript, C# and Python, from a tree-sitter tree. SoMi-CC v1 follows SonarSource's
+// quality/metrics.mjs: per-function structure of JavaScript, TypeScript, C#, Python and C++, from a tree-sitter tree. SoMi-CC v1 follows SonarSource's
 // cognitive complexity: +1 for each break in linear flow, plus the nesting level for one that is nested, +1 per sequence of like
 // boolean operators, +1 for recursion, and nothing for shorthand such as ?? or ?. . It deviates in one way, written down so nobody
 // reads it as Sonar parity: a function nested in another is scored as its own unit, starting at the control-flow nesting around the
 // point where it is defined. Sonar folds it into the outer function, which would score a test file's describe block as one function.
 
 import { conditionCount } from './conditions.mjs';
+import { cppParameters, cppQualifiers, isBodiless, isVoid } from './cpp.mjs';
+import { nameOf } from './unit-names.mjs';
 
-// The C# and Python grammars' node types sit beside the JavaScript ones. An else-if in C# is an if_statement held directly as the
+// The C#, Python and C++ grammars' node types sit beside the JavaScript ones. An else-if in C# is an if_statement held directly as the
 // alternative. Python holds every elif and the else as alternatives of the one if, catches with except, and branches with match.
 const FUNCTIONS = new Set(['function_declaration', 'function_expression', 'function', 'arrow_function', 'method_definition', 'generator_function_declaration', 'generator_function',
   'method_declaration', 'constructor_declaration', 'destructor_declaration', 'operator_declaration', 'conversion_operator_declaration', 'local_function_statement', 'lambda_expression', 'anonymous_method_expression',
   'accessor_declaration', 'function_definition', 'lambda']);
-const LOOPS = new Set(['for_statement', 'for_in_statement', 'for_of_statement', 'while_statement', 'do_statement', 'foreach_statement']);
+const LOOPS = new Set(['for_statement', 'for_in_statement', 'for_of_statement', 'while_statement', 'do_statement', 'foreach_statement', 'for_range_loop']);
 const TERNARY = new Set(['ternary_expression', 'conditional_expression', 'switch_expression']);
 const DEPTH = new Set(['if_statement', 'switch_statement', 'match_statement', 'try_statement', ...LOOPS]);
 const CATCHES = new Set(['catch_clause', 'except_clause', 'except_group_clause']);
 const NOT_A_PARAMETER = new Set(['comment', 'positional_separator', 'keyword_separator']);
-// Python parameters a caller may leave out. Together they do the work of one options object in JavaScript, so they count as one.
-const OPTIONAL_PARAMETER = new Set(['default_parameter', 'typed_default_parameter', 'list_splat_pattern', 'dictionary_splat_pattern']);
+// Python and C++ parameters a caller may leave out. Together they do the work of one options object in JavaScript, so they count as one.
+const OPTIONAL_PARAMETER = new Set(['default_parameter', 'typed_default_parameter', 'list_splat_pattern', 'dictionary_splat_pattern', 'optional_parameter_declaration']);
+// A C# params array, and the ... of a C++ function that takes any number of arguments.
+const SPREAD = new Set(['params', '...']);
 const BOOLEAN = new Set(['&&', '||']);
+// C++ may spell its boolean operators as words.
+const WORDS = Object.freeze({ and: '&&', or: '||' });
 const JSX = new Set(['jsx_element', 'jsx_self_closing_element', 'jsx_fragment']);
 
 const field = (node, name) => node.childForFieldName(name);
 const same = (a, b) => Boolean(a && b) && a.startIndex === b.startIndex && a.endIndex === b.endIndex && a.type === b.type;
 const isElseIf = (node) => node.type === 'if_statement' && (node.parent?.type === 'else_clause' || same(node, field(node.parent, 'alternative')));
-const operator = (node) => field(node, 'operator')?.type ?? node.children.find((c) => !c.isNamed && BOOLEAN.has(c.type))?.type;
-
-function nameOf(node) {
-  // A C# property's get and set are named for the property, so every property's getter is not the same function called get.
-  if (node.type === 'accessor_declaration') return `${field(node.parent?.parent, 'name')?.text ?? '<property>'}.${field(node, 'name')?.text ?? node.children[0]?.text}`;
-  const own = field(node, 'name');
-  if (own) return own.text;
-  const p = node.parent;
-  if (p?.type === 'variable_declarator') return field(p, 'name')?.text ?? null;
-  if (p?.type === 'pair') return field(p, 'key')?.text ?? null;
-  if (p?.type === 'assignment_expression' || p?.type === 'assignment') return field(p, 'left')?.text ?? null;
-  if (p?.type === 'public_field_definition' || p?.type === 'field_definition') return field(p, 'property')?.text ?? field(p, 'name')?.text ?? null;
-  return null;
-}
+const written = (node) => field(node, 'operator')?.type ?? node.children.find((c) => !c.isNamed && BOOLEAN.has(c.type))?.type;
+const operator = (node) => WORDS[written(node)] ?? written(node);
+const parametersOf = (node) => field(node, 'parameters') ?? cppParameters(node);
 
 function paramCount(node) {
   if (field(node, 'parameter')) return 1;
-  const params = field(node, 'parameters');
+  const params = parametersOf(node);
   if (params?.type === 'implicit_parameter') return 1;
   if (!params) return 0;
   // A Python method's self or cls is how the language passes the object, not an argument a caller gives.
   const receiver = (c, i) => i === 0 && node.type === 'function_definition' && c.type === 'identifier' && (c.text === 'self' || c.text === 'cls');
-  // A C# params array is the keyword, its type and its name held directly in the list: one parameter, counted once after the rest.
-  const spread = params.children.findIndex((c) => c.type === 'params');
+  // A C# params array is the keyword, its type and its name held directly in the list, and C++'s ... a token of its own: one parameter,
+  // counted once after the rest.
+  const spread = params.children.findIndex((c) => SPREAD.has(c.type));
   const listed = spread < 0 ? params.namedChildren : params.children.slice(0, spread).filter((c) => c.isNamed);
-  const given = listed.filter((c, i) => !NOT_A_PARAMETER.has(c.type) && !receiver(c, i));
+  const given = listed.filter((c, i) => !NOT_A_PARAMETER.has(c.type) && !isVoid(c) && !receiver(c, i));
   const required = given.filter((c) => !OPTIONAL_PARAMETER.has(c.type)).length;
   return required + (required < given.length ? 1 : 0) + (spread < 0 ? 0 : 1);
 }
@@ -150,7 +146,8 @@ const FLAT = { break_statement: labelled, continue_statement: labelled, goto_sta
 
 // Cognitive complexity of one unit. Nested functions are left out here and scored as their own units by unitsOf.
 function cognitive(unit, name, startNesting) {
-  const ctx = { score: 0, name };
+  // A C++ method is named with its class and calls itself without it.
+  const ctx = { score: 0, name: name?.split('::').at(-1) };
   ctx.walk = (node, nesting) => {
     if (!node || (node !== unit && FUNCTIONS.has(node.type))) return;
     const structure = STRUCTURES[node.type];
@@ -189,17 +186,19 @@ function nestingAt(node) {
   return n;
 }
 
+// A React component is a function with a capital name that holds JSX.
+const kindOf = (node, name, file) => (/\.(jsx|tsx)$/.test(file) && /^[A-Z]/.test(name ?? '') && hasJsx(node) ? 'component' : 'function');
+
 /** Every function in the tree with its metrics: name, kind, lines, cognitive, depth, params, options and conditions, oldest-first by position. */
 export function unitsOf(tree, { file = '', isTest = false } = {}) {
   const units = [];
   const visit = (node, inherited) => {
-    if (FUNCTIONS.has(node.type)) {
+    if (FUNCTIONS.has(node.type) && !isBodiless(node)) {
       const start = inherited + nestingAt(node);
       const name = nameOf(node);
-      const component = /\.(jsx|tsx)$/.test(file) && /^[A-Z]/.test(name ?? '') && hasJsx(node);
       units.push({
         name: name ?? `<anonymous:${node.startPosition.row + 1}>`,
-        kind: isTest ? 'test' : component ? 'component' : 'function',
+        kind: isTest ? 'test' : kindOf(node, name, file),
         start: node.startPosition.row + 1,
         end: node.endPosition.row + 1,
         lines: logicalLines(node),
@@ -209,8 +208,8 @@ export function unitsOf(tree, { file = '', isTest = false } = {}) {
         params: isTest && node.type === 'function_definition' ? 0 : paramCount(node),
         options: optionCount(node),
         conditions: conditionCount(node, CONDITION_GRAMMAR),
-        // C# overloads, and a constructor beside its destructor, share a name: the gate tells them apart by this.
-        signature: `${node.type}(${(field(node, 'parameters') ?? field(node, 'parameter'))?.text.replace(/\s+/g, ' ') ?? ''})`,
+        // C# and C++ overloads, and a constructor beside its destructor, share a name: the gate tells them apart by this.
+        signature: `${node.type}(${(parametersOf(node) ?? field(node, 'parameter'))?.text.replace(/\s+/g, ' ') ?? ''})${cppQualifiers(node)}`,
       });
       for (const c of node.namedChildren) visit(c, start);
       return;

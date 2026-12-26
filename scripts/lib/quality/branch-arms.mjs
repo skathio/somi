@@ -1,10 +1,10 @@
 // quality/branch-arms.mjs: the arms of an if/else-if chain, as branches.mjs compares them. Each arm is { at, test, body, last }. The
 // chains differ by grammar: JavaScript holds an else-if in an else_clause, C# as the if's own alternative, and Python as elif_clause
-// beside an else_clause.
+// beside an else_clause. C++'s else_clause is as JavaScript's.
 
 import { endOf, field, lineOf, statements } from './nodes.mjs';
 
-const BLOCKS = new Set(['statement_block', 'block']);
+const BLOCKS = new Set(['statement_block', 'block', 'compound_statement']);
 
 /** The statements of an arm's body: a block's own, or the one statement that is the body. */
 export function bodyOf(node) {

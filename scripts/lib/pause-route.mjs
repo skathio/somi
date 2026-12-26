@@ -37,12 +37,12 @@ export const pausedField = (root, env) => { const p = activePause(root, env); re
 /** What the status adds while work is paused. */
 export const pausedStatusLine = (field) => (field.paused ? ' Work is paused, as paused shows: say so, and that /somi-resume picks it up.' : '');
 
-// The staged workflow from the checkpoint it returned when it paused, with the models, the command, the connected plugins and the user's
+// The staged workflow from the checkpoint it returned when it paused, with the models and efforts, the command, the connected plugins and the user's
 // earlier messages as they are now, so a model changed or a plugin removed overnight is what the run uses.
 function restart(checkpoint, { deliver, earlierAt }) {
   const fresh = deliver({ route: checkpoint.args.route, request: checkpoint.args.request, earlierAt: earlierAt(), tier: checkpoint.args.startTier });
-  const { models, cli, rules_file: rulesFile, earlier_file: earlierFile, shards } = fresh.args;
-  return { name: fresh.name, args: { ...checkpoint.args, models, cli, rules_file: rulesFile, earlier_file: earlierFile, shards, resume: checkpoint.state } };
+  const { models, efforts, review_high: reviewHigh, cli, rules_file: rulesFile, earlier_file: earlierFile, shards } = fresh.args;
+  return { name: fresh.name, args: { ...checkpoint.args, models, efforts, review_high: reviewHigh, cli, rules_file: rulesFile, earlier_file: earlierFile, shards, resume: checkpoint.state } };
 }
 
 function resumeAnswer(ctx, deps) {

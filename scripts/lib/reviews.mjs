@@ -10,7 +10,7 @@ import { ReviewInputError, decideAfterReview, isBlocking, markRequested, parseRe
 import { saveRequest, userWords } from './prompt.mjs';
 import { computeSignals, RECORDED_ONLY, SECURITY_SIGNALS } from './signals.mjs';
 import { StateError, appendStateFile, statePaths } from './state.mjs';
-import { resolveSpawn } from './tiers.mjs';
+import { resolveSpawn, startFields } from './tiers.mjs';
 import { ASKED_SECURITY_REVIEW, securityReviewTier } from './workflows.mjs';
 
 const REVIEWER = 'somi-reviewer';
@@ -24,14 +24,14 @@ const bare = (agent) => String(agent ?? '').split(':').pop();
 // /somi-deliver seats it on every run, and a diff whose only signals are code-review ones would otherwise need a second reviewer.
 const answers = (agents, needed) => agents.includes(needed) || (needed === REVIEWER && agents.includes(SECURITY_REVIEWER));
 
-// Who reviews is review policy, so only the user's own config chooses the model, and a committed project config can only raise the
-// security reviewer's tier. Judging a diff is judgement work: both reviewers run on medium, and the security reviewer on high when the
+// Who reviews is review policy, so only the user's own config chooses the model and the effort, and a committed project config
+// can only raise the security reviewer's tier. Judging a diff is judgement work: both reviewers run on medium, and the security reviewer on high when the
 // user asks for a security review, the work was routed as sensitive, or either config sets review.security_tier to high.
 const seat = (ctx, agent, { diff, asked, request }) => {
   const wanted = agent === SECURITY_REVIEWER ? securityReviewTier({ global: ctx.configLayers?.[0], project: ctx.configLayers?.[1] }, { asked }) : TIERS[agent];
-  const { tier, model } = resolveSpawn(ctx.configLayers?.[0] ?? {}, ctx.host, wanted);
+  const spawn = resolveSpawn(ctx.configLayers?.[0] ?? {}, ctx.host, wanted);
   const marked = agent === SECURITY_REVIEWER && asked ? `${ASKED_SECURITY_REVIEW}\n\n` : '';
-  return { agent: `somi:${agent}`, tier, ...(model ? { model } : {}), brief: `${marked}${REVIEWER_PROMPT}\n\nThe diff command:\n${diff}${request ? `\n\nWhat the user asked for, word for word: ${request}` : ''}` };
+  return { agent: `somi:${agent}`, tier: spawn.tier, ...startFields(spawn), brief: `${marked}${REVIEWER_PROMPT}\n\nThe diff command:\n${diff}${request ? `\n\nWhat the user asked for, word for word: ${request}` : ''}` };
 };
 
 const triggers = (signals) => [...signals.review.filter((s) => !RECORDED_ONLY.includes(s)), ...signals.security];
@@ -87,9 +87,9 @@ export function sensitiveReviewPlan(ctx, { sensitive = false, ...options } = {})
   if (sensitive !== true) return plan;
   return { ...plan, reviewers: plan.reviewers.map((r) => (bare(r.agent) === SECURITY_REVIEWER && r.tier !== 'high' ? onHigh(ctx, r) : r)) };
 }
-function onHigh(ctx, { model: _medium, ...reviewer }) {
-  const { tier, model } = resolveSpawn(ctx.configLayers?.[0] ?? {}, ctx.host, 'high');
-  return { ...reviewer, tier, ...(model ? { model } : {}), brief: `${ASKED_SECURITY_REVIEW}\n\n${reviewer.brief}` };
+function onHigh(ctx, { model: _model, effort: _effort, ...reviewer }) {
+  const spawn = resolveSpawn(ctx.configLayers?.[0] ?? {}, ctx.host, 'high');
+  return { ...reviewer, tier: spawn.tier, ...startFields(spawn), brief: `${ASKED_SECURITY_REVIEW}\n\n${reviewer.brief}` };
 }
 
 // Hosts hand reviewers the absolute path of the working copy, and a report is not worth paying for twice over that.

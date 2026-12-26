@@ -24,7 +24,7 @@ export const FAILURE_MARK = 'suite: 3 assertions failed';
 export const WRITER_KINDS = new Set(['build', 'fix']);
 
 export const ONE_MILESTONE = [{ title: 'Only milestone', scope: 'Everything the request asks for.', lines: [1] }];
-export const milestonesOf = (n) => Array.from({ length: n }, (_, i) => ({ title: `Milestone ${i + 1}`, scope: `Part ${i + 1}.`, lines: [1] }));
+export const milestonesOf = (n) => Array.from({ length: n }, (_, i) => ({ title: `Milestone ${i + 1}`, scope: `Part ${i + 1}.`, lines: [1], reason: 'dependency', estimate_changed_lines: 600, files: [`src/part-${i + 1}.js`] }));
 export const BUILT_DONE = { status: 'done', summary: 'built', left: [], command: MILESTONE_TESTS_COMMAND, tests_command: MILESTONE_TESTS_COMMAND, test_command: MILESTONE_TESTS_COMMAND };
 export const TESTS_ENTRY = { tests_command: MILESTONE_TESTS_COMMAND, files: ['tests/milestone-under-test.test.mjs'] };
 export const TESTS_WRITTEN = { each: [TESTS_ENTRY] };
@@ -54,7 +54,11 @@ export function kindOf(call) {
   return KIND_RULES.find(([, holds]) => holds(call, props))?.[0] ?? 'other';
 }
 
-export const commandsIn = (prompt) => [...prompt.matchAll(/^\s*\d+[.)]\s+(.+)$/gm)].map((m) => m[1].trim());
+// The commands a check's `somi run` line holds, read back from their shell quotes.
+export function commandsIn(prompt) {
+  const line = / run -- (.+)$/m.exec(prompt)?.[1] ?? '';
+  return [...line.matchAll(/'((?:[^']|'\\'')*)'/g)].map((m) => m[1].replaceAll("'\\''", "'"));
+}
 export function checkAnswer(call, nth, setup, counters) {
   const ran = commandsIn(call.prompt).map((command) => {
     if (/pause --status/.test(command)) return { exit: setup.paused(counters.probe++) };
