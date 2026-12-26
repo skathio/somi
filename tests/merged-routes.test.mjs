@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO, makeRepo } from './helpers.mjs';
+import { commandsIn } from './lean-deliver-harness.mjs';
 import { advise } from '../scripts/lib/advisor.mjs';
 import { ROUTE_NAMES, WHEN, classify } from '../scripts/lib/routes.mjs';
 import { WORKFLOWS, libraryPath } from '../scripts/lib/workflows.mjs';
@@ -70,9 +71,8 @@ const BUILT = { status: 'done', summary: 'built', left: [], tests_command: 'node
 
 function standIn(fixAnswer) {
   let reviews = 0;
-  const numbered = (prompt) => [...prompt.matchAll(/^\s*\d+[.)]\s+.+$/gm)];
   const byField = [
-    ['ran', (prompt) => ({ ran: numbered(prompt).map(() => ({ exit: 0, output: 'ok' })) })],
+    ['ran', (prompt) => ({ ran: commandsIn(prompt).map(() => ({ exit: 0, output: 'ok' })) })],
     ['needed', () => REVIEW_PLAN],
     ['milestones', () => PLANNED],
     ['status', (prompt, opts) => (/fix/i.test(String(opts.label ?? '')) ? fixAnswer : BUILT)],

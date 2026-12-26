@@ -48,6 +48,13 @@ The quality gate lints the code it scores, with ESLint, Ruff, clang-tidy or Rosl
 
 Any other argument exits 1 and prints the usage. The other linters ship with SoMi and need no install; C# also needs a .NET SDK, 8 or later.
 
+### somi run and somi steps
+
+Two commands serve the staged workflow, and you seldom type them:
+
+- **`somi run -- '<command>' '<command>'`** runs each shell command from the repository root, one after another and past a failure, and prints each exit code, with the end of the output where one failed. A check of a staged run calls it. It runs whatever it is given, with your rights, so do not put it on a list of commands your host allows without asking.
+- **`somi steps <run id>`** prints the time and tokens each step of a staged run took, from the record Claude Code keeps of the run.
+
 ## /somi-brief
 
 `/somi-brief <the feature or improvement>` prepares work as a brief before anyone builds it. It calls `somi_route` with the hint `brief`. The agent reads the code, asks you what it cannot settle, and saves the brief once you approve it. The brief recommends `/somi-deliver` for medium and large work, and plain SoMi for a small change. Only you can start it: the model does not call it on its own. See [Workflows](workflows.md#preparing-work-with-somi-brief).

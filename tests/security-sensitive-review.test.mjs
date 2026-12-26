@@ -8,6 +8,7 @@ import path from 'node:path';
 import { REPO, makeRepo } from './helpers.mjs';
 import { advise } from '../scripts/lib/advisor.mjs';
 import { ASKED_SECURITY_REVIEW, securityReviewTier } from '../scripts/lib/workflows.mjs';
+import { commandsIn } from './lean-deliver-harness.mjs';
 
 const env = { ...process.env, SOMI_GLOBAL_CONFIG: '' };
 const makeCtx = (dir) => ({ root: dir, env, config: {}, configLayers: [{}], host: 'claude', now: () => '2026-01-02T00:00:00Z' });
@@ -54,7 +55,7 @@ async function runWorkflow({ seats, firstReview, sensitive }) {
   const agent = async (prompt, opts = {}) => {
     const props = opts.schema?.properties ?? {};
     if (opts.agentType) { reviewers.push({ agent: opts.agentType, model: opts.model, brief: String(prompt) }); return answers.shift() ?? { verdict: 'approve', findings: [] }; }
-    if (props.ran) { const listed = [...String(prompt).matchAll(/^\d+\. (.+)$/gm)].map((m) => m[1]); commands.push(...listed); return { ran: listed.map(() => ({ exit: 0 })) }; }
+    if (props.ran) { const listed = commandsIn(String(prompt)); commands.push(...listed); return { ran: listed.map(() => ({ exit: 0 })) }; }
     if (props.needed) { commands.push(String(prompt).match(/`([^`]+)`/)[1]); return plan; }
     if (props.milestones) return { milestones: [{ title: 'Only', scope: 'All.' }], files: [], test_command: 'npm test' };
     if (props.status) return { status: 'done', summary: 'built', left: [], tests_command: 'node --test t.mjs' };

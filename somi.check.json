@@ -372,6 +372,12 @@
     "scripts/lib/chat-commands.mjs": [
       "tests/chat-commands.test.mjs"
     ],
+    "scripts/lib/run-commands.mjs": [
+      "tests/deliver-reports.test.mjs"
+    ],
+    "scripts/lib/run-steps.mjs": [
+      "tests/deliver-reports.test.mjs"
+    ],
     "scripts/lib/pause.mjs": [
       "tests/pause.test.mjs",
       "tests/workflows.test.mjs"

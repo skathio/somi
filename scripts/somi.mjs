@@ -31,6 +31,8 @@ import { repoQuality } from './lib/quality/repo.mjs';
 import { qualityGate } from './lib/quality/gate.mjs';
 import { readReviews, recordReviews, sensitiveReviewPlan } from './lib/reviews.mjs';
 import { repositoryOffer } from './lib/clang-tidy-offer.mjs';
+import { runCommand } from './lib/run-commands.mjs';
+import { stepsCommand } from './lib/run-steps.mjs';
 import { setupAgent } from './lib/setup.mjs';
 import { ShardError, confirmProjectShards, listShards, slot, unslot } from './lib/shards.mjs';
 import { StateError, statePaths, writeStateFile } from './lib/state.mjs';
@@ -50,6 +52,8 @@ const USAGE = [
   ['brief', 'somi brief | --show | --close                           saves the brief from stdin, shows it, or ends it'],
   ['pause', 'somi pause [--note TEXT] [--save FILE] | --status       asks running work to stop at a safe point; --status exits 3 while one is asked'],
   ['resume', 'somi resume [--clear]                                   marks the pause resumed and shows what it holds; --clear removes it'],
+  ['run', 'somi run <command>...                                   runs each shell command in turn from the repository root and prints its exit code, for a check of the staged workflow'],
+  ['steps', 'somi steps <run id>                                     the time and tokens each step of a staged run took, on Claude Code'],
   ['setup', 'somi setup [--host claude|copilot]                      makes SoMi the session agent, on the model set for its tier'],
   ['slot', 'somi slot <step> <plugin:component> [--mode read|write] [--project] | --list | --remove | --confirm'],
   ['ledger', 'somi ledger --kind decision|constraint|pointer --text T'],
@@ -284,6 +288,7 @@ const COMMANDS = {
   brief: (ctx, args) => { brief(ctx, args); return 0; },
   pause,
   resume,
+  run: async (ctx, args) => printed(await runCommand(ctx.root, args)),
   setup: (ctx, args) => {
     const { values } = parseArgs({ args, options: { host: { type: 'string' } } });
     const result = setupAgent({ host: values.host === 'claude' || values.host === 'copilot' ? values.host : ctx.host, config: ctx.config, pluginRoot: PLUGIN_ROOT, env: ctx.env });
@@ -299,8 +304,8 @@ const COMMANDS = {
   init: initCommand,
 };
 
-// These need no project context: the doctor's probes, the linters and launch run anywhere.
-const WITHOUT_PROJECT = { doctor, linters, launch };
+// These need no project context: the doctor's probes, the linters, launch and a run's steps work anywhere.
+const WITHOUT_PROJECT = { doctor, linters, launch, steps: (args) => printed(stepsCommand(args)) };
 
 function main(argv) {
   const [command, ...args] = argv;
@@ -309,9 +314,8 @@ function main(argv) {
   const known = command !== undefined && (Object.hasOwn(WITHOUT_PROJECT, command) || Object.hasOwn(COMMANDS, command));
   if (known && wantsHelp(command, args)) return help(command);
   if (Object.hasOwn(WITHOUT_PROJECT, command)) return WITHOUT_PROJECT[command](args);
-  if (!known) throw new StateError('somi takes route, review, check, quality, status, pr, plan, brief, pause, resume, setup, slot, ledger, migrate, doctor, linters, init or launch; `somi --help` shows how');
-  const run = COMMANDS[command];
-  return run(makeContext(), args);
+  if (!known) throw new StateError('somi takes route, review, check, quality, status, pr, plan, brief, pause, resume, run, steps, setup, slot, ledger, migrate, doctor, linters, init or launch; `somi --help` shows how');
+  return COMMANDS[command](makeContext(), args);
 }
 
 function fail(e) {
@@ -320,7 +324,8 @@ function fail(e) {
   process.exitCode = refused ? 64 : 70;
 }
 
-// Every command answers at once except the quality gate, which waits on its parser, and an install, which waits on a download.
+// Every command answers at once except the quality gate, which waits on its parser, an install, which waits on a download, and run, which
+// waits on the commands it was given.
 try {
   const code = main(process.argv.slice(2));
   if (code instanceof Promise) code.then((c) => { process.exitCode = c; }, fail); else process.exitCode = code;

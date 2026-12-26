@@ -29,13 +29,11 @@ test('a milestone\'s check runs its tests, the suite command the plan returned, 
   assert.ok(commands.some((c) => c.includes(QUALITY_COMMAND_PART)), commands.join(' | '));
 });
 
-test('the plan returns at most 8 milestones, and each one it returns within the limit is built', async () => {
-  const rows = [[1, 1], [8, 8], [9, 8]];
-  for (const [returned, mostBuilt] of rows) {
-    const { kinds } = await runWorkflow(baseArgs(), scenario({ milestones: milestonesOf(returned) }));
-    const builds = countOf(kinds, 'build');
-    assert.ok(builds >= Math.min(returned, 1) && builds <= mostBuilt, `${returned} returned, ${builds} built`);
-    if (returned <= 8) assert.equal(builds, returned, `${returned} returned`);
+test('every milestone the plan returns is built, however many there are', async () => {
+  for (const n of [1, 8, 9, 25]) {
+    const { value, kinds } = await runWorkflow(baseArgs(), scenario({ milestones: milestonesOf(n) }));
+    assert.equal(countOf(kinds, 'build'), n);
+    assert.equal(value.status, 'done');
   }
 });
 
