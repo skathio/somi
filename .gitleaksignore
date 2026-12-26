@@ -1,0 +1,5 @@
+# False positives of the CI secret scan, one per finding as commit:file:rule:line, so nothing else is let through.
+# These three are ESLint's own code: a variable whose name holds "key" is set to another variable whose name holds a digit.
+63143d62ba7f6c97557128ebdf75590b9a120c94:scripts/vendor/linters/eslint/eslint.cjs:generic-api-key:87572
+63143d62ba7f6c97557128ebdf75590b9a120c94:scripts/vendor/linters/eslint/eslint.cjs:generic-api-key:105705
+63143d62ba7f6c97557128ebdf75590b9a120c94:scripts/vendor/linters/eslint/eslint.cjs:generic-api-key:110857
