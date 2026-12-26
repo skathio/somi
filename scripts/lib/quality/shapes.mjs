@@ -4,7 +4,6 @@
 // scoreShapes judges what it kept once the repository's files are read.
 
 import { typeIndex } from './type-index.mjs';
-import { DESIGN_LANGUAGES } from './design.mjs';
 import { scorePythonContracts } from './contracts.mjs';
 import { scoreCsForbidden } from './cs-forbidden.mjs';
 import { scoreSurface, surfaceOf } from './module-surface.mjs';
@@ -13,12 +12,15 @@ import { languageOf } from './parse.mjs';
 
 export { surfaceOf } from './module-surface.mjs';
 
+/** The languages these checks read. C++ is not one: its headers and overrides are not followed. */
+export const SHAPE_LANGUAGES = new Set(['javascript', 'typescript', 'tsx', 'python', 'c-sharp']);
+
 /** What recordShapes keeps for scoreShapes, empty. */
 export const newShapes = () => ({ overrides: [], pyRemoved: [], csUsings: [] });
 
 /** One code file the change touched: { file, language, tree, added, before, test }, before surfaceOf its old version or null. */
 export function recordShapes(ctx, { file, language, tree, added, before, test }) {
-  if (test || !DESIGN_LANGUAGES.has(language)) return;
+  if (test || !SHAPE_LANGUAGES.has(language)) return;
   const now = surfaceOf(tree, language);
   scoreSurface(ctx, { file, language, now, before });
   recordOverrides(ctx, { file, language, types: now.types, added });

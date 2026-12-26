@@ -176,18 +176,24 @@
       "tests/quality-rules.test.mjs",
       "tests/quality-python.test.mjs",
       "tests/quality-candidates-g30-g31.test.mjs",
-      "tests/quality-csharp-preprocess.test.mjs"
+      "tests/quality-csharp-preprocess.test.mjs",
+      "tests/quality-cpp.test.mjs",
+      "tests/quality-cpp-reading.test.mjs"
     ],
     "scripts/lib/quality/metrics.mjs": [
       "tests/quality.test.mjs",
       "tests/quality-rules.test.mjs",
       "tests/quality-python.test.mjs",
-      "tests/quality-candidates-g17-g34.test.mjs"
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality-cpp.test.mjs",
+      "tests/quality-cpp-reading.test.mjs"
     ],
     "scripts/lib/quality/clones.mjs": [
       "tests/quality.test.mjs",
       "tests/quality-rules.test.mjs",
-      "tests/quality-python.test.mjs"
+      "tests/quality-python.test.mjs",
+      "tests/quality-cpp.test.mjs",
+      "tests/quality-cpp-reading.test.mjs"
     ],
     "scripts/lib/quality/css.mjs": [
       "tests/quality.test.mjs",
@@ -220,7 +226,11 @@
       "tests/quality-history-coverage-edges.test.mjs",
       "tests/quality-precision.test.mjs",
       "tests/quality-audit.test.mjs",
-      "tests/quality-audit-moves.test.mjs"
+      "tests/quality-audit-moves.test.mjs",
+      "tests/quality-cpp.test.mjs",
+      "tests/quality-cpp-reading.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/run.mjs": [
       "tests/quality.test.mjs",
@@ -247,7 +257,9 @@
       "tests/quality-history-coverage.test.mjs",
       "tests/quality-history-coverage-edges.test.mjs",
       "tests/quality-audit.test.mjs",
-      "tests/quality-audit-moves.test.mjs"
+      "tests/quality-audit-moves.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/programs.mjs": [
       "tests/quality-precision.test.mjs"
@@ -262,7 +274,9 @@
       "tests/quality.test.mjs",
       "tests/quality-rules.test.mjs",
       "tests/quality-candidates-g01-g16.test.mjs",
-      "tests/quality-candidates-g17-g34.test.mjs"
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/totals.mjs": [
       "tests/quality.test.mjs",
@@ -275,7 +289,9 @@
       "tests/quality-candidates-g17-g34.test.mjs",
       "tests/quality-candidates-g30-g31.test.mjs",
       "tests/quality-followups-f01-f12.test.mjs",
-      "tests/quality-audit-moves.test.mjs"
+      "tests/quality-audit-moves.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/coupling.mjs": [
       "tests/quality-coupling.test.mjs",
@@ -291,7 +307,9 @@
     ],
     "scripts/lib/quality/slop.mjs": [
       "tests/quality-slop.test.mjs",
-      "tests/quality-precision.test.mjs"
+      "tests/quality-precision.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/disguise.mjs": [
       "tests/quality-slop.test.mjs"
@@ -339,13 +357,19 @@
       "tests/pause.test.mjs"
     ],
     "scripts/lib/quality/nodes.mjs": [
-      "tests/quality-candidates-g01-g16.test.mjs"
+      "tests/quality-candidates-g01-g16.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/comments.mjs": [
-      "tests/quality-candidates-g01-g16.test.mjs"
+      "tests/quality-candidates-g01-g16.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/handlers.mjs": [
-      "tests/quality-candidates-g01-g16.test.mjs"
+      "tests/quality-candidates-g01-g16.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/declarations.mjs": [
       "tests/quality-candidates-g01-g16.test.mjs",
@@ -355,21 +379,29 @@
       "tests/quality-candidates-g01-g16.test.mjs"
     ],
     "scripts/lib/quality/flow.mjs": [
-      "tests/quality-candidates-g01-g16.test.mjs"
+      "tests/quality-candidates-g01-g16.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/branches.mjs": [
       "tests/quality-candidates-g01-g16.test.mjs",
-      "tests/quality-precision.test.mjs"
+      "tests/quality-precision.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/added-code.mjs": [
       "tests/quality-candidates-g01-g16.test.mjs",
       "tests/quality-candidates-g17-g34.test.mjs",
       "tests/quality-followups-f01-f12.test.mjs",
-      "tests/quality-followups-f13-f25.test.mjs"
+      "tests/quality-followups-f13-f25.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/expressions.mjs": [
       "tests/quality-candidates-g17-g34.test.mjs",
-      "tests/quality-precision.test.mjs"
+      "tests/quality-precision.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/test-rules.mjs": [
       "tests/quality-candidates-g17-g34.test.mjs"
@@ -425,7 +457,9 @@
       "tests/quality-followups-f01-f12.test.mjs"
     ],
     "scripts/lib/quality/shapes.mjs": [
-      "tests/quality-followups-f01-f12.test.mjs"
+      "tests/quality-followups-f01-f12.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/type-index.mjs": [
       "tests/quality-followups-f01-f12.test.mjs",
@@ -458,7 +492,9 @@
       "tests/quality-followups-f13-f25.test.mjs"
     ],
     "scripts/lib/quality/identical-functions.mjs": [
-      "tests/quality-candidates-g01-g16.test.mjs"
+      "tests/quality-candidates-g01-g16.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/class-finder.mjs": [
       "tests/quality-candidates-g17-g34.test.mjs",
@@ -484,7 +520,9 @@
       "tests/quality-followups-f01-f12.test.mjs"
     ],
     "scripts/lib/quality/commented-code.mjs": [
-      "tests/quality-candidates-g01-g16.test.mjs"
+      "tests/quality-candidates-g01-g16.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/private-members.mjs": [
       "tests/quality-candidates-g01-g16.test.mjs"
@@ -508,13 +546,19 @@
       "tests/quality-candidates-g17-g34.test.mjs"
     ],
     "scripts/lib/quality/branch-arms.mjs": [
-      "tests/quality-candidates-g01-g16.test.mjs"
+      "tests/quality-candidates-g01-g16.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/switch-arms.mjs": [
-      "tests/quality-candidates-g01-g16.test.mjs"
+      "tests/quality-candidates-g01-g16.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/broad-catch.mjs": [
-      "tests/quality-candidates-g01-g16.test.mjs"
+      "tests/quality-candidates-g01-g16.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
     ],
     "scripts/lib/quality/lost-cause.mjs": [
       "tests/quality-candidates-g01-g16.test.mjs"
@@ -545,6 +589,40 @@
       "tests/quality-history-coverage-edges.test.mjs",
       "tests/quality-request-units.test.mjs",
       "tests/quality-coverage-history-hardening.test.mjs"
+    ],
+    "scripts/lib/quality/cpp.mjs": [
+      "tests/quality-cpp.test.mjs",
+      "tests/quality-cpp-reading.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
+    ],
+    "scripts/lib/quality/cpp-macros.mjs": [
+      "tests/quality-cpp.test.mjs",
+      "tests/quality-cpp-reading.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
+    ],
+    "scripts/lib/quality/cpp-members.mjs": [
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
+    ],
+    "scripts/lib/quality/cpp-suppressions.mjs": [
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
+    ],
+    "scripts/lib/quality/reasons.mjs": [
+      "tests/quality-candidates-g17-g34.test.mjs",
+      "tests/quality-cpp-rules.test.mjs",
+      "tests/quality-cpp-rules-reading.test.mjs"
+    ],
+    "scripts/lib/quality/unit-names.mjs": [
+      "tests/quality.test.mjs",
+      "tests/quality-cpp.test.mjs",
+      "tests/quality-cpp-reading.test.mjs"
+    ],
+    "scripts/lib/quality/unreadable.mjs": [
+      "tests/quality.test.mjs",
+      "tests/quality-cpp.test.mjs",
+      "tests/quality-cpp-reading.test.mjs"
     ],
     "scripts/lib/quality/csharp-preprocess.mjs": [
       "tests/quality-csharp-preprocess.test.mjs"

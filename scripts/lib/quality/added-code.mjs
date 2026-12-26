@@ -24,9 +24,11 @@ export async function scoreAddedCode(ctx, args) {
   scoreBranches(ctx, args);
   scoreFlow(ctx, args);
   scoreHandlers(ctx, args);
+  scoreExpressions(ctx, args);
+  // The rest read node types of the grammars they were written for, some of which C++ shares with a meaning of its own.
+  if (args.language === 'cpp') return;
   scoreDeclarations(ctx, args);
   scoreUnused(ctx, args);
-  scoreExpressions(ctx, args);
   scoreTestRules(ctx, args);
   scoreTrivialComments(ctx, args);
   scoreModuleState(ctx, args);

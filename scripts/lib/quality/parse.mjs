@@ -6,12 +6,15 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { withoutMacros } from './cpp-macros.mjs';
+import { lostParts } from './cpp.mjs';
 import { firstBranches } from './csharp-preprocess.mjs';
 
 const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'vendor', 'tree-sitter');
 export const MAX_FILE_BYTES = 512 * 1024;
 export const PARSE_TIMEOUT_MS = 5000;
-const LANGUAGES = { '.js': 'javascript', '.mjs': 'javascript', '.cjs': 'javascript', '.jsx': 'javascript', '.ts': 'typescript', '.mts': 'typescript', '.cts': 'typescript', '.tsx': 'tsx', '.css': 'css', '.cs': 'c-sharp', '.py': 'python' };
+const LANGUAGES = { '.js': 'javascript', '.mjs': 'javascript', '.cjs': 'javascript', '.jsx': 'javascript', '.ts': 'typescript', '.mts': 'typescript', '.cts': 'typescript', '.tsx': 'tsx', '.css': 'css', '.cs': 'c-sharp', '.py': 'python',
+  '.cpp': 'cpp', '.cc': 'cpp', '.cxx': 'cpp', '.hpp': 'cpp', '.hh': 'cpp', '.hxx': 'cpp', '.h': 'cpp' };
 
 /** The grammar a file is parsed with, or null when the gate does not cover its language yet. */
 export const languageOf = (file) => LANGUAGES[path.extname(file).toLowerCase()] ?? null;
@@ -65,10 +68,10 @@ export function compiledQuery(language, source) {
 
 // Where the parser could not follow the code, as [first, last] lines. A grammar can lag a language's newest syntax, so an error far
 // from a change does not stop the rest of the file being scored.
-function errorRanges(tree) {
+function errorRanges(tree, lost = (error) => [error]) {
   const out = [];
   const visit = (n) => {
-    if (n.isError || n.isMissing) { out.push([n.startPosition.row + 1, n.endPosition.row + 1]); return; }
+    if (n.isError || n.isMissing) { out.push(...lost(n).map((p) => [p.startPosition.row + 1, p.endPosition.row + 1])); return; }
     for (const c of n.children) if (c.hasError || c.isMissing) visit(c);
   };
   visit(tree.rootNode);
@@ -100,10 +103,10 @@ export async function parseSource(file, text) {
   const parser = await load(language);
   const deadline = Date.now() + PARSE_TIMEOUT_MS;
   try {
-    const tree = parser.parse(text, null, { progressCallback: () => Date.now() > deadline });
+    const tree = parser.parse(language === 'cpp' ? withoutMacros(text) : text, null, { progressCallback: () => Date.now() > deadline });
     if (!tree) return { unanalyzed: `not parsed within ${PARSE_TIMEOUT_MS} ms` };
     if (!tree.rootNode.hasError) return { tree, language, errors: [] };
-    const errors = errorRanges(tree);
+    const errors = language === 'cpp' ? errorRanges(tree, lostParts) : errorRanges(tree);
     const first = language === 'c-sharp' ? firstBuild(parser, text, deadline, errors) : null;
     if (!first) return { tree, language, errors };
     tree.delete();

@@ -1,7 +1,7 @@
 // quality/handlers.mjs: four rules on how added code throws and catches.
 // - throw-literal (ESLint no-throw-literal, Sonar S3696), JavaScript and TypeScript: a throw of a literal (a string, number, template,
 //   null, undefined, boolean, array or object) in place of an error object, which carries no stack.
-// - broad-catch (Ruff BLE001, Sonar S2221), Python and C#, in broad-catch.mjs.
+// - broad-catch (Ruff BLE001, Sonar S2221), Python, C# and C++, in broad-catch.mjs.
 // - rethrow-loses-stack (CA2200, Sonar S3445), C#: `throw ex;` of the caught exception, which resets its stack where `throw;` keeps it.
 // - lost-cause (Ruff B904, ESLint preserve-caught-error), Python, JavaScript and TypeScript, in lost-cause.mjs.
 
@@ -10,6 +10,7 @@ import { inAdded } from './findings.mjs';
 import { scorePythonCauses, scoreScriptCauses } from './lost-cause.mjs';
 import { descendants, field, flag, lineOf, own } from './nodes.mjs';
 
+const NOT_SCRIPT = new Set(['python', 'c-sharp', 'cpp']);
 const LITERALS = new Set(['string', 'number', 'true', 'false', 'object', 'template_string', 'null', 'undefined', 'array']);
 
 function scoreThrowLiterals(ctx, { file, tree, added }) {
@@ -34,7 +35,7 @@ function scoreRethrows(ctx, { file, tree, added }) {
 
 /** The four rules on one file the change touched. throw-literal and broad-catch hold product code only. */
 export function scoreHandlers(ctx, { file, tree, added, language, test }) {
-  const script = language !== 'python' && language !== 'c-sharp';
+  const script = !NOT_SCRIPT.has(language);
   if (script && !test) scoreThrowLiterals(ctx, { file, tree, added });
   if (!script && !test) scoreBroadCatches(ctx, { file, tree, added, language });
   if (language === 'c-sharp') scoreRethrows(ctx, { file, tree, added });

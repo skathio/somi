@@ -5,11 +5,12 @@
 // - class-lines: a class of more than 400 lines of code (single responsibility), 4.7% of classes.
 // - interface-members: an interface, an object type or an abstract class's abstract members over 15 (interface segregation), 2.7%.
 // The rules hold product code in JavaScript, TypeScript and Python, the languages they were calibrated on, and in C#, where a struct and
-// a record are classes too and the two class limits are advice, by C#'s own calibration (findings.mjs). Only a class or interface the
+// a record are classes too, and C++, where a struct is. In both the two class limits are advice, by their own calibration (findings.mjs). Only a class or interface the
 // change creates over its limit fails; one that was there before is a warning when the change takes it over the limit or makes it worse
 // while over. Each is matched to its old version by where its first line was before the change, or by a name that is real and unique on
 // both sides.
 
+import { cppMethodCount, isCppClass } from './cpp-members.mjs';
 import { overlaps, report } from './findings.mjs';
 import { nodeLines } from './metrics.mjs';
 
@@ -30,6 +31,8 @@ function isMethod(member) {
 const ABSTRACT_METHOD = /^@(abc\.)?abstractmethod\b/m;
 const members = (body) => (body?.namedChildren ?? []).filter((c) => c.type !== 'comment');
 
+const methodCount = (node) => members(field(node, 'body')).filter(isMethod).length;
+
 const countOf = (list, keep) => { const n = list.filter(keep).length; return n > 0 ? n : null; };
 // What an interface-like declaration asks of whoever implements it, by the node's type. A type alias counts only when it names an
 // object type, and a Python class only when it declares abstract methods.
@@ -49,10 +52,8 @@ function interfaceWidth(node) {
 export function designOf(tree) {
   const out = { classes: [], interfaces: [] };
   const visit = (node) => {
-    if (CLASSES.has(node.type)) {
-      const body = field(node, 'body');
-      out.classes.push({ name: nameOf(node), ...span(node), methods: members(body).filter(isMethod).length, lines: nodeLines(node) });
-    }
+    const cpp = isCppClass(node);
+    if (cpp || CLASSES.has(node.type)) out.classes.push({ name: nameOf(node), ...span(node), methods: cpp ? cppMethodCount(node) : methodCount(node), lines: nodeLines(node) });
     const width = interfaceWidth(node);
     if (width !== null) out.interfaces.push({ name: nameOf(node), ...span(node), members: width });
     for (const c of node.namedChildren) visit(c);
@@ -61,7 +62,7 @@ export function designOf(tree) {
   return out;
 }
 
-export const DESIGN_LANGUAGES = new Set(['javascript', 'typescript', 'tsx', 'python', 'c-sharp']);
+export const DESIGN_LANGUAGES = new Set(['javascript', 'typescript', 'tsx', 'python', 'c-sharp', 'cpp']);
 
 const ANONYMOUS = /^<anonymous:/;
 // A declaration's old version: the one whose first line the change left where it was, traced through what the change inserted and

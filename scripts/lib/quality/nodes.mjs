@@ -1,13 +1,14 @@
 // quality/nodes.mjs: small readers of a tree-sitter tree that the rules in a change's added code share: a node's field and line, the
 // nodes of some types under a node, what a call calls, the tokens of some nodes, and the statements of a block.
 
+import { cppName } from './cpp.mjs';
 import { report } from './findings.mjs';
 
 export const field = (node, name) => node.childForFieldName(name);
 export const lineOf = (node) => node.startPosition.row + 1;
 export const endOf = (node) => node.endPosition.row + 1;
 
-// Every function-like node of the four grammars, the boundary a rule about one function's own code stops at.
+// Every function-like node of the grammars, the boundary a rule about one function's own code stops at.
 export const SCOPES = new Set(['function_declaration', 'function_expression', 'function', 'arrow_function', 'method_definition', 'generator_function_declaration',
   'generator_function', 'function_definition', 'lambda', 'method_declaration', 'constructor_declaration', 'local_function_statement', 'lambda_expression',
   'anonymous_method_expression', 'accessor_declaration']);
@@ -45,7 +46,7 @@ export const statements = (block) => (block ? block.namedChildren.filter((c) => 
 function nameOf(node) {
   if (/identifier$/.test(node.type)) return node.text;
   const assigned = node.parent?.type === 'variable_declarator' ? field(node.parent, 'name') : null;
-  return (field(node, 'name') ?? assigned)?.text;
+  return (field(node, 'name') ?? assigned)?.text ?? cppName(node);
 }
 
 /** A finding of a presence rule: the thing is there or it is not, so its value is 1 against a limit of 0. */

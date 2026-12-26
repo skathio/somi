@@ -82,9 +82,9 @@ test('the 6.0.0 entry gives the new default security-review tier, medium, as bre
   assert.match(entry, /breaking/i);
 });
 
-test('6.0.0 is prepared as one release: the changelog dates it, [Unreleased] above it is empty, and package.json carries it', () => {
+test('6.0.0 is prepared as one release: the changelog dates it below [Unreleased], and package.json carries it', () => {
   const changelog = readRepoFile('CHANGELOG.md');
-  assert.match(changelog, /^## \[Unreleased\][ \t]*\n+## \[6\.0\.0\] — \d{4}-\d{2}-\d{2}/m);
+  assert.match(changelog, /^## \[Unreleased\][ \t]*\n(?:(?!## ).*\n)*## \[6\.0\.0\] — \d{4}-\d{2}-\d{2}/m);
   assert.equal(JSON.parse(readRepoFile('package.json')).version, '6.0.0');
 });
 

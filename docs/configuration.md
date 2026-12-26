@@ -53,6 +53,8 @@ A project's config can only raise the tier, never lower it. On the benchmark, th
 
 The quality gate checks what a change touched against limits on complexity, nesting, length, parameters, copied code, import cycles, suppressions, and the size of classes and interfaces, and gives advice on file size, options objects, swallowed errors, leftover debugging and names nothing uses. 5.5.0 adds the checks [listed below](#checks-added-in-550). It runs by itself when a turn that changed code ends, and `/somi-quality` runs it on demand. The rules behind it are in [the architecture](ARCHITECTURE.md#quality-gate).
 
+The function, file and copy limits hold JavaScript, TypeScript, Python, C# and C++ alike. A C++ parameter list counts all its parameters with a default as one.
+
 The defaults:
 
 | Kind | Cognitive | Nesting | Lines | Parameters |
@@ -67,7 +69,7 @@ A file may hold at most 100 in cognitive complexity, and one change may add at m
 
 Three design guardrails hold the shape of product code in JavaScript, TypeScript and Python, under `design`: a class may have at most 20 methods (`class_methods`) and 400 lines of code (`class_lines`), and an interface, object type or abstract class at most 15 members (`interface_members`). Each fires on at most 5% of what it checks in the gate's calibration projects. Only a class or interface the change creates over its limit fails. One that was there before is advice when a change takes it over the limit, or makes it bigger while it is over, and says nothing otherwise: splitting a long-standing class is a refactor of its own, not part of the change that tipped it over ([the rule audit](../benchmarks/quality/records/audit-2026-12-17.md)).
 
-In C# a new interface over its limit fails as it does elsewhere, while the class limits are advice, because C#'s calibration projects went over 5% on them; a new Python import loop is advice for the same reason.
+In C# a new interface over its limit fails as it does elsewhere, while the class limits are advice, because C#'s calibration projects went over 5% on them, and C++'s class limits are advice for that reason too; a new Python import loop is advice for the same reason.
 
 ### Checks added in 5.5.0
 
@@ -79,31 +81,31 @@ A check with a threshold has one value per level, given as strict / standard / r
 
 | Check | Languages | Fails or advises | Limit, strict / standard / relaxed |
 |---|---|---|---|
-| `commented-out-code` | JavaScript, TypeScript, Python, C# | fails | — |
-| `unreachable-code` | JavaScript, TypeScript, Python | fails | — |
-| `identical-branches` | JavaScript, TypeScript, Python, C# | advice | — |
-| `identical-functions` | JavaScript, TypeScript, Python, C# | fails | — |
+| `commented-out-code` | JavaScript, TypeScript, Python, C#, C++ | fails | — |
+| `unreachable-code` | JavaScript, TypeScript, Python, C++ | fails | — |
+| `identical-branches` | JavaScript, TypeScript, Python, C#, C++ | advice | — |
+| `identical-functions` | JavaScript, TypeScript, Python, C#, C++ | fails | — |
 | `throw-literal` | JavaScript, TypeScript | fails | — |
-| `broad-catch` | Python, C# | advice | — |
+| `broad-catch` | Python, C#, C++ | advice | — |
 | `rethrow-loses-stack` | C# | fails | — |
 | `lost-cause` | JavaScript, TypeScript, Python | advice | — |
 | `mutable-default` | Python | fails | — |
 | `unused-private-member` | JavaScript, TypeScript, Python, C# | fails | — |
 | `explicit-any` | TypeScript | advice | — |
 | `non-null-assertion` | TypeScript | advice | — |
-| `condition-complexity` | JavaScript, TypeScript, Python, C# | advice | `function.conditions` 3 / 4 / 5 |
-| `nested-ternary` | JavaScript, TypeScript, Python, C# | advice | — |
+| `condition-complexity` | JavaScript, TypeScript, Python, C#, C++ | advice | `function.conditions` 3 / 4 / 5 |
+| `nested-ternary` | JavaScript, TypeScript, Python, C#, C++ | advice | — |
 | `trivial-assertion` | JavaScript, TypeScript, Python, C# | fails | — |
 | `async-void` | C# | fails | — |
 | `inheritance-depth` | JavaScript, TypeScript, Python, C# | fails | `design.inheritance_depth` 5 / 7 / 7 |
-| `no-test-change` | JavaScript, TypeScript, Python, C# | fails | `change.untested_lines` 300 / 400 / 400 |
+| `no-test-change` | JavaScript, TypeScript, Python, C#, C++ | fails | `change.untested_lines` 300 / 400 / 400 |
 | `disguised-condition` | JavaScript, TypeScript | fails | — |
 | `single-item-chain` | JavaScript, TypeScript | fails | — |
 | `css-duplicate-property` | CSS | fails | — |
 | `css-duplicate-selector` | CSS | fails | — |
 | `css-empty-block` | CSS | advice | — |
 | `css-shorthand-override` | CSS | fails | — |
-| `repeated-short-copy` | JavaScript, TypeScript, Python, C# | fails | `clones.short_copies` 3 / 4 / 4 |
+| `repeated-short-copy` | JavaScript, TypeScript, Python, C#, C++ | fails | `clones.short_copies` 3 / 4 / 4 |
 | `trivial-comment` | JavaScript, TypeScript, Python, C# | fails | `comments.trivial_percent` 50 / 67 / 67 |
 | `degenerate-override` | JavaScript, TypeScript, Python, C# | fails | — |
 | `contract-changed` | JavaScript, TypeScript, Python | fails | — |
