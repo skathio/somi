@@ -1,0 +1,36 @@
+{
+  "note": "The clang-tidy that `somi linters install` downloads: LLVM's program as the clang-tidy package on PyPI ships it, under Apache-2.0 WITH LLVM-exception, one archive per platform. To move to another version, copy each file's url, sha256 and size from https://pypi.org/pypi/clang-tidy/<version>/json, then run scripts/vendor-linters.mjs, which writes this file's own hash to manifest.json.",
+  "version": "23.1.8",
+  "builds": {
+    "darwin-arm64": {
+      "url": "https://files.pythonhosted.org/packages/71/5e/7ba7d3fd167d079576a283fa7b1dd73c7c860e3c45da339c44b494ef5062/clang_tidy-23.1.8-py2.py3-none-macosx_11_0_arm64.whl",
+      "sha256": "190e514cf9c4bb463200a91c829a9b0066108b776d9e719828d156c842ac0a55",
+      "bytes": 32339660
+    },
+    "darwin-x64": {
+      "url": "https://files.pythonhosted.org/packages/70/a0/82613ab3b8e25fed27badc3d8d964c0d1dd0486f280b83cf8e02e8c7309d/clang_tidy-23.1.8-py2.py3-none-macosx_10_9_x86_64.whl",
+      "sha256": "a60e986671f5033549f316f6355463ca69df5ea13788cc3276957d5a82e25b3b",
+      "bytes": 33091683
+    },
+    "linux-arm64": {
+      "url": "https://files.pythonhosted.org/packages/23/7e/f0e0440a24aabd15ad29f20011c8dbfc00add162637c749cb62b0444e273/clang_tidy-23.1.8-py2.py3-none-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl",
+      "sha256": "f840527954e358b9f3cbf1aa65d6bf7c6c29e621f439e6143e5155e70049baf0",
+      "bytes": 43726709
+    },
+    "linux-x64": {
+      "url": "https://files.pythonhosted.org/packages/a8/9e/6fd835380ad84182b1c45c5dda71138625093523697940fbe3f9bd1cad14/clang_tidy-23.1.8-py2.py3-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "d16f6fce21253a8794c0a4b9ac60eb79b60ede5c4386d5b5f853c9fb2ebab61f",
+      "bytes": 45606841
+    },
+    "linux-x64-musl": {
+      "url": "https://files.pythonhosted.org/packages/7c/ed/45aca43e7cb9ff130382e2bb9101d60923671c32920a95e45ec29b09394a/clang_tidy-23.1.8-py2.py3-none-musllinux_1_2_x86_64.whl",
+      "sha256": "3c7e6700872a0b74ac9a5f4ef3bc5eb010f78248c119a10dbe773522d6026a85",
+      "bytes": 48307413
+    },
+    "win32-x64": {
+      "url": "https://files.pythonhosted.org/packages/5d/23/1547aca28cd69b18ef503070f16e35ded67bfb0c30452f34332b7bbefd08/clang_tidy-23.1.8-py2.py3-none-win_amd64.whl",
+      "sha256": "ff0670e43cca7ef4d8314442e9907ff494ea23916d90fff78c354d320c86fdd3",
+      "bytes": 28576891
+    }
+  }
+}

@@ -22,6 +22,7 @@ import { pairRenames } from './renames.mjs';
 import { report, overlaps } from './findings.mjs';
 import { pairUnits, scoreUnit } from './functions.mjs';
 import { scoreInheritance, touchedClasses } from './inheritance.mjs';
+import { scoreLint } from './lint.mjs';
 import { codeLines, unitsOf, topLevelCognitive } from './metrics.mjs';
 import { languageOf, parseSource } from './parse.mjs';
 import { scorePython, scoreUnusedExports } from './python.mjs';
@@ -179,6 +180,7 @@ async function scoreFile(ctx, file, { status, added, hunks }) {
   if (status.startsWith('D')) return recordDeleted(ctx, file, status);
   const text = ctx.after.get(file) ?? null;
   if (text === null || skipFile(ctx, file, text)) return;
+  ctx.lintFiles.push({ file, text, added });
   const lines = text.split('\n');
   const parsed = await parseSource(file, text);
   let commented = false;
@@ -267,10 +269,10 @@ function beforeTexts(root, from, entries) {
 
 /**
  * The gate's verdict on the change from `from` to `to`: { ok, violations, warnings, exemptions, scored, unanalyzed, skipped, uncovered }.
- * Each violation is { rule, file, line, name?, value, limit, before? }.
+ * Each violation is { rule, file, line, name?, value, limit, before? }. `lint` is the resolved lint setting; left out, nothing is linted.
  */
-export async function qualityGate(root, { from, to, limits, now = new Date().toISOString(), mode = 'project', repoFiles = [], cache = null, maxRepoFiles = MAX_REPO_FILES, maxGraphFiles = MAX_GRAPH_FILES, forbid = [] }) {
-  const ctx = { generatedClaims: new Set(), generatedVerified: new Set(), root, from, to, limits, now, mode, repoFiles, cache, maxRepoFiles, maxGraphFiles, forbid, isTest, coupling: { touched: [], deleted: [], exports: [], removed: [], renames: new Map() }, shapes: newShapes(), pyCoupling: { touched: [], deleted: [] }, classes: [], productFunctions: 0, productLines: 0, violations: [], warnings: [], exemptions: [], unanalyzed: [], skipped: [], uncovered: [], scored: { files: 0, functions: 0 }, cloneAfter: [], cloneBefore: [], totals: [], moves: { before: [], after: [] }, pyExports: [] };
+export async function qualityGate(root, { from, to, limits, now = new Date().toISOString(), mode = 'project', repoFiles = [], cache = null, maxRepoFiles = MAX_REPO_FILES, maxGraphFiles = MAX_GRAPH_FILES, forbid = [], lint = null }) {
+  const ctx = { lint, lintFiles: [], generatedClaims: new Set(), generatedVerified: new Set(), root, from, to, limits, now, mode, repoFiles, cache, maxRepoFiles, maxGraphFiles, forbid, isTest, coupling: { touched: [], deleted: [], exports: [], removed: [], renames: new Map() }, shapes: newShapes(), pyCoupling: { touched: [], deleted: [] }, classes: [], productFunctions: 0, productLines: 0, violations: [], warnings: [], exemptions: [], unanalyzed: [], skipped: [], uncovered: [], scored: { files: 0, functions: 0 }, cloneAfter: [], cloneBefore: [], totals: [], moves: { before: [], after: [] }, pyExports: [] };
   const changed = addedRanges(root, from, to);
   pairRenames(root, { from, to }, changed, sameReading);
   ctx.changedFiles = new Set(changed.keys());
@@ -298,6 +300,7 @@ export async function qualityGate(root, { from, to, limits, now = new Date().toI
     for (const c of madeByChange(findClones(versions), versions)) ctx.violations.push({ rule: 'clone', file: c.file, line: c.line, value: c.lines, limit: 0, other: c.other, similarity: c.similarity });
     for (const c of findShortCopies({ after: of(ctx.cloneAfter), before: of(ctx.cloneBefore), rest: of(rest), copies: ctx.limits.clones.short_copies })) report(ctx, c);
   }
+  await scoreLint(ctx, ctx.lintFiles);
   const { exemptions, scored, unanalyzed, skipped: notScored, uncovered } = ctx;
   const [violations, warnings] = [ctx.violations, ctx.warnings].map((list) => markClaims(ctx, list));
   return { ok: violations.length === 0, violations, warnings, exemptions, scored, unanalyzed, skipped: notScored, uncovered, generated: [...ctx.generatedVerified] };

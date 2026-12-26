@@ -12,6 +12,7 @@ import path from 'node:path';
 import { loadConfig } from '../../scripts/lib/config-files.mjs';
 import { snapshotTree, stateIsTracked } from '../../scripts/lib/git-tree.mjs';
 import { somiCommand } from '../../scripts/lib/advisor.mjs';
+import { clangTidyOffer } from '../../scripts/lib/clang-tidy-offer.mjs';
 import { qualityStep } from '../../scripts/lib/quality/run.mjs';
 import { activePause } from '../../scripts/lib/pause.mjs';
 import { reviewPlan } from '../../scripts/lib/reviews.mjs';
@@ -22,6 +23,16 @@ import { projectRoot, readPayload, runHook } from '../lib/common.mjs';
 // State committed to the repository is not trusted, and paused work waits for /somi-resume.
 const notNow = (root) => (!process.env.SOMI_STATE_DIR && stateIsTracked(root)) || activePause(root) !== null;
 
+// A linter the user could have is offered once a session, until they say yes or no.
+function linterOffer(root, quality, { session, read }) {
+  const offered = path.join(statePaths(root).dir, 'linter-offered.json');
+  const offer = quality.unavailable?.includes('clang-tidy') ? clangTidyOffer(somiCommand, process.env) : null;
+  const before = read(offered);
+  if (!offer || (before && before.session === session)) return null;
+  try { writeStateFile(root, offered, `${JSON.stringify({ session })}\n`); } catch { return null; }
+  return `SoMi: ${offer}`;
+}
+
 runHook(() => {
   const payload = readPayload();
   if (payload.stop_hook_active === true || payload.agent_id) return;
@@ -29,12 +40,13 @@ runHook(() => {
   if (root === null) return;
   const asked = path.join(statePaths(root).dir, 'review-asked.json');
   const read = (file) => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; } };
+  const session = payload.session_id ?? payload.sessionId ?? null;
   let plan;
   try {
     if (notNow(root)) return;
     const tree = snapshotTree(root);
     const turn = read(statePaths(root).turn);
-    if (turn?.tree === tree && turn.session === (payload.session_id ?? payload.sessionId ?? null)) return;
+    if (turn?.tree === tree && turn.session === session) return;
     if (read(asked)?.tree === tree) return;
     let loaded = { config: {}, global: { config: {} }, project: { config: {} } };
     try { loaded = loadConfig(root); } catch { /* built-in signals still apply */ }
@@ -47,9 +59,11 @@ runHook(() => {
   const qualityReason = quality.error
     ? `SoMi: the quality gate could not check this change: ${quality.error}. That is not a pass. Tell the user, and do not change code for it.`
     : `SoMi: this change is over the quality limits:\n${quality.failures.join('\n')}\nRefactor until \`${somiCommand('quality --scope pr')}\` passes, with the tests still green. Do not add a somi-gate-allow exemption to get past it: that is the user's call. If a limit cannot be met, or the code over it is not code you wrote in this conversation, tell the user which and why instead.`;
+  const offer = linterOffer(root, quality, { session, read });
   const reasons = [
     ...(quality.ok ? [] : [qualityReason]),
     ...(plan.needed ? [`SoMi: this change needs a review before it is finished (${plan.signals.join(', ')}). Call somi_review, start the reviewers it names with their briefs, and record what they return. If the user said not to review, tell them it is due and stop.`] : []),
+    ...(offer ? [offer] : []),
   ];
   if (reasons.length === 0) return;
   process.stdout.write(`${JSON.stringify({ decision: 'block', reason: reasons.join('\n\n') })}\n`);

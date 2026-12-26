@@ -7,7 +7,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { copilotExtensionFile, copilotWorkflowsOn, projectExtensionWarnings } from './init.mjs';
-import { mainTier, resolveSpawn } from './tiers.mjs';
+import { LINTERS } from './quality/lint.mjs';
+import { resolveLint } from './quality/lint-settings.mjs';
+import { ignoredEfforts, mainTier, resolveSpawn } from './tiers.mjs';
 
 const WSL_REMEDY = 'Native Windows has no OS sandbox for agents. Run the agent inside WSL2 and run this again there.';
 
@@ -77,6 +79,20 @@ export function tierWarnings(config, host) {
   return unmapped.length ? [`no model is set for tier ${unmapped.join(', ')} on ${host}, so those workers run on the session's model; set them under tiers.${host} in config`] : [];
 }
 
+// An effort the host does not take is ignored, so the tier runs on the host's own choice. The user's own file is read as well as the
+// combined config, because it alone sets a reviewer's effort. The value comes from a file, so it is quoted and cut short.
+const MAX_VALUE = 40;
+function effortWarnings(host, ...configs) {
+  const said = configs.flatMap((config) => ignoredEfforts(config, host)).map(({ tier, effort, takes }) => `tiers.${host}.${tier}.effort is ${JSON.stringify(effort).slice(0, MAX_VALUE)}, which is ignored: ${host} takes ${takes.join(', ')}`);
+  return [...new Set(said)];
+}
+
+// A linter that needs a tool this machine lacks is skipped by the gate with a warning, so its files pass unlinted. Doctor says the same.
+function lintWarnings(globalConfig) {
+  if (!resolveLint({ global: globalConfig }).lint.enabled) return [];
+  return LINTERS.map((linter) => linter.unavailable?.()).filter(Boolean);
+}
+
 // Under Auto, Copilot CLI gives every subagent the model Auto chose and ignores the agent's own, so tiers do nothing there.
 export function autoWarnings(host, { home = os.homedir(), env = process.env } = {}) {
   if (host !== 'copilot') return [];
@@ -120,7 +136,7 @@ export function runDoctor({ root, host, config = {}, globalConfig = {}, platform
   const advisor = host === 'claude' ? advisorSetting({ root, home, env }) : undefined;
   return {
     ok, verdict: ok ? 'PASS' : 'FAIL', host, probes, ...(host === 'claude' ? { advisor } : {}),
-    warnings: [...settingsWarnings(host, sandboxSettings({ host, root, home, env })), ...tierWarnings(config, host), ...autoWarnings(host, { home, env }), ...hookWarnings(root, { env }), ...duplicateHookWarnings(root), ...copilotWorkflowWarnings(host, root, { config: globalConfig, home, env }), ...(host === 'claude' ? advisorWarnings(config, advisor) : [])],
+    warnings: [...settingsWarnings(host, sandboxSettings({ host, root, home, env })), ...tierWarnings(config, host), ...effortWarnings(host, config, globalConfig), ...lintWarnings(globalConfig), ...autoWarnings(host, { home, env }), ...hookWarnings(root, { env }), ...duplicateHookWarnings(root), ...copilotWorkflowWarnings(host, root, { config: globalConfig, home, env }), ...(host === 'claude' ? advisorWarnings(config, advisor) : [])],
     remedy: ok ? undefined : 'Enable the sandbox: `somi doctor --profile` prints the settings to merge into the host\'s own. Then check again from inside an agent session, because a command typed at a `!` prompt usually bypasses the sandbox.',
   };
 }

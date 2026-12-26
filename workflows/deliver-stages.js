@@ -4,11 +4,12 @@ export const meta = {
   phases: [{ title: 'Plan' }, { title: 'Tests' }, { title: 'Build' }, { title: 'Check' }, { title: 'Review' }, { title: 'Fix' }],
 }
 
-// The steps run in code, so none is skipped or repeated. somi_route sends the models in args; what an agent returns is data of its schema.
+// The steps run in code, so none is skipped or repeated. somi_route sends the models and efforts in args; what an agent returns is data of its schema.
 const a = typeof args === 'string' ? { request: args } : args ?? {};
-const models = a.models ?? {};
-const onTier = (tier, extra = {}) => ({ ...(models[tier] ? { model: models[tier] } : {}), ...extra });
-// A relay runs commands and reports, so it thinks at low effort; every other step runs at the session's.
+const [models, efforts] = [a.models ?? {}, a.efforts ?? {}];
+const startFields = ({ model, effort }) => ({ ...(model ? { model } : {}), ...(effort ? { effort } : {}) });
+const onTier = (tier, extra = {}) => ({ ...startFields({ model: models[tier], effort: efforts[tier] }), ...extra });
+// A relay runs commands and reports, so it thinks at low effort; every other step runs at its tier's, or the session's where none is set.
 const onRelay = (extra) => onTier('low', { ...extra, effort: 'low' });
 const quote = (text) => String(text ?? '').trim().split('\n').map((l) => `> ${l}`).join('\n');
 const cli = a.cli ?? 'somi';
@@ -41,7 +42,7 @@ const PLANNED = { type: 'object', required: ['files', 'test_command', 'milestone
 const TESTS_WRITTEN = { type: 'object', required: ['each'], properties: { each: { type: 'array', items: { type: 'object', required: ['tests_command', 'files'], properties: { tests_command: { type: 'string' }, files: { type: 'array', items: { type: 'string' } } } } } } };
 // A builder lists what it left undone, so a build that did part of the work cannot read as finished; later milestones go in not_mine.
 const BUILT = { type: 'object', required: ['status', 'summary', 'left', 'tests_command'], properties: { status: { type: 'string', enum: ['done', 'blocked'] }, summary: { type: 'string' }, left: { type: 'array', items: { type: 'string' } }, not_mine: { type: 'array', items: { type: 'string' } }, tests_command: { type: 'string' } } };
-const REVIEW_PLAN = { type: 'object', required: ['needed'], properties: { needed: { type: 'boolean' }, tree: { type: 'string' }, reviewers: { type: 'array', items: { type: 'object', properties: { agent: { type: 'string' }, tier: { type: 'string' }, model: { type: 'string' }, brief: { type: 'string' } } } } } };
+const REVIEW_PLAN = { type: 'object', required: ['needed'], properties: { needed: { type: 'boolean' }, tree: { type: 'string' }, reviewers: { type: 'array', items: { type: 'object', properties: { agent: { type: 'string' }, tier: { type: 'string' }, model: { type: 'string' }, effort: { type: 'string' }, brief: { type: 'string' } } } } } };
 // A check reports each command's exit code and the code decides: a cheap model's reading of the output is not what passes a build, and a check with no test command to run proves nothing, so it fails closed.
 const GATE = { type: 'object', required: ['ran'], properties: { ran: { type: 'array', items: { type: 'object', required: ['exit'], properties: { exit: { type: 'integer' }, output: { type: 'string' } } } } } };
 // somi_review takes a reviewer's report as an object. Asked without a schema, a host returns the reviewer's text instead.
@@ -130,7 +131,7 @@ async function reviewWith(plan) {
 async function runReviewers(seats) {
   const returned = await pipeline(seats, (prev, item) => {
     const r = item ?? prev;
-    return agent(String(r.brief ?? ''), { label: r.agent, agentType: r.agent, schema: REVIEW, ...(r.model ? { model: r.model } : {}) }).then((v) => (v && typeof v === 'object' ? { ...v, agent: r.agent } : null));
+    return agent(String(r.brief ?? ''), { label: r.agent, agentType: r.agent, schema: REVIEW, ...startFields(r) }).then((v) => (v && typeof v === 'object' ? { ...v, agent: r.agent } : null));
   });
   return seats.map((_, i) => returned?.[i]).filter(Boolean);
 }
@@ -148,8 +149,7 @@ async function fixOnce(first) {
   const added = finished(fixer) && strings(fixer.not_mine).length === 0 ? defences : [];
   return { first, final, fixGate, fixed: [...findings, ...added].map(findingLine), unfixed: finished(fixer) || findings.length === 0 ? [] : [...findings.map(findingLine), ...strings(fixer?.left).map((l) => `The fix left: ${cap(l, 300)}`)] };
 }
-const climb = (s) => (s?.agent === 'somi:somi-security-reviewer' && s.tier !== 'high' ? { ...withoutModel(s), tier: 'high', ...onTier('high'), brief: `The user asked for this security review.\n\n${s.brief ?? ''}` } : s);
-const withoutModel = ({ model: _medium, ...seat }) => seat; // so with no high model configured, the re-review never runs on medium
+const climb = (s) => (s?.agent === 'somi:somi-security-reviewer' && s.tier !== 'high' ? { ...s, tier: 'high', model: undefined, effort: undefined, ...startFields(a.review_high ?? onTier('high')), brief: `The user asked for this security review.\n\n${s.brief ?? ''}` } : s); // with no high model or effort set, the re-review never keeps medium's
 const onHigh = (plan) => (Object(plan) === plan ? { ...plan, reviewers: asList(plan.reviewers).map(climb) } : plan);
 
 const outOfScope = strings(brief.out_of_scope);
@@ -183,7 +183,7 @@ const deferredNote = listNote('These parts are deferred: build nothing for them 
 const uncoveredNote = listNote('These lines of the request were in no milestone, and are part of this one:', uncovered);
 const lastNote = listNote('These lines of the request were in no milestone, and are part of the last one:', uncovered);
 // What a paused run returns, which `somi pause --save` keeps for /somi-resume; what somi_route gives afresh then is left out.
-const FRESH = new Set(['models', 'cli', 'rules_file', 'resume', 'earlier_file', 'shards']);
+const FRESH = new Set(['models', 'efforts', 'review_high', 'cli', 'rules_file', 'resume', 'earlier_file', 'shards']);
 function pausedResult() {
   const done = results.map((r) => ({ title: r.title, ok: r.ok, tier: r.tier, left: r.left, summary: cap(r.summary, 2000), tests_command: r.tests_command, gate: { ok: r.gate?.ok, failures: r.gate?.failures } }));
   const state = { milestones, next: results.length, done, handoff, test_command: testCommand, deferred, uncovered, tests: written.slice(results.length - start) };

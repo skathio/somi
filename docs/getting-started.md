@@ -33,7 +33,7 @@ In a Copilot session that is already running, `/agent somi` switches to it. Outs
 
 ## Start on your tier's model with somi launch
 
-`somi launch claude` or `somi launch copilot` starts the host with `--agent somi:somi` and the model your global config sets for the conversation's tier. On Copilot it also adds `--experimental`, which `/somi-deliver` needs. Anything after the host's name goes to the host, and a flag you pass yourself, such as `--model`, is not added again. With no model set for that tier, the host starts on its own default and SoMi says so.
+`somi launch claude` or `somi launch copilot` starts the host with `--agent somi:somi` and the model and effort your global config sets for the conversation's tier. On Copilot it also adds `--experimental`, which `/somi-deliver` needs. Anything after the host's name goes to the host, and a flag you pass yourself, such as `--model` or `--effort`, is not added again. With no model set for that tier, the host starts on its own default and SoMi says so.
 
 `somi launch` starts a new session, so it does not run inside the one you are in. Type `/somi launch` in the chat, or ask `/somi-config`, and the agent gives you the full command to run in a terminal, or to wrap in an alias or function of your own on Linux, macOS or Windows.
 
@@ -53,7 +53,7 @@ Then check the setup once: `/somi doctor` checks the hooks, the sandbox, the tie
 
 - [Workflows](workflows.md): what happens to a request, from routing to the pull request text.
 - [Commands](commands.md): every command and what it takes.
-- [Configuration](configuration.md): the models for each tier and the quality limits.
+- [Configuration](configuration.md): the model and effort for each tier, the quality limits and the linters.
 - [Hosts](hosts.md): what differs between Claude Code and Copilot CLI.
 - [Shards](shards.md): connecting another plugin to a step of SoMi's work.
 - [Sandbox and trust](sandbox.md): turning on the sandbox and checking it holds.

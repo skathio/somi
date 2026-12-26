@@ -1,6 +1,7 @@
 // The kinds of unit a gate check is counted in that are a file's names and types: its imported names and variables, its classes and
 // interfaces with their members, its suppressing directives, its calls, and a stylesheet's rule sets. check-units.mjs says which check is counted in which.
 import { typesOf } from '../../scripts/lib/quality/class-model.mjs';
+import { isCppClass } from '../../scripts/lib/quality/cpp-members.mjs';
 import { cssRules } from '../../scripts/lib/quality/css.mjs';
 import { SCOPES, descendants, field } from '../../scripts/lib/quality/nodes.mjs';
 import { isDirective } from '../../scripts/lib/quality/suppressions.mjs';
@@ -44,7 +45,7 @@ export const TYPE_KINDS = Object.freeze({
   'local variable': (tree) => of('assignment', 'variable_declarator')(tree).filter((n) => csharpLocal(n) || (pythonLocal(n) && inside(n, SCOPES))),
   'declared variable': (tree) => of('assignment', 'variable_declarator')(tree).filter((n) => n.type === 'variable_declarator' || pythonLocal(n)),
   'private member': (tree) => of('method_definition', 'field_definition', 'public_field_definition', 'method_declaration', 'field_declaration', 'function_definition')(tree).filter(isPrivate),
-  class: types(isClass),
+  class: (tree) => [...types(isClass)(tree), ...of('class_specifier', 'struct_specifier')(tree).filter(isCppClass)],
   interface: types((t) => !isClass(t)),
   'class with a base class': types((t) => isClass(t) && t.bases.length > 0),
   'base class with a subclass in its file': basesWithSubclass,

@@ -14,7 +14,7 @@ On Claude Code each one also answers to its namespaced name, such as `/somi:somi
 | `/somi-status` | None | Shows open work, findings and decisions |
 | `/somi-pause` | None | Stops the work in flight at its next safe point and saves where it stands. Only you can start it |
 | `/somi-resume` | None | Picks up the work `/somi-pause` stopped. Only you can start it |
-| `/somi-config` | None | Shows and changes the models each tier uses and the quality limits, and checks the setup |
+| `/somi-config` | None | Shows and changes the model and effort each tier uses, the quality limits and linting, and checks the setup |
 
 ## /somi
 
@@ -24,19 +24,29 @@ On Claude Code each one also answers to its namespaced name, such as `/somi:somi
 
 | Command | Options | What it does |
 |---|---|---|
-| `/somi doctor` | `--host claude` or `--host copilot`, `--profile` | Checks SoMi's setup: the hooks, the sandbox, the tier models and the host. On Claude Code it reports the advisor (`advisorModel`) and suggests `/advisor` with the high-tier model when none is set. `--profile` prints the recommended sandbox settings. See [Sandbox and trust](sandbox.md) |
+| `/somi doctor` | `--host claude` or `--host copilot`, `--profile` | Checks SoMi's setup: the hooks, the sandbox, the tier models, an effort the host does not take, a linter that cannot run here, and the host. On Claude Code it reports the advisor (`advisorModel`) and suggests `/advisor` with the high-tier model when none is set. `--profile` prints the recommended sandbox settings. See [Sandbox and trust](sandbox.md) |
 | `/somi check` | `--full` | Runs the quality gate and the project's tests on this change. `--full` checks the whole branch and runs the full suite |
 | `/somi status` | None | Shows the open plan, decisions and findings |
 | `/somi quality` | `--scope commit`, `--scope pr` or `--scope repo`; `--base` and `--head` | Scores code against the quality limits: the branch, one commit, or the whole codebase. With `--base` and `--head`, it scores what the head adds to their merge base, as for a pull request review. The agent calls `somi_quality` for it |
 | `/somi review` | `--security` | Reviews the current changes, whether or not the diff calls for it. `--security` asks for the security reviewer, which then always runs on high. The agent calls `somi_review` for it |
 | `/somi pr` | None | Writes the pull request text, refused while a needed review is missing or the branch fails the quality gate. The agent calls `somi_pr` for it |
-| `/somi config` | None | Shows and changes the models each tier uses and the quality limits |
+| `/somi config` | None | Shows and changes the model and effort each tier uses, the quality limits and linting |
 | `/somi slot` | A step and a `plugin:component`; `--mode read` or `--mode write`, `--project`, `--list`, `--remove`, `--confirm` | Connects another plugin to a step, or lists what is connected. Asks first, except for `--list`. See [Shards](shards.md) |
-| `/somi setup` | `--host claude` or `--host copilot` | Makes SoMi the session agent, on the model set for its tier, by writing SoMi's agent file into your own agent folder. Asks first |
+| `/somi setup` | `--host claude` or `--host copilot` | Makes SoMi the session agent, on the model and effort set for its tier, by writing SoMi's agent file into your own agent folder. Asks first |
 | `/somi init` | `--host copilot` | Registers the staged workflow with Copilot CLI for every project, by adding SoMi's extension to your Copilot CLI home. Asks first |
 | `/somi migrate` | None | Copies open findings and decisions from SoMi 4.x records into SoMi's current state, once. Asks first |
-| `/somi launch` | `claude` or `copilot` | Starts a new host session with SoMi's agent on its tier's model. It does not run inside the current session: the agent gives you the command to run in a terminal. See [Getting started](getting-started.md#start-on-your-tiers-model-with-somi-launch) |
+| `/somi launch` | `claude` or `copilot` | Starts a new host session with SoMi's agent on its tier's model and effort. It does not run inside the current session: the agent gives you the command to run in a terminal. See [Getting started](getting-started.md#start-on-your-tiers-model-with-somi-launch) |
 | `/somi help` | None | Lists these commands |
+
+### somi linters
+
+The quality gate lints the code it scores, with ESLint, Ruff, clang-tidy or Roslynator ([Configuration](configuration.md#linters)). Three commands of SoMi's own command line go with that. You seldom type them: when a turn changed C++ and clang-tidy is missing, the agent asks once a session whether to download it, and `somi setup` asks the same in a repository with C++. It runs the command for your answer. In CI nothing asks, so make `somi linters install` a step there. You can also ask `/somi-config`:
+
+- **`somi linters`** prints each linter's version, where it comes from and whether it can run here, with why when it cannot.
+- **`somi linters install`** downloads clang-tidy, the C++ linter, for your platform from the address pinned in SoMi, checks its SHA-256 before unpacking it, and stores it in your SoMi data folder (`~/.local/share/somi`, or `$XDG_DATA_HOME/somi`, or `%LOCALAPPDATA%\somi` on Windows). A wrong hash, a failed download or a platform with no build exits 1, says why and leaves nothing behind. Run again when it is installed, it changes nothing and exits 0.
+- **`somi linters decline`** records in the same folder that you do not want clang-tidy, so no project offers it again. The gate still warns that C++ is not linted. An install takes it back.
+
+Any other argument exits 1 and prints the usage. The other linters ship with SoMi and need no install; C# also needs a .NET SDK, 8 or later.
 
 ## /somi-brief
 
@@ -52,7 +62,7 @@ On Claude Code each one also answers to its namespaced name, such as `/somi:somi
 
 ## /somi-quality
 
-`/somi-quality [commit | repo]` checks code against SoMi's quality limits. With nothing after it, it checks the whole branch since it left the main branch, which is what goes into a pull request. `commit` scores what a commit adds to the last one. `repo` reports on the whole codebase as it stands, for a cleanup or a refactor. The agent tells you what it found, worst first. If you ask for fixes, it refactors the code until it passes with the tests still green, and it never adds a `somi-gate-allow` exemption to get past it. See [Configuration](configuration.md#quality-limits).
+`/somi-quality [commit | repo]` checks code against SoMi's quality limits, and lints it. It reads JavaScript, TypeScript, Python, C#, C++ and stylesheets. With nothing after it, it checks the whole branch since it left the main branch, which is what goes into a pull request. `commit` scores what a commit adds to the last one. `repo` reports on the whole codebase as it stands, for a cleanup or a refactor. The agent tells you what it found, worst first. If you ask for fixes, it refactors the code until it passes with the tests still green, and it never adds a `somi-gate-allow` exemption to get past it. See [Configuration](configuration.md#quality-limits).
 
 ## /somi-status
 
@@ -68,4 +78,4 @@ On Claude Code each one also answers to its namespaced name, such as `/somi:somi
 
 ## /somi-config
 
-`/somi-config` shows and changes the models each tier uses and the quality limits, and checks the setup. It calls `somi_route` with the hint `config`. Ask it in plain words, for example "put the low tier on a cheaper model" or "connect jira:fetch-ticket to work-item.start". Before the agent writes a limit looser than the current one, it asks you. See [Configuration](configuration.md).
+`/somi-config` shows and changes the model and effort each tier uses and the quality limits, and checks the setup. It also shows the lint state: whether linting is on, the folders whose projects' own lint config is trusted, and which linters can run. It calls `somi_route` with the hint `config`. Ask it in plain words, for example "put the low tier on a cheaper model", "run the high tier at xhigh effort" or "connect jira:fetch-ticket to work-item.start". Before the agent writes a limit looser than the current one, it asks you. See [Configuration](configuration.md).

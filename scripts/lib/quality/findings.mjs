@@ -24,9 +24,9 @@ const ADVISORY = Object.freeze(new Set([
 // Rules that fail in the languages they were calibrated on and are advice in a language the gate has only now extended them to, because
 // that language's own rate was over 5% (calibration-2026-12.md). C#'s interface-members flags 7.0% of interfaces, all of them fluent
 // configuration builders that are wide on purpose, so it is advice there.
-// C++'s two class limits are over 5% too: at HEAD class-methods flags 6.9% of leveldb's product files and 20.9% of re2's, and class-lines
-// is reported on 4 of leveldb's last 40 commits. commented-out-code, unreachable-code and
-// identical-functions flag at most 5% of the product files there and on spdlog, fmt and googletest, so they fail in C++ as elsewhere.
+// C++'s two class limits are advice as well (calibration-2026-12-26-linters.md): class-methods flags 7.8% of the C++ projects' product
+// files at HEAD, and class-lines is reported on 10.0% of leveldb's recent commits and 7.5% of fmt's. The other rules that fail a change
+// flag at most 5% there, so they fail in C++ as elsewhere.
 const ADVISORY_IN = Object.freeze({
   python: Object.freeze(new Set(['cycle'])),
   'c-sharp': Object.freeze(new Set(['class-methods', 'class-lines', 'interface-members'])),
