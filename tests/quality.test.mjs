@@ -192,11 +192,13 @@ test('a change whose patch is larger than any output buffer is still read in ful
   r.write('src/big.js', line.repeat(Math.ceil((33 * 1024 * 1024) / Buffer.byteLength(line))));
   r.write('src/small.js', 'export const a = 1;\nexport const b = 20;\nexport const c = 3;\n');
   r.write('src/ünïcode.js', 'export const u = 1;\n');
+  r.write('src/with space.js', 'export const s = 1;\n');
   const changed = addedRanges(r.dir, from, snapshotTree(r.dir));
   const lines = Math.ceil((33 * 1024 * 1024) / Buffer.byteLength(line));
   assert.deepEqual(changed.get('src/big.js').added, [[1, lines]]);
   assert.deepEqual(changed.get('src/small.js').added, [[2, 2]], 'a hunk after the large file is still found');
   assert.deepEqual(changed.get('src/ünïcode.js').added, [[1, 1]]);
+  assert.deepEqual(changed.get('src/with space.js').added, [[1, 1]], 'git ends this name with a tab in a patch');
 });
 
 const PYRAMID = (name) => `export function ${name}(xs, a, b) {\n  for (const x of xs) {\n    for (const y of x) {\n      if (a) { if (b) { if (y) { return y; } } }\n    }\n  }\n  return null;\n}\n`;

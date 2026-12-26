@@ -140,3 +140,8 @@ test('a committed copy of SoMi state is refused, on both ways in', (t) => {
   assert.notEqual(r.status, 0);
   assert.match(r.stderr + r.stdout, /will not trust/);
 });
+
+test('a file with a space in its name is read under that name, so its lines count for the signals', () => {
+  const patch = ['diff --git a/src/a b.js b/src/a b.js', '--- a/src/a b.js\t', '+++ b/src/a b.js\t', '@@ -1 +1 @@', '-old', '+new', ''].join('\n');
+  assert.deepEqual(parsePatch(patch), [{ file: 'src/a b.js', sign: '-', text: 'old' }, { file: 'src/a b.js', sign: '+', text: 'new' }]);
+});

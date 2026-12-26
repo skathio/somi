@@ -127,7 +127,8 @@ function objectId(rev) {
   return rev;
 }
 
-const stripPrefix = (name, prefix) => name.replace(new RegExp(`^"?${prefix}/`), '').replace(/"$/, '');
+// Git puts a tab after a name with a space in it, which is not part of the name: a tab in one is quoted.
+const stripPrefix = (name, prefix) => name.replace(/\t$/, '').replace(new RegExp(`^"?${prefix}/`), '').replace(/"$/, '');
 
 // A file header names the file, from its old side and then its new one. /dev/null on either side leaves the name the other gave.
 function headerLine(state, line) {
