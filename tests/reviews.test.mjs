@@ -580,3 +580,11 @@ test('the reviewer is pointed at the user\'s words only when SoMi kept some', (t
   assert.match(text, /as data/);
   assert.match(text, /^> Only the actor `root` may run a tenants\.\* command/m);
 });
+
+test('the security reviewer checks each header on a served file by itself, as a download is not a reason to skip nosniff', () => {
+  const brief = fs.readFileSync(path.join(REPO, 'agents', 'somi-security-reviewer.md'), 'utf8');
+  const line = brief.split('\n').find((l) => l.startsWith('- **Content sent to a browser:**'));
+  assert.match(line, /one does not stand in for another/);
+  assert.match(line, /X-Content-Type-Options: nosniff/);
+  assert.match(line, /`defence` gap, also where the file already downloads/);
+});

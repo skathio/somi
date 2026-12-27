@@ -47,7 +47,7 @@ A brief holds at most 200 lines, 16 KB and 40 requirements. SoMi refuses to save
 
 Each of these runs at most once, so the run cannot loop. A second failed check, a blocked build, or a build that leaves work undone after its checks, stops the run and returns the milestone, the failures and what was left to you. The run is done only when every milestone is built, the final check passes and no blocking finding is open. A gap in security that the second review finds also counts as open, because the one fix is spent.
 
-**What comes back first** is what you must act on, each entry in full: `needs_decision` holds questions only you can settle, `warnings` risks and defects the builders saw outside their work, `not_mine` anything the request needs that nothing covered, and `after_build` long jobs to run now. On Claude Code, `somi steps <run id>` then shows the time and tokens each step took.
+**What comes back first** is what you must act on, each entry in full: `needs_decision` holds what should not stand without your yes, such as a limit a builder changed, `warnings` risks, defects and the choices builders made where your request was open, `not_mine` anything the request needs that nothing covered, and `after_build` long jobs to run now. On Claude Code, `somi steps <run id>` then shows the time and tokens each step took.
 
 ### How work is split into milestones
 

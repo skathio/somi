@@ -6,6 +6,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ## [Unreleased]
 
+### Changed
+
+- **`needs_decision` in a staged run holds only what needs your yes.** A choice a builder made where the request was open now comes back under `warnings`.
+
+### Fixed
+
+- **A staged builder no longer runs the whole test suite.** One line of its brief still named the suite as the way to run tests, so a builder ran it and reported the next milestone's waiting tests as failures.
+- **The security reviewer checks each header on a served file by itself.** A file sent as a download could pass its review without `X-Content-Type-Options: nosniff`.
+
 ## [6.1.0-beta.1] — 2026-12-26 — feat: the quality gate reads C++ and lints what it scores, and a tier takes an effort
 
 **Beta.** It is not on npm: install it directly as a plugin. Nothing you configure or type is removed or renamed, but the gate now fails changes it passed before: C++ is scored, and lint errors count in every language it reads. To turn the linters off, set `quality.lint.enabled` to `false` in your global config.

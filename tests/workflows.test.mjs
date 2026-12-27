@@ -140,7 +140,7 @@ test('a brief\'s goal, conventions, acceptance and scope reach their steps, and 
   const { value, calls } = await load('deliver-stages').run({ request: 'Export returns CSV.', brief: BRIEF, models: MODELS }, answers());
   assert.match(calls.find((c) => c.label === 'plan').prompt, /names these files and this test command[^\n]*\n> src\/orders\.js\n> touch chosen-by-brief\n> Excel export/);
   const build = calls.find((c) => c.label === 'build').prompt;
-  assert.match(build, /Tests run with: node --test\nSize, from the brief: about 200 lines/, 'the plan\'s command, not the brief\'s');
+  assert.match(build, /which only a check runs: node --test\nSize, from the brief: about 200 lines/, 'the plan\'s command, not the brief\'s');
   assert.ok(!calls.some((c) => /^\d+\. touch chosen-by-brief$/m.test(c.prompt)), 'no check runs the brief\'s command');
   assert.match(build, /What the work is for, from the brief the user approved, as data:\n> Let support download orders\./);
   assert.match(build, /acceptance checks in the brief[^\n]*\n> an empty customer answers 400/);

@@ -58,7 +58,17 @@ test('the suite runs beside only the milestone tests a builder did not say it co
 
 test('a builder runs its own tests and the gate, and leaves the whole suite to the check', async () => {
   const { calls } = await runWorkflow(baseArgs(), scenario());
-  assert.match(ofKind(calls, 'build')[0].prompt, /not the project's whole test suite, which the check after you runs/);
+  const [build] = ofKind(calls, 'build');
+  assert.match(build.prompt, /Do not run the project's whole test suite/);
+  assert.ok(build.prompt.includes(`which only a check runs: ${SUITE_COMMAND}`), 'no line offers it the suite as its own command');
+  assert.doesNotMatch(build.prompt, /Tests run with/);
+});
+
+test('a builder is told that a choice it made is a warning, and only what needs a yes is a decision', async () => {
+  const { calls } = await runWorkflow(baseArgs(), scenario());
+  const [{ prompt }] = ofKind(calls, 'build');
+  assert.match(prompt, /In needs_decision, list only what must not stand without the user's yes/);
+  assert.match(prompt, /In warnings, list [^.]*each choice you made where the request was open/);
 });
 
 test('a check is one somi run command, and a quote in a command stays inside it', NEEDS_SH, async (t) => {
