@@ -5,7 +5,7 @@ const STAGES = [
   { step: 'Talk', text: 'Your agent holds the conversation on medium, as a bare agent would. Questions and follow-ups need no tool call.' },
   { step: 'Route', text: 'A ticket, large work or an unclear request gets its workflow from `somi_route`: debug, refactor, plan and more, each step with its tier.' },
   { step: 'Code', text: 'Written on medium, in the conversation. `/somi-deliver` runs large work in stages.' },
-  { step: 'Quality gate', text: 'When a turn that changed code ends, anything over the limits goes back to be fixed.' },
+  { step: 'Quality gate', text: 'When a turn that changed code ends, it is scored and linted, and anything over the limits goes back to be fixed.' },
   { step: 'Review', text: 'The real diff decides: no signal, no review. A signal gets one fresh reviewer, the security reviewer alone on a boundary.' },
 ];
 

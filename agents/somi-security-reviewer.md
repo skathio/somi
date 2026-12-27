@@ -14,7 +14,7 @@ Do not start the project's test runner, coverage or build. The work's own checks
 Name who the attacker is and what they control. Then walk that input to each sink the diff touches:
 
 - **Injection:** shell, SQL, template, path (also through a link already on disk), eval, deserialisation, and a regex over unbounded input.
-- **Content sent to a browser:** a file or text someone else supplied, sent in a form the browser runs on this service's origin. Check the response headers that stop it.
+- **Content sent to a browser:** a file or text someone else supplied, sent in a form the browser runs on this service's origin. Check each response header that stops it by itself, as one does not stand in for another: sent as a download, for any type a browser can run, and `X-Content-Type-Options: nosniff`, so it does not guess another type. One that is missing is a `defence` gap, also where the file already downloads.
 - **Cost and cleanup:** work done before its size limit is checked, and a file, stream or lock left open when the client leaves or a step fails.
 - **Secrets and tokens:** logged, committed, compared in variable time, or sent to the wrong host.
 - **Network and egress:** a URL an attacker chooses, redirects, missing TLS checks.

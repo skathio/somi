@@ -8,11 +8,11 @@ export const HOOKS: Record<string, string> = {
   'gate-dep-install': '**Dependency installs** need your acknowledgement.',
   'audit-log': '**Audit log** of every tool call in `.somi/audit.log`.',
   'inject-digest': '**Rules digest and decision ledger** at session start and after compaction, with a loud warning when the sandbox is off.',
-  'apply-tier': '**Model tiers** set on every subagent, so they do not depend on an agent remembering.',
+  'apply-tier': '**Model tiers, each with its effort,** set on every subagent, so they do not depend on an agent remembering.',
   'reviewers-read-only': '**Reviewers stay read-only** on both hosts. The main agent and workers write freely.',
   'capture-prompt': '**Your own words** are kept, so SoMi\'s tools read what you asked and not only the agent\'s summary of it.',
   'review-due': '**The quality gate and a review that is due** are checked before the turn ends, once per change, and not at all after a turn that changed nothing: code over the quality limits goes back to be fixed, and a review is asked for when the diff calls for one and none covers it.',
-  'guard-tier-config': '**Changes to the tier models or the quality limits** ask you first.',
+  'guard-tier-config': '**Changes to the tier models, their effort, the quality limits or the linters** ask you first.',
 };
 
 export const HOOK_EVENTS: Record<string, string> = {

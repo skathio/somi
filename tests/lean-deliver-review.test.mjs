@@ -64,8 +64,10 @@ test('a defence counts only from the security reviewer, as a Major or Minor with
 
 test('a defence the fixer leaves to the user, or cannot build, stays a note and is not called fixed', async () => {
   const rows = [
-    ['left to the user', { ...BUILT_DONE, not_mine: ['it needs a decision'] }],
+    ['left to the user', { ...BUILT_DONE, needs_decision: ['it needs a decision'] }],
+    ['left as not its own', { ...BUILT_DONE, not_mine: ['it needs a decision'] }],
     ['blocked', { ...BUILT_DONE, status: 'blocked' }],
+    ['no answer', null],
   ];
   for (const [name, answer] of rows) {
     const { value } = await runWorkflow(baseArgs(), withDefence(reviewOf('approve-with-comments', [DEFENCE]), { fixed: () => answer }));
@@ -73,6 +75,36 @@ test('a defence the fixer leaves to the user, or cannot build, stays a note and 
     assert.deepEqual(value.review_fixes, [], name);
     assert.ok(value.notes.some((l) => l.includes(DEFENCE.claim)), name);
   }
+});
+
+test('a defence the fixer leaves reaches the user as a decision, whichever list it used, and is asked once', async () => {
+  const why = 'hosts on a private network: refuse them here, or where the request is sent?';
+  const rows = [
+    ['as a decision', { needs_decision: [why] }],
+    ['as not its own', { not_mine: [why] }],
+    ['in both', { needs_decision: [why], not_mine: [why] }],
+  ];
+  for (const [name, said] of rows) {
+    const { value, calls } = await runWorkflow(baseArgs(), withDefence(reviewOf('approve-with-comments', [DEFENCE]), { fixed: () => ({ ...BUILT_DONE, ...said }) }));
+    assert.deepEqual([value.needs_decision, value.not_mine], [[`The fix: ${why}`], []], name);
+    assert.match(ofKind(calls, 'fix')[0].prompt, /goes in needs_decision with the gap, why, and what the user can choose/);
+  }
+});
+
+test('a defence reaches the user as a decision when the fixer is blocked, returns nothing or leaves it undone', async () => {
+  const rows = [['blocked', { ...BUILT_DONE, status: 'blocked' }], ['no answer', null], ['left undone', { ...BUILT_DONE, left: ['the protection'] }]];
+  for (const [name, answer] of rows) {
+    const { value } = await runWorkflow(baseArgs(), withDefence(reviewOf('approve-with-comments', [DEFENCE]), { fixed: () => answer }));
+    assert.equal(value.needs_decision.length, 1, name);
+    assert.ok(value.needs_decision[0].includes(DEFENCE.claim), name);
+    assert.deepEqual(value.review_fixes, [], name);
+  }
+});
+
+test('with no defence to add, what the fixer calls not its own stays there', async () => {
+  const fixed = () => ({ ...BUILT_DONE, not_mine: ['the page needs a link'] });
+  const { value } = await runWorkflow(baseArgs(), scenario({ reviewPlan: ONE_REVIEWER, reviewed: (n) => (n === 0 ? BLOCKER_REVIEW : APPROVED), fixed }));
+  assert.deepEqual([value.needs_decision, value.not_mine], [[], ['The fix: the page needs a link']]);
 });
 
 test('a defence whose fix breaks the final check leaves the run not done, and is not called fixed', async () => {
