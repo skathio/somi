@@ -172,7 +172,7 @@
     },
     {
       "label": "Where it is now",
-      "summary": "The measurements cut the ceremony again: a staged workflow of few steps, a security review on the tier the diff needs, and a quality gate kept to the rules that catch real defects.",
+      "summary": "The measurements cut the ceremony again: a staged workflow of few steps, a security review on the tier the diff needs, and a quality gate of rules that catch real defects, now with linters.",
       "entries": [
         {
           "version": "6.0.0",
@@ -180,6 +180,13 @@
           "covers": ["6.0.0"],
           "title": "A lean workflow and a gate that pays",
           "body": "`/somi-deliver` plans, writes tests first, builds, checks and reviews once, and the gate drops 26 rules that failed good changes."
+        },
+        {
+          "version": "6.1.0",
+          "label": "6.1",
+          "covers": ["6.1.0"],
+          "title": "C++, shipped linters and an effort per tier",
+          "body": "The gate reads C++ and lints five languages, each tier takes an effort, and `/somi-deliver` splits work only for a reason."
         }
       ]
     }

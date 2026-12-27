@@ -6,18 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
 
 ## [Unreleased]
 
-### Changed
+## [6.1.0] — 2026-12-27 — feat: the quality gate reads C++ and lints what it scores, a tier takes an effort, and staged work splits by rules
 
-- **`needs_decision` in a staged run holds only what needs your yes.** A choice a builder made where the request was open now comes back under `warnings`.
-
-### Fixed
-
-- **A staged builder no longer runs the whole test suite.** One line of its brief still named the suite as the way to run tests, so a builder ran it and reported the next milestone's waiting tests as failures.
-- **The security reviewer checks each header on a served file by itself.** A file sent as a download could pass its review without `X-Content-Type-Options: nosniff`.
-
-## [6.1.0-beta.1] — 2026-12-26 — feat: the quality gate reads C++ and lints what it scores, and a tier takes an effort
-
-**Beta.** It is not on npm: install it directly as a plugin. Nothing you configure or type is removed or renamed, but the gate now fails changes it passed before: C++ is scored, and lint errors count in every language it reads. To turn the linters off, set `quality.lint.enabled` to `false` in your global config.
+Nothing you configure or type is removed or renamed, but the gate now fails changes it passed before: C++ is scored, and lint errors count in every language it reads. In the result of a staged run, `needs_decision` replaces `review_decisions`. To turn the linters off, set `quality.lint.enabled` to `false` in your global config.
 
 ### Added
 
@@ -30,20 +21,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — versioning:
   - `quality.lint.enabled` turns linting off, and `quality.lint.project_config` lists the folders whose repositories' own lint config is merged on top of SoMi's. Both count in the global config only: loading an ESLint config runs the repository's code, so a project's `quality.lint` is ignored and reported.
 - **An effort for each tier.** A tier in `tiers.<host>` may be `{ "model": ..., "effort": ... }` as well as a model name, with either left out. Claude Code takes `low`, `medium`, `high`, `xhigh` and `max`, and Copilot also `none` and `minimal`; `somi doctor` names any other value, which is ignored. Workers and reviewers on Claude Code, each step of `/somi-deliver`, `somi launch` and `somi setup` use it. With none set nothing changes. A reviewer's effort comes only from the global config, and on Copilot a worker outside `/somi-deliver` keeps the session's.
 - **`/somi-config` shows each tier's effort and the lint state**, `somi doctor` names an ignored effort and a linter that cannot run, and the hook that asks before SoMi's config is edited also asks for `lint` and `effort`, and for an edit that does not show which setting it is in.
-
 - **`somi run` and `somi steps`.** `somi run` runs a check's commands strictly one after another and reports the exit codes. `somi steps <run id>` shows the time and tokens each step of a staged run took, on Claude Code.
 
 ### Changed
 
 - **`/somi-deliver` splits work by rules, not by a number.** Each milestone needs a reason: size, a dependency, a different area, risk, or a stage you asked for. The limit of 8, past which a milestone was dropped without a word, is gone. A split that looks too small or too alike gets one second look, and what is still questioned comes back under `milestone_flags` ([how work is split](docs/workflows.md#how-work-is-split-into-milestones)).
 - **A staged run stops before it builds** when the plan or the test writer finds that the request conflicts with itself or the project, and asks you.
-- **What a builder needs you to know reaches you in full**, under `needs_decision`, `warnings` and `not_mine`, where a shortened summary could cut it off. `needs_decision` replaces `review_decisions`.
+- **What a builder needs you to know reaches you in full**, under `needs_decision`, `warnings` and `not_mine`, where a shortened summary could cut it off. `needs_decision` replaces `review_decisions` and holds only what needs your yes. A choice a builder made where the request was open comes back under `warnings`.
+- **A protection the fix does not add is a question for you.** When the security reviewer names a protection the change lacks and the fixer leaves it, it comes back under `needs_decision`.
 - **A gap in security that the second review of a staged run finds is open**, and the run ends as `needs-attention`. It used to be a note under a run that said `done`.
 - **Staged runs repeat fewer tests.** Builders leave the whole suite to the check, and the final check adds only the milestone tests the suite does not cover. Long measurement jobs come back under `after_build`.
 
 ### Fixed
 
 - **A changed file with a space in its name is checked.** Git ends such a name with a tab in a patch, so the quality gate at commit and pull request scope saw none of its lines, and a review signal could read them under the wrong name.
+- **The security reviewer checks each response header on a served file by itself.** A file sent as a download could pass its review without `X-Content-Type-Options: nosniff`.
 
 ## [6.0.0] — 2026-12-17 — feat!: a lean /somi-deliver, a medium security reviewer by default, and a quality gate cut to the rules that pay
 

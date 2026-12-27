@@ -22,8 +22,8 @@ you talk to one agent, on the medium tier, the same as a bare agent
   -> the diff touches a security sink: the security reviewer runs on medium, or on high when you ask for a
        security review or call the work sensitive, and every fix stays here, on medium
   -> work that needs more, such as design: it goes up to a worker on the high tier
-  -> a turn that changed code ends: the quality gate runs, anything over a limit goes back to be fixed,
-       and the diff decides if a review is due
+  -> a turn that changed code ends: the quality gate scores and lints it, anything over a limit goes back
+       to be fixed, and the diff decides if a review is due
   -> somi_pr: refuses clean text for a change that needed a review and has none, or that fails the quality gate
 ```
 
@@ -62,17 +62,17 @@ Start with SoMi as the session's agent and just talk to it:
 claude --agent somi:somi    # or: copilot --agent somi:somi
 ```
 
-`somi launch claude` or `somi launch copilot` starts the host that way, on the model your config sets for the conversation's tier. Ask `/somi-config` for the full command, and wrap it in an alias of your own.
+`somi launch claude` or `somi launch copilot` starts the host that way, on the model and effort your config sets for the conversation's tier. Ask `/somi-config` for the full command, and wrap it in an alias of your own.
 
 Ask for a change, a bug fix, a refactor, a plan, a design, a review, an upgrade or the pull request text in plain words, or paste a ticket, and SoMi's agent picks the workflow. Nine commands do the rest: `/somi`, `/somi-brief`, `/somi-deliver`, `/somi-pause`, `/somi-resume`, `/somi-review`, `/somi-quality`, `/somi-status` and `/somi-config`. [Getting started](https://skathio.github.io/somi/docs/) ([source](docs/getting-started.md)) walks through a first session, and [Commands](https://skathio.github.io/somi/docs/commands.html) ([source](docs/commands.md)) says what each command takes.
 
 ## Set your tiers
 
-Choose the models for each tier, and the security reviewer's tier, as [Configuration](https://skathio.github.io/somi/docs/configuration.html#tiers) ([source](docs/configuration.md#tiers)) shows, and see [Hosts](https://skathio.github.io/somi/docs/hosts.html) ([source](docs/hosts.md)) for Auto, plans and VS Code on Copilot.
+Choose the model and effort for each tier, and the security reviewer's tier, as [Configuration](https://skathio.github.io/somi/docs/configuration.html#tiers) ([source](docs/configuration.md#tiers)) shows, and see [Hosts](https://skathio.github.io/somi/docs/hosts.html) ([source](docs/hosts.md)) for Auto, plans and VS Code on Copilot.
 
 ## Set your quality limits
 
-The quality gate's limits, its level, its commit, pull request and repository scopes, import rules and time limit are in [Configuration](https://skathio.github.io/somi/docs/configuration.html#quality-limits) ([source](docs/configuration.md#quality-limits)).
+The quality gate reads JavaScript, TypeScript, Python, C#, C++ and stylesheets, and lints all but the last with ESLint, Ruff, Roslynator and clang-tidy. Three of the linters ship with SoMi, C# also needs a .NET SDK, and SoMi offers to download clang-tidy when you change C++. Its limits, its level, its commit, pull request and repository scopes, import rules, linters and time limit are in [Configuration](https://skathio.github.io/somi/docs/configuration.html#quality-limits) ([source](docs/configuration.md#quality-limits)).
 
 ## Connect other plugins with shards
 

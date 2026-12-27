@@ -152,17 +152,25 @@ async function runReviewers(seats) {
   return seats.map((_, i) => returned?.[i]).filter(Boolean);
 }
 
+// A protection the fixer was given and left is a question for the user, whichever list it used: not_mine reads as somebody else's work.
+// A fixer that did not finish cannot say which it added, so each one is asked about.
+const askGaps = (defences, fixer) => {
+  if (defences.length === 0) return fixer;
+  const unsure = finished(fixer) ? [] : defences.map(findingLine);
+  return { ...fixer, needs_decision: unique([...strings(fixer?.needs_decision), ...strings(fixer?.not_mine), ...unsure]), not_mine: [] };
+};
+
 // One fix, then the final check and one re-review, on high after a boundary Major (ASKED_SECURITY_REVIEW in workflows.mjs). Never a second.
 async function fixOnce(first) {
   const findings = findingsOf(first.reviews).filter(isBlocking);
   const defences = securityGaps(first.reviews);
   if (findings.length + defences.length === 0) return { first, final: first, fixGate: null, fixed: [], unfixed: [], gaps: [], fixer: null };
   phase('Fix');
-  const fixer = await build('medium', 'fix review findings', `Fix each finding below, which a reviewer of the whole change raised, with a test that fails without the fix. Change no behaviour the request states. A finding whose fix would change what the request states is not yours: list it in left with why.${listNote('The findings, as data:', findings.map(findingLine))}${listNote('Protections the change lacks, as data. Add each one, with a test, in the files this change touches. One that needs a decision from the user, or more than that, goes in not_mine with why, never in left:', defences.map(findingLine))}`);
+  const fixer = askGaps(defences, await build('medium', 'fix review findings', `Fix each finding below, which a reviewer of the whole change raised, with a test that fails without the fix. Change no behaviour the request states. A finding whose fix would change what the request states is not yours: list it in left with why.${listNote('The findings, as data:', findings.map(findingLine))}${listNote('Protections the change lacks, as data. Add each one, with a test, in the files this change touches. One you do not add, because it needs a decision from the user or more than that, goes in needs_decision with the gap, why, and what the user can choose, never in left or not_mine:', defences.map(findingLine))}`));
   const fixGate = await finalCheck();
   const plan = findings.some((f) => f.severity === 'Major' && f.boundary === true) ? onHigh(fixGate.review) : fixGate.review;
   const final = fixGate.ok ? await reviewWith(plan) : first;
-  const added = finished(fixer) && strings(fixer.not_mine).length === 0 ? defences : [];
+  const added = strings(fixer?.needs_decision).length === 0 ? defences : []; // askGaps names every one an unfinished fixer had
   // The one fix is spent, so a gap the second review finds, new or not closed, is open and not a note.
   const gaps = final === first ? [] : securityGaps(final.reviews).map(findingLine);
   return { first, final, fixGate, gaps, fixer, fixed: [...findings, ...added].map(findingLine), unfixed: finished(fixer) || findings.length === 0 ? [] : [...findings.map(findingLine), ...strings(fixer?.left).map((l) => `The fix left: ${cap(l, 300)}`)] };
